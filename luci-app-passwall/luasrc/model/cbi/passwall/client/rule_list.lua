@@ -10,7 +10,6 @@ local chnroute_path = "/usr/share/" .. api.appname .. "/rules/chnroute"
 api.set_default_cbi()
 
 m = Map()
-m.apply_on_parse = true
 
 function clean_text(text)
 	local nbsp = string.char(0xC2, 0xA0) -- 不间断空格（U+00A0）
@@ -329,6 +328,10 @@ end
 
 m.on_before_save = function(self)
 	m:set("@global[0]", "flush_set", "1")
+end
+
+m.on_after_save = function(self)
+	self.redirect_after_save = true
 end
 
 return api.return_map(m)

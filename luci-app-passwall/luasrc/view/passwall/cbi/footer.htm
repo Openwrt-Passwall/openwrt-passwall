@@ -20,7 +20,7 @@ local map = self.map
 	});
 </script>
 
-<% if luci.http.formvalue("cbi.apply") == "1" and map.is_js_luci then -%>
+<% if map.is_js_luci and (luci.http.formvalue("cbi.apply") == "1" or map.redirect_after_save) then -%>
 <script type="text/javascript">
 	document.addEventListener("luci-loaded", function() {
 		//L.env.apply_display = 2; //Write whatever you want, it's all just a fake progress bar anyway.
