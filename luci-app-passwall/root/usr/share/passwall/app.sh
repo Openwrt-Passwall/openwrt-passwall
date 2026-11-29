@@ -798,6 +798,7 @@ start_global() {
 	;;
 	ss-rust)
 		json_add_string "local_redir_port" "$REDIR_PORT"
+		[ "$PROXY_IPV6" = "1" ] && json_add_string "local_redir_address" "::"
 		[ "${TCP_PROXY_WAY}" = "tproxy" ] && json_add_string "tcp_tproxy" "true"
 		[ "$on_node_socks" = "1" ] && {
 			node_socks_flag=1
