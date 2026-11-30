@@ -298,6 +298,9 @@ function gen_outbound(flag, node, tag, proxy_table)
 				} or nil,
 				masqueSettings = (node.protocol == "masque") and {
 					path = (node.masque_path and node.masque_path ~= "") and node.masque_path or nil,
+					xmux = (tonumber(node.masque_xmux_connections) or 0) > 0 and {
+						maxConnections = tonumber(node.masque_xmux_connections)
+					} or nil,
 					warp = (node.masque_warp == "1") and {
 						privateKey = (node.masque_warp_private_key or ""):gsub("\\n", "\n"),
 						publicKey = (node.masque_warp_public_key or ""):gsub("\\n", "\n"),

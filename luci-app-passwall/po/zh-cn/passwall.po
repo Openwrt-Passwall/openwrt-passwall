@@ -2007,6 +2007,9 @@ msgstr "未知错误"
 msgid "MASQUE Path"
 msgstr "MASQUE 路径"
 
+msgid "MASQUE XMUX connections"
+msgstr "MASQUE XMUX 连接数"
+
 msgid "Custom HTTP Headers"
 msgstr "自定义 HTTP 请求头"
 

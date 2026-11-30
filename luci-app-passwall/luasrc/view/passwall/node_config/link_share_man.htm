@@ -854,6 +854,9 @@ local current_node = map:get(section)
 				url = encodeURIComponent(v_username.value) + ":" + encodeURIComponent(v_password.value) + "@" + url;
 			}
 			params += opt.query("path", dom_prefix + "masque_path");
+			if (v_type === "Xray") {
+				params += opt.query("xmux", dom_prefix + "masque_xmux_connections");
+			}
 			params += opt.query("sni", dom_prefix + "tls_serverName");
 			params += opt.query("pcs", dom_prefix + "tls_pinSHA256");
 			if (v_type === "Xray") {
@@ -2120,7 +2123,7 @@ local current_node = map:get(section)
 			var public_key = queryParam.publickey || queryParam['public-key'] || queryParam.public_key || '';
 			var warp = !!public_key;
 			var alpn = queryParam.alpn || queryParam.vhttp || queryParam.network || 'h3';
-			var use_xray = warp || alpn === 'h2' || !!queryParam.fm;
+			var use_xray = warp || alpn === 'h2' || !!queryParam.fm || !!queryParam.xmux;
 			if ((use_xray || other_type == "xray") && has_xray) {
 				dom_prefix = "xray_";
 				opt.set('type', "Xray");
@@ -2135,6 +2138,9 @@ local current_node = map:get(section)
 			opt.set(dom_prefix + 'username', !warp ? decodeURIComponent(index >= 0 ? auth.substr(0, index) : auth) : '');
 			opt.set(dom_prefix + 'password', !warp && index >= 0 ? decodeURIComponent(auth.substr(index + 1)) : '');
 			opt.set(dom_prefix + 'masque_path', queryParam.path || '');
+			if (dom_prefix === "xray_") {
+				opt.set(dom_prefix + 'masque_xmux_connections', queryParam.xmux || '');
+			}
 			opt.set(dom_prefix + 'tls_serverName', queryParam.sni || '');
 			opt.set(dom_prefix + 'tls_pinSHA256', queryParam.pcs || '');
 			opt.set(dom_prefix + 'ech', !!queryParam.ech);

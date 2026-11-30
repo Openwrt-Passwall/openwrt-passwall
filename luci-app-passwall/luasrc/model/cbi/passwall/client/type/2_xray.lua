@@ -294,6 +294,10 @@ o:depends({ protocol = "masque", masque_warp = "1" })
 o = s:option(Value, "masque_path", translate("MASQUE Path"))
 o:depends({ protocol = "masque" })
 
+o = s:option(Value, "masque_xmux_connections", translate("MASQUE XMUX connections"))
+o.datatype = "uinteger"
+o:depends({ protocol = "masque" })
+
 o = s:option(TextValue, "masque_headers", translate("Custom HTTP Headers"))
 o.rows = 5
 o.wrap = "off"
