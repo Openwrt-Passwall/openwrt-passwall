@@ -43,7 +43,8 @@ NFTSET_BLOCK6_STATIC="${NFTSET_BLOCK6}_static"
 NFTSET_SHUNT6_STATIC="${NFTSET_SHUNT6}_static"
 
 # ASCII code for PSW1.Use whatever,just not the same.
-FWMARK="0x50535731"
+# Keep the 0x00ff0000 field clear to avoid Tailscale connmark restoration.
+FWMARK="0x50005731"
 
 FWI=$(uci -q get firewall.passwall.path 2>/dev/null)
 FAKE_IP="198.18.0.0/16"
