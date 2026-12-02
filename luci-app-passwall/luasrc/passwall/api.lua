@@ -1257,6 +1257,7 @@ local function get_api_json(url)
 	local gh_proxy = uci_get_c("@global_app[0]", "gh_proxy_url") or ""
 	local return_code, content
 	if gh_proxy ~= "" then
+		if gh_proxy:sub(-1) ~= "/" then gh_proxy = gh_proxy .. "/" end
 		url = gh_proxy .. url
 		return_code, content = curl_direct(url, nil, curl_args)
 	else
@@ -1405,6 +1406,7 @@ function to_download(app_name, url, size, task_id, keep_files)
 	local gh_proxy = uci_get_c("@global_app[0]", "gh_proxy_url") or ""
 	local return_code, result
 	if gh_proxy ~= "" then
+		if gh_proxy:sub(-1) ~= "/" then gh_proxy = gh_proxy .. "/" end
 		url = gh_proxy .. url
 		return_code, result = curl_direct(url, tmp_file, _curl_args)
 	else

@@ -60,6 +60,9 @@ local geosite_url = uci_get("@global_rules[0]", "geosite_url") or "https://githu
 local asset_location = uci_get("@global_rules[0]", "v2ray_location_asset") or "/usr/share/v2ray/"
 local geo2rule = uci_get("@global_rules[0]", "geo2rule") or "0"
 local gh_proxy_url = uci_get("@global_rules[0]", "gh_proxy_url") or ""
+if gh_proxy_url ~= "" and gh_proxy_url:sub(-1) ~= "/" then
+	gh_proxy_url = gh_proxy_url .. "/"
+end
 local geoip_update_ok, geosite_update_ok = false, false
 asset_location = asset_location:match("/$") and asset_location or (asset_location .. "/")
 local backup_path = "/tmp/bak_v2ray/"

@@ -97,13 +97,13 @@ if has_xray or has_singbox then
 	end
 end
 
-o = s:option(ListValue, "gh_proxy_url", translate("GitHub Proxy"))
+o = s:option(Value, "gh_proxy_url", translate("GitHub Proxy"))
 o.default = ""
 o:value("", translate("Close(Not use)"))
-o:value("https://gh-proxy.org/", "gh-proxy.org")
-o:value("https://v4.gh-proxy.org/", "v4.gh-proxy.org")
-o:value("https://cdn.gh-proxy.org/", "cdn.gh-proxy.org")
-o:value("https://ghfast.top/", "ghfast.top")
+o:value("https://gh-proxy.org")
+o:value("https://v4.gh-proxy.org")
+o:value("https://cdn.gh-proxy.org")
+o:value("https://ghfast.top")
 
 o = s:option(ListValue, "update_week_mode", translate("Auto Update Mode"))
 o:value("", translate("Disable"))
