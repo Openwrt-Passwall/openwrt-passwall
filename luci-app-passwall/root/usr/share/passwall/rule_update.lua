@@ -51,14 +51,15 @@ local geosite_update = "0"
 
 local excluded_domain = {"apple.com","sina.cn","sina.com.cn","baidu.com","byr.cn","jlike.com","weibo.com","zhongsou.com","youdao.com","sogou.com","so.com","soso.com","aliyun.com","taobao.com","jd.com","qq.com","bing.com"}
 
-local gfwlist_url = uci_get("@global_rules[0]", "gfwlist_url") or {"https://fastly.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/gfw.txt"}
+local gfwlist_url = uci_get("@global_rules[0]", "gfwlist_url") or {"https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/gfw.txt"}
 local chnroute_url = uci_get("@global_rules[0]", "chnroute_url") or {"https://ispip.clang.cn/all_cn.txt"}
 local chnroute6_url = uci_get("@global_rules[0]", "chnroute6_url") or {"https://ispip.clang.cn/all_cn_ipv6.txt"}
-local chnlist_url = uci_get("@global_rules[0]", "chnlist_url") or {"https://fastly.jsdelivr.net/gh/felixonmars/dnsmasq-china-list/accelerated-domains.china.conf","https://fastly.jsdelivr.net/gh/felixonmars/dnsmasq-china-list/apple.china.conf","https://fastly.jsdelivr.net/gh/felixonmars/dnsmasq-china-list/google.china.conf"}
+local chnlist_url = uci_get("@global_rules[0]", "chnlist_url") or {"https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/china-list.txt","https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/apple-cn.txt"}
 local geoip_url = uci_get("@global_rules[0]", "geoip_url") or "https://github.com/Loyalsoldier/geoip/releases/latest/download/geoip.dat"
 local geosite_url = uci_get("@global_rules[0]", "geosite_url") or "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/latest/download/geosite.dat"
 local asset_location = uci_get("@global_rules[0]", "v2ray_location_asset") or "/usr/share/v2ray/"
 local geo2rule = uci_get("@global_rules[0]", "geo2rule") or "0"
+local gh_proxy_url = uci_get("@global_rules[0]", "gh_proxy_url") or ""
 local geoip_update_ok, geosite_update_ok = false, false
 asset_location = asset_location:match("/$") and asset_location or (asset_location .. "/")
 local backup_path = "/tmp/bak_v2ray/"
@@ -125,6 +126,8 @@ end
 local function curl(url, file)
 	local http_code = 0
 	local header_str = ""
+	local host = url:match("^https?://([^/:?#]+)")
+	local use_gh_proxy = gh_proxy_url ~= "" and host and (host:lower() == "github.com" or host:lower() == "raw.githubusercontent.com")
 	local args = {
 		"-fskL",
 		"--retry 3",
@@ -139,7 +142,12 @@ local function curl(url, file)
 	if file then
 		args[#args + 1] = "-o " .. file
 	end
-	local return_code, result = api.curl_auto(url, nil, args)
+	local return_code, result
+	if use_gh_proxy then
+		return_code, result = api.curl_direct(gh_proxy_url .. url, nil, args)
+	else
+		return_code, result = api.curl_auto(url, nil, args)
+	end
 	if result and result ~= "" then
 		local body, code = result:match("^(.-)%s*([0-9]+)$")
 		if code then
