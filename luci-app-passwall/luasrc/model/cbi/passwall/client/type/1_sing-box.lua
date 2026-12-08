@@ -797,14 +797,14 @@ o:depends({ protocol = "naive" })
 o:depends({ protocol = "masque" })
 
 -- [[ Mux ]]--
-o = s:option(Flag, "mux", translate("Mux"))
+o = s:option(Flag, "mux", translate("Multiplex") .. " (Mux)")
 o.rmempty = false
 o:depends({ protocol = "vmess" })
 o:depends({ protocol = "vless", flow = "" })
 o:depends({ protocol = "shadowsocks", uot = "" })
 o:depends({ protocol = "trojan" })
 
-o = s:option(ListValue, "mux_type", translate("Mux"))
+o = s:option(ListValue, "mux_type", translate("Mux protocol"))
 o:value("smux")
 o:value("yamux")
 o:value("h2mux")

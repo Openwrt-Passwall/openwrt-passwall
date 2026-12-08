@@ -480,7 +480,7 @@ o = s:option(Value, "grpc_serviceName", "ServiceName")
 o:depends({ transport = "grpc" })
 
 -- [[ Mux ]]--
-o = s:option(Flag, "mux", translate("Mux"))
+o = s:option(Flag, "mux", translate("Multiplex") .. " (Mux)")
 o.rmempty = false
 o:depends({ protocol = "vmess" })
 o:depends({ protocol = "vless", flow = "" })

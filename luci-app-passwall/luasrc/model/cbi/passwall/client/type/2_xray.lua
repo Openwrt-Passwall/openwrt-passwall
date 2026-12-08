@@ -758,20 +758,13 @@ o:depends({ transport = "xhttp" })
 o:depends({ transport = "grpc" })
 o:depends({ protocol = "masque" })
 
--- [[ Mux.Cool ]]--
-o = s:option(Flag, "mux", "Mux", translate("Enable Mux.Cool"))
+-- [[ Mux ]]--
+o = s:option(Flag, "mux", translate("Multiplex") .. " (Mux)")
 o:depends({ protocol = "vmess" })
-o:depends({ protocol = "vless", transport = "raw" })
-o:depends({ protocol = "vless", transport = "ws" })
-o:depends({ protocol = "vless", transport = "grpc" })
-o:depends({ protocol = "vless", transport = "httpupgrade" })
-o:depends({ protocol = "http" })
-o:depends({ protocol = "socks" })
-o:depends({ protocol = "shadowsocks" })
-o:depends({ protocol = "trojan" })
+o:depends({ protocol = "vless" })
 
 o = s:option(Value, "mux_concurrency", translate("Mux concurrency"))
-o.default = -1
+o.default = api.compare_versions(xray_version, ">", "26.11.9") and 0 or -1
 o:depends({ mux = true })
 
 o = s:option(Value, "xudp_concurrency", translate("XUDP Mux concurrency"))
