@@ -54,6 +54,7 @@ config global_other
 	option show_node_info '0'
 
 config global_rules
+	option lan_ip_direct '1'
 	option chnlist_update '1'
 	option chnroute_update '1'
 	option chnroute6_update '1'
