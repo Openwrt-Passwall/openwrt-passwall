@@ -43,6 +43,7 @@ config global_forwarding
 	option prefer_nft '1'
 	option tcp_proxy_way 'redirect'
 	option ipv6_tproxy '0'
+	option lan_ip_direct '1'
 
 config global_xray
 	option sniffing_override_dest '0'
@@ -54,7 +55,6 @@ config global_other
 	option show_node_info '0'
 
 config global_rules
-	option lan_ip_direct '1'
 	option chnlist_update '1'
 	option chnroute_update '1'
 	option chnroute6_update '1'

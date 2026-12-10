@@ -153,6 +153,11 @@ o = s:option(Flag, "accept_icmpv6", translate("Hijacking ICMPv6 (IPv6 PING)"))
 o:depends("ipv6_tproxy", true)
 o.default = 0
 
+o = s:option(Flag, "lan_ip_direct", translate("Local LAN IP Auto Direct"))
+o.default = 1
+o.rmempty = false
+o.description = translate("Automatically add the IP ranges of the router's LAN interface to the direct list, so that traffic to them bypasses the core.")
+
 if has_xray then
 	s_xray = m:section(NamedSection, "@global_xray[0]", "global_xray", "Xray " .. translate("Settings"))
 

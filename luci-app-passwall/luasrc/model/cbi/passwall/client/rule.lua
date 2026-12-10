@@ -97,11 +97,6 @@ if has_xray or has_singbox then
 	end
 end
 
-o = s:option(Flag, "lan_ip_direct", translate("Local LAN IP Auto Direct"))
-o.default = 1
-o.rmempty = false
-o.description = translate("Automatically add the IP ranges of the router's LAN interface to the direct list, so that traffic to them bypasses the core.")
-
 o = s:option(Value, "gh_proxy_url", translate("GitHub Proxy"))
 o.default = ""
 o:value("", translate("Close(Not use)"))

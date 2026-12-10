@@ -939,7 +939,7 @@ msgid "GeoSite files without GFW rules cannot generate a GFW list (e.g. the orig
 msgstr "不含 GFW 规则的 GeoSite 文件无法生成 GFW 列表（如 v2fly/Xray 原版）。"
 
 msgid "Local LAN IP Auto Direct"
-msgstr "本机局域网 IP 自动直连"
+msgstr "LAN 网段自动直连"
 
 msgid "Automatically add the IP ranges of the router's LAN interface to the direct list, so that traffic to them bypasses the core."
 msgstr "自动将路由器 LAN 口的 IP 网段加入直连列表，访问这些网段的流量不经过核心。"
