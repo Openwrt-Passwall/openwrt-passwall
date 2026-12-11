@@ -1254,11 +1254,10 @@ function gen_config(var)
 				strategy = {
 					type = _node.balancingStrategy,
 					settings = {
-						expected = _node.expected and tonumber(_node.expected) and tonumber(_node.expected) or 2,
-						maxRTT = "1s",
+						expected = math.max(2, tonumber(_node.expected) or 2),
+						maxRTT = math.max(1, tonumber(_node.maxRTT) or 1) .. "s",
 						tolerance = (function(t)
-							t = tonumber(t) or 0
-							if t < 1 then return nil end
+							t = math.max(1, tonumber(t) or 10)
 							if t > 100 then t = 100 end
 							return t / 100
 						end)(_node.tolerance)

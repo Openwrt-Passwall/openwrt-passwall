@@ -464,6 +464,12 @@ msgstr "优选节点数量"
 msgid "The load balancer selects the optimal number of nodes, and traffic is randomly distributed among them."
 msgstr "负载均衡器选出最优节点的个数，流量将在这几个节点中随机分配。"
 
+msgid "Maximum RTT (second)"
+msgstr "最大 RTT（秒）"
+
+msgid "The maximum acceptable RTT duration for speed tests."
+msgstr "最高可接受的测速 RTT 时长。"
+
 msgid "Failure Tolerance (%)"
 msgstr "测速失败率容忍度（%）"
 
