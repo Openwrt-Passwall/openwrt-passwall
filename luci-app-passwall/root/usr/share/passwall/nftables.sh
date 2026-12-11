@@ -242,13 +242,6 @@ dns_nftset_plan() {
 	else
 		action=create
 	fi
-	case "$name" in
-		"$NFTSET_BLOCK"|"$NFTSET_BLOCK6")
-			flags="interval, timeout"
-			return 0
-			;;
-	esac
-
 	# Cache the DNS mode decision for the remaining sets.
 	if [ -z "${dns_nftset_flags:-}" ]; then
 		dns_nftset_flags="timeout"
