@@ -277,6 +277,9 @@ msgstr "关闭（不使用）"
 msgid "Proxy Mode"
 msgstr "代理模式"
 
+msgid "Rule lists such as Direct, Proxy and Block are enabled by default in preset modes."
+msgstr "预设模式下，直连、代理、屏蔽等规则列表默认启用。"
+
 msgid "Default Proxy Mode"
 msgstr "默认代理模式"
 
@@ -294,6 +297,15 @@ msgstr "GFW 列表"
 
 msgid "Not China List"
 msgstr "中国列表以外"
+
+msgid "Not China List (Mainland Whitelist, Recommended)"
+msgstr "中国列表以外（大陆白名单，推荐）"
+
+msgid "China List (Return Home)"
+msgstr "中国列表（回国）"
+
+msgid "Custom Advanced Combination"
+msgstr "自定义高级组合"
 
 msgid "China List"
 msgstr "中国列表"

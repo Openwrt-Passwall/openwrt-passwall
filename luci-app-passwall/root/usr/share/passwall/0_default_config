@@ -11,6 +11,7 @@ config global
 	option use_default_dns 'direct'
 	option chinadns_ng_default_tag 'none'
 	option dns_redirect '1'
+	option proxy_mode_preset 'chn_whitelist'
 	option use_direct_list '1'
 	option use_proxy_list '1'
 	option use_block_list '1'

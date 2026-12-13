@@ -101,6 +101,16 @@ for sid in $(uci show passwall | grep "=acl_rule" | cut -d '.' -sf 2 | cut -d '=
 	uci -q delete "passwall.${sid}.udp_node"
 done
 
+if ! uci -q get 'passwall.@global[0].proxy_mode_preset' >/dev/null 2>&1; then
+	uci -q set 'passwall.@global[0].proxy_mode_preset=custom'
+fi
+
+for sid in $(uci show passwall | grep "=acl_rule" | cut -d '.' -sf 2 | cut -d '=' -sf 1); do
+	if ! uci -q get "passwall.${sid}.proxy_mode_preset" >/dev/null 2>&1; then
+		uci -q set "passwall.${sid}.proxy_mode_preset=custom"
+	fi
+done
+
 uci -q commit passwall
 
 sed -i "s#add_from#group#g" /etc/config/passwall 2>/dev/null
