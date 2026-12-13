@@ -1966,6 +1966,28 @@ function gen_config(var)
 				end
 			end)
 
+			-- Reject QUIC or UDP/443 traffic when sniffing did not resolve a domain.
+			-- Keep this after user shunt rules and before the GFW direct fallback.
+			table.insert(rules, {
+				type = "logical",
+				mode = "and",
+				rules = {
+					{
+						type = "logical",
+						mode = "or",
+						rules = {
+							{ network = { "udp" }, port = { 443 } },
+							{ protocol = { "quic" } }
+						}
+					},
+					{
+						domain_regex = { ".+" },
+						invert = true
+					}
+				},
+				action = "reject"
+			})
+
 			if use_gfw_list == "1" and chn_list == "0" then  -- GFW 模式下使用分流节点时添加兜底规则
 				table.insert(rules, {
 					action = "route",
