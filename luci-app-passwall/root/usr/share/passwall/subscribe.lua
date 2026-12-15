@@ -553,17 +553,72 @@ local function set_ss_implementation(ss_type, result)
 	return result
 end
 
--- 拆分 URI 地址和端口，支持省略端口的 IPv6 地址，并去除路径。
+local function parse_node_url(content, legacy_auth)
+	local input = "node://" .. content
+	local url = api.parseURL(input)
+	if legacy_auth then
+		local auth, endpoint = content:match("^([^@#]*)@(.*)$")
+		-- 旧链接先按 @ 拆分，再处理查询串，因此认证信息里可以有未转义的 /。
+		if auth and (not url or url.userinfo ~= auth or endpoint:find("^[^#]*@")) then
+			input = "node://" .. endpoint:gsub("^([^@#]*)@[^#]*", "%1")
+			url = api.parseURL(input) or api.parseURL(input, true)
+			url.userinfo = auth
+		end
+	end
+	return url or api.parseURL(input, true)
+end
+
+local function node_address(url, default_port)
+	local host = url.host or ""
+	if url.port then
+		-- 订阅结果保留原始端口字符串，包括前导零。
+		return url.hostname, host:match(":(%d+)$")
+	end
+	-- 沿用旧代码对空端口和非数字端口的处理。
+	local address, port = host:match("^%[([^%]]+)%]:(.*)$")
+	if not address and url.hostname == host then
+		address, port = host:match("^([^:]+):(.*)$")
+	end
+	return address or url.hostname or host, (port and port ~= "") and port or default_port
+end
+
 local function parse_host_port(host_port, default_port)
-	local authority = (host_port or ""):gsub("/.*$", "")
-	local address, port = authority:match("^%[([^%]]+)%]:(.*)$")
-	if not address then
-		address = authority:match("^%[([^%]]+)%]$")
+	local host = (host_port or ""):match("^[^/]*")
+	if host:find("[@?#]") then
+		-- 旧格式解码时已拆出地址，此处将这些字符视为地址的一部分。
+		return node_address({ host = host, hostname = host }, default_port)
 	end
-	if not address then
-		address, port = authority:match("^([^:]+):(.*)$")
+	return node_address(parse_node_url(host), default_port)
+end
+
+local function parse_query(search, mode, strip_query_slash)
+	-- mode 参数 decode 和 plus 都先解码键名再转小写，plus 还保留参数值里的 +。
+	-- 旧代码只取第一个 ? 后的查询片段，部分协议还会去掉下一个 ? 前的 /。
+	local query = search and search:match("^[^?]*")
+	if strip_query_slash and query ~= search then
+		query = query:gsub("/$", "")
 	end
-	return address or authority, (port and port ~= "") and port or default_port
+	local params = {}
+	local decode_key = mode == "decode" or mode == "plus"
+	for _, item in pairs(split(query, "&")) do
+		local pos = item:find("=", 1, true)
+		if pos and pos > 1 then
+			local key, value = item:sub(1, pos - 1), item:sub(pos + 1)
+			if decode_key then
+				key = UrlDecode(key)
+			end
+			if mode == "lower" or decode_key then
+				key = key:lower()
+			end
+			if mode == "plus" then
+				value = UrlDecode(value:gsub("%+", "%%2B"))
+			elseif mode ~= "raw" then
+				value = UrlDecode(value)
+			end
+			params[key] = value
+		end
+	end
+	return params
 end
 
 local function parse_raw_http_list(value)
@@ -646,13 +701,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		result.method = hostInfo[#hostInfo-2]
 		result.obfs = hostInfo[#hostInfo-1]
 		result.password = base64Decode(hostInfo[#hostInfo])
-		local params = {}
-		for _, v in pairs(split(dat[2], '&')) do
-			local s = v:find("=", 1, true)
-			if s and s > 1 then
-				params[v:sub(1, s - 1)] = v:sub(s + 1)
-			end
-		end
+		local params = parse_query(dat[2], "raw")
 		result.obfs_param = base64Decode(params.obfsparam)
 		result.protocol_param = base64Decode(params.protoparam)
 		-- local ssr_group = base64Decode(params.group)
@@ -673,21 +722,15 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			-- vmess://base64(auto:uuid@host:port)?tfo=1&remark=xxx&&alterId=0&obfs=websocket&path=%2F&obfsParam=host (obfs ~= ws obfsParam={})
 			if content:find("?", 1, true) then
 				info = {}
-				local Info = split(content:gsub("/%?", "?"), "%?")
-				local sp = split(base64Decode(Info[1]), "@")
+				local parts = split(content:gsub("/%?", "?"), "%?")
+				local sp = split(base64Decode(parts[1]), "@")
 				local id_info = split(sp[1], ":")
 				info.security = (#id_info > 1 and id_info[1] ~= "") and id_info[1] or "auto"
 				info.id = id_info[#id_info]
 
 				info.add, info.port = parse_host_port(sp[2], "443")
 
-				local params = {}
-				for _, v in pairs(split(Info[2], '&')) do
-					local s = v:find("=", 1, true)
-					if s and s > 1 then
-						params[v:sub(1, s - 1)] = UrlDecode(v:sub(s + 1))
-					end
-				end
+				local params = parse_query(parts[2])
 				info.ps = params.remark or params.remarks
 				info.net = (params.obfs == "websocket") and "ws" or (params.obfs or "tcp")
 				info.path = params.path
@@ -832,23 +875,11 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		--ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTp0ZXN0@xxxxxx.com:443?type=ws&path=%2Ftestpath&host=xxxxxx.com&security=tls&fp=&alpn=h3%2Ch2%2Chttp%2F1.1&sni=xxxxxx.com#test-1%40ss
 		--ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTp4eHh4eHhAeHh4eC54eHh4eC5jb206NTYwMDE#Hong%20Kong-01
 
-		local idx_sp = content:find("#") or 0
-		local alias = ""
-		if idx_sp > 0 then
-			alias = content:sub(idx_sp + 1, -1)
-		end
-		result.remarks = UrlDecode(alias)
-		local info = content:sub(1, idx_sp - 1):gsub("/%?", "?")
-		local params = {}
-		if info:find("%?") then
-			local find_index = info:find("%?")
-			local query = split(info, "%?")
-			for _, v in pairs(split(query[2], '&')) do
-				local s = v:find("=", 1, true)
-				if s and s > 1 then
-					params[v:sub(1, s - 1)] = UrlDecode(v:sub(s + 1))
-				end
-			end
+		local url = api.parseURL("ss://" .. content, true)
+		result.remarks = UrlDecode(url.hash)
+		local info = url.payload
+		local params = parse_query(url.search, nil, true)
+		if url.search then
 			if params.plugin then
 				local plugin_info = params.plugin
 				local idx_pn = plugin_info:find(";")
@@ -867,7 +898,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			if result.plugin and result.plugin == "simple-obfs" then
 				result.plugin = "obfs-local"
 			end
-			info = info:sub(1, find_index - 1)
+			info = info:gsub("/$", "")
 		end
 
 		local hostInfo = split(base64Decode(UrlDecode(info)), "@")
@@ -1119,29 +1150,12 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			return nil
 		end
 
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
-		end
-		result.remarks = UrlDecode(alias)
-		if content:find("@") then
-			local Info = split(content, "@")
-			result.password = UrlDecode(Info[1])
-			local port = "443"
-			Info[2] = (Info[2] or ""):gsub("/%?", "?")
-			local query = split(Info[2], "%?")
-			local host_port = query[1]
-			local params = {}
-			for _, v in pairs(split(query[2], '&')) do
-				local s = v:find("=", 1, true)
-				if s and s > 1 then
-					params[v:sub(1, s - 1)] = UrlDecode(v:sub(s + 1))
-				end
-			end
-			result.address, port = parse_host_port(host_port, port)
-			result.port = port
+		local url = parse_node_url(content, true)
+		result.remarks = UrlDecode(url.hash)
+		if url.userinfo then
+			result.password = UrlDecode(url.userinfo)
+			local params = parse_query(url.search, nil, true)
+			result.address, result.port = node_address(url, "443")
 
 			params.security = params.security or "tls"
 			if params.security == "tls" or params.security == "reality" then
@@ -1258,28 +1272,12 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			return nil
 		end
 		result.protocol = "vless"
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
-		end
-		result.remarks = UrlDecode(alias)
-		if content:find("@") then
-			local Info = split(content, "@")
-			result.uuid = UrlDecode(Info[1])
-			local port = "443"
-			Info[2] = (Info[2] or ""):gsub("/%?", "?")
-			local query = split(Info[2], "%?")
-			local host_port = query[1]
-			local params = {}
-			for _, v in pairs(split(query[2], '&')) do
-				local s = v:find("=", 1, true)
-				if s and s > 1 then
-					params[v:sub(1, s - 1)] = UrlDecode(v:sub(s + 1))
-				end
-			end
-			result.address, port = parse_host_port(host_port, port)
+		local url = parse_node_url(content, true)
+		result.remarks = UrlDecode(url.hash)
+		if url.userinfo then
+			result.uuid = UrlDecode(url.userinfo)
+			local params = parse_query(url.search, nil, true)
+			result.address, result.port = node_address(url, "443")
 
 			if not params.type then params.type = "tcp" end
 			params.type = string.lower(params.type)
@@ -1386,7 +1384,6 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 				result.tls_allowInsecure = (insecure == "1" or insecure == "0") and insecure or (sub_allowinsecure and "1" or "0")
 			end
 
-			result.port = port
 			result.tcp_fast_open = params.tfo
 			result.use_finalmask = (params.fm and params.fm ~= "") and "1" or nil
 			result.finalmask = (params.fm and params.fm ~= "") and api.base64Encode(params.fm) or nil
@@ -1405,24 +1402,14 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			return nil
 		end
 
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
+		local url = parse_node_url(content)
+		result.remarks = UrlDecode(url.hash)
+		local params = parse_query(url.search, nil, true)
+		if url.userinfo then
+			result.address, result.port = parse_host_port(url.userinfo .. "@" .. url.host, "443")
+		else
+			result.address, result.port = node_address(url, "443")
 		end
-		result.remarks = UrlDecode(alias)
-
-		local query = split(content:gsub("/%?", "?"), '%?')
-		local host_port = query[1]
-		local params = {}
-		for _, v in pairs(split(query[2], '&')) do
-			local s = v:find("=", 1, true)
-			if s and s > 1 then
-				params[v:sub(1, s - 1)] = UrlDecode(v:sub(s + 1))
-			end
-		end
-		result.address, result.port = parse_host_port(host_port, "443")
 		result.hysteria_obfs = params.obfsParam
 		result.hysteria_auth_type = "string"
 		result.hysteria_auth_password = params.auth
@@ -1437,29 +1424,13 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		result.tls_CertByName = params.vcn
 
 	elseif szType == 'hysteria2' or szType == 'hy2' then
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
+		local url = parse_node_url(content, true)
+		result.remarks = UrlDecode(url.hash)
+		if url.userinfo then
+			result.hysteria2_auth_password = UrlDecode(url.userinfo)
 		end
-		result.remarks = UrlDecode(alias)
-		local Info = content
-		if content:find("@") then
-			local contents = split(content, "@")
-			result.hysteria2_auth_password = UrlDecode(contents[1])
-			Info = (contents[2] or ""):gsub("/%?", "?")
-		end
-		local query = split(Info, "%?")
-		local host_port = query[1]
-		local params = {}
-		for _, v in pairs(split(query[2], '&')) do
-			local s = v:find("=", 1, true)
-			if s and s > 1 then
-				params[v:sub(1, s - 1):lower()] = UrlDecode(v:sub(s + 1))
-			end
-		end
-		result.address, result.port = parse_host_port(host_port, "443")
+		local params = parse_query(url.search, "lower", url.userinfo ~= nil)
+		result.address, result.port = node_address(url, "443")
 		result.tls_serverName = params.sni
 		result.tls_pinSHA256 = params.pcs or params.pinsha256
 		result.tls_CertByName = params.vcn
@@ -1502,17 +1473,10 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			return nil
 		end
 
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
-		end
-		result.remarks = UrlDecode(alias)
-		local Info = content
-		if content:find("@", 1, true) then
-			local contents = split(content, "@")
-			local auth = contents[1] or ""
+		local url = parse_node_url(content, true)
+		result.remarks = UrlDecode(url.hash)
+		if url.userinfo then
+			local auth = url.userinfo
 			local idx = auth:find(":", 1, true)
 			if not idx then --修正某些链接会把uuid和password之间的:进行编码
 				auth = UrlDecode(auth)
@@ -1522,18 +1486,9 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 				result.uuid = UrlDecode(auth:sub(1, idx - 1))
 				result.password = UrlDecode(auth:sub(idx + 1))
 			end
-			Info = (contents[2] or ""):gsub("/%?", "?")
 		end
-		local query = split(Info, "%?")
-		local host_port = query[1]
-		local params = {}
-		for _, v in pairs(split(query[2], '&')) do
-			local s = v:find("=", 1, true)
-			if s and s > 1 then
-				params[v:sub(1, s - 1):lower()] = UrlDecode(v:sub(s + 1))
-			end
-		end
-		result.address, result.port = parse_host_port(host_port, "443")
+		local params = parse_query(url.search, "lower", url.userinfo ~= nil)
+		result.address, result.port = node_address(url, "443")
 		result.tls_serverName = params.sni
 		result.tls_disable_sni = params.disable_sni
 		result.tls_CertByName = params.vcn
@@ -1552,28 +1507,12 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			return nil
 		end
 
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
-		end
-		result.remarks = UrlDecode(alias)
-		if content:find("@") then
-			local Info = split(content, "@")
-			result.password = UrlDecode(Info[1])
-			local port = "443"
-			Info[2] = (Info[2] or ""):gsub("/%?", "?")
-			local query = split(Info[2], "%?")
-			local host_port = query[1]
-			local params = {}
-			for _, v in pairs(split(query[2], '&')) do
-				local s = v:find("=", 1, true)
-				if s and s > 1 then
-					params[v:sub(1, s - 1):lower()] = UrlDecode(v:sub(s + 1))
-				end
-			end
-			result.address, port = parse_host_port(host_port, port)
+		local url = parse_node_url(content, true)
+		result.remarks = UrlDecode(url.hash)
+		if url.userinfo then
+			result.password = UrlDecode(url.userinfo)
+			local params = parse_query(url.search, "lower", true)
+			result.address, result.port = node_address(url, "443")
 			result.tls = "0"
 			if not params.security or params.security == "" then
 				params.security = "tls"
@@ -1597,7 +1536,6 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 					result.ech_config = params.ech
 				end
 			end
-			result.port = port
 			local insecure = params.allowinsecure or params.insecure
 			result.tls_allowInsecure = (insecure == "1" or insecure == "0") and insecure or (sub_allowinsecure and "1" or "0")
 		end
@@ -1610,17 +1548,10 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			return nil
 		end
 
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
-		end
-		result.remarks = UrlDecode(alias)
-		local Info = content
-		if content:find("@", 1, true) then
-			local contents = split(content, "@")
-			local auth = contents[1] or ""
+		local url = parse_node_url(content, true)
+		result.remarks = UrlDecode(url.hash)
+		if url.userinfo then
+			local auth = url.userinfo
 			local idx = auth:find(":", 1, true)
 			-- 先按明文冒号拆分，再分别解码；没有分隔符时整个 userinfo 是密码。
 			if idx then
@@ -1630,18 +1561,9 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 				result.username = ""
 				result.password = UrlDecode(auth)
 			end
-			Info = (contents[2] or ""):gsub("/%?", "?")
 		end
-		local query = split(Info, "%?")
-		local host_port = query[1]
-		local params = {}
-		for _, v in pairs(split(query[2], '&')) do
-			local s = v:find("=", 1, true)
-			if s and s > 1 then
-				params[v:sub(1, s - 1)] = UrlDecode(v:sub(s + 1))
-			end
-		end
-		result.address, result.port = parse_host_port(host_port, "443")
+		local params = parse_query(url.search, nil, url.userinfo ~= nil)
+		result.address, result.port = node_address(url, "443")
 		result.tls_serverName = params.sni
 		result.uot = params.uot
 		result.naive_insecure_concurrency = params["insecure-concurrency"] or "0"
@@ -1662,30 +1584,13 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			return nil
 		end
 
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
+		local url = parse_node_url(content, true)
+		result.remarks = UrlDecode(url.hash)
+		if url.userinfo then
+			result.snell_psk = UrlDecode(url.userinfo)
 		end
-		result.remarks = UrlDecode(alias)
-		local Info = content
-		if content:find("@") then
-			local info = split(content, "@")
-			result.snell_psk = UrlDecode(info[1])
-			Info = info[2]
-		end
-		Info = (Info or ""):gsub("/%?", "?")
-		local query = split(Info, "%?")
-		local host_port = query[1]
-		local params = {}
-		for _, v in pairs(split(query[2], '&')) do
-			local s = v:find("=", 1, true)
-			if s and s > 1 then
-				params[UrlDecode(v:sub(1, s - 1)):lower()] = UrlDecode(v:sub(s + 1))
-			end
-		end
-		result.address, result.port = parse_host_port(host_port, "443")
+		local params = parse_query(url.search, "decode", true)
+		result.address, result.port = node_address(url, "443")
 		result.snell_psk = params.psk or result.snell_psk
 		result.password = params.userkey
 		result.snell_version = params.version or "4"
@@ -1708,25 +1613,12 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		end
 		result.protocol = "wireguard"
 
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
-		end
-		result.remarks = UrlDecode(alias)
-		local contents = split(content, "@")
-		result.wireguard_secret_key = UrlDecode(contents[1]:gsub("%+", "%%2B"))
-		local query = split(contents[2], "%?")
-		local host_port = query[1]
-		local params = {}
-		for _, v in pairs(split(query[2], '&')) do
-			local s = v:find("=", 1, true)
-			if s and s > 1 then
-				params[UrlDecode(v:sub(1, s - 1)):lower()] = UrlDecode(v:sub(s + 1):gsub("%+", "%%2B"))
-			end
-		end
-		result.address, result.port = parse_host_port(host_port, "51820")
+		local url = parse_node_url(content, true)
+		result.remarks = UrlDecode(url.hash)
+		if not url.userinfo then return nil end
+		result.wireguard_secret_key = UrlDecode(url.userinfo:gsub("%+", "%%2B"))
+		local params = parse_query(url.search, "plus")
+		result.address, result.port = node_address(url, "51820")
 		result.wireguard_public_key = params.publickey
 		result.wireguard_preSharedKey = params.presharedkey
 		result.wireguard_local_address = {}
@@ -1749,15 +1641,9 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		end
 		result.protocol = (szType == "http" or szType == "https") and "http" or "socks"
 
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
-		end
-		result.remarks = UrlDecode(alias)
-		local query = split(content, "%?")
-		local Info = query[1]
+		local url = api.parseURL(szType .. "://" .. content, true)
+		result.remarks = UrlDecode(url.hash)
+		local Info = url.payload
 		local base64_auth = false
 		if result.protocol == "socks" and not Info:find("@", 1, true) and not Info:find(":", 1, true) then
 			Info = base64Decode(UrlDecode(Info:gsub("%+", "%%2B")))
@@ -1777,13 +1663,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.username = UrlDecode(result.username:gsub("%+", "%%2B"))
 			result.password = UrlDecode(result.password:gsub("%+", "%%2B"))
 		end
-		local params = {}
-		for _, v in pairs(split(query[2], '&')) do
-			local s = v:find("=", 1, true)
-			if s and s > 1 then
-				params[UrlDecode(v:sub(1, s - 1)):lower()] = UrlDecode(v:sub(s + 1):gsub("%+", "%%2B"))
-			end
-		end
+		local params = parse_query(url.search, "plus")
 		local port = result.protocol == "socks" and "1080" or (szType == "https" and "443" or "80")
 		result.address, result.port = parse_host_port(host_port, port)
 		result.transport = result.type == "Xray" and "raw" or "tcp"
@@ -1808,24 +1688,12 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		end
 	elseif szType == "masque" then
 		-- masque://<私钥>@<服务器>:<端口>?publickey=<公钥>&address=<地址列表>&alpn=h3&sni=<SNI>#名称
-		local alias = ""
-		if content:find("#") then
-			local idx_sp = content:find("#")
-			alias = content:sub(idx_sp + 1, -1)
-			content = content:sub(0, idx_sp - 1)
-		end
-		result.remarks = UrlDecode(alias)
-		local query = split(content, "%?")
-		local auth, host_port = query[1]:match("^(.-)@(.*)$")
-		host_port = host_port or query[1]
+		local url = api.parseURL("masque://" .. content, true)
+		result.remarks = UrlDecode(url.hash)
+		local auth, host_port = url.payload:match("^(.-)@(.*)$")
+		host_port = host_port or url.payload
 		auth = auth or ""
-		local params = {}
-		for _, v in pairs(split(query[2], '&')) do
-			local s = v:find("=", 1, true)
-			if s and s > 1 then
-				params[UrlDecode(v:sub(1, s - 1)):lower()] = UrlDecode(v:sub(s + 1):gsub("%+", "%%2B"))
-			end
-		end
+		local params = parse_query(url.search, "plus")
 		local public_key = params.publickey or params['public-key'] or params.public_key
 		local warp = public_key and public_key ~= ""
 		local alpn = params.alpn or params.vhttp or params.network or "h3"
