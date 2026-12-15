@@ -1,19 +1,23 @@
 #!/bin/sh
 
 [ "$ACTION" = "ifup" ] || [ "$ACTION" = "ifupdate" ] || exit 0
-[ -n "$DEVICE" ] || exit 0
 
 . /usr/share/passwall/utils.sh
 
-[ -f "${LOCK_PATH}/${CONFIG}_ready.lock" ] || exit 0
 [ "$(get_cache_var "ENABLED_DEFAULT_ACL")" = "1" ] || [ "$(get_cache_var "ENABLED_ACLS")" = "1" ] || exit 0
+USE_TABLES=$(get_cache_var "USE_TABLES")
+
+# LAN address and upstream PD updates can arrive on non-default interfaces.
+[ -n "$USE_TABLES" ] && { "${APP_PATH}/${USE_TABLES}.sh" update_lan_sets >/dev/null 2>&1 & }
+
+[ -f "${LOCK_PATH}/${CONFIG}_ready.lock" ] || exit 0
+[ -n "$DEVICE" ] || exit 0
 
 default_device=$(ip route show default 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); break } exit }')
 default6_device=$(ip -6 route show default 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "dev") { print $(i + 1); break } exit }')
 [ "$default_device" = "$DEVICE" ] || [ "$default6_device" = "$DEVICE" ] || exit 0
 
 if [ "$ACTION" = "ifupdate" ]; then
-	USE_TABLES=$(get_cache_var "USE_TABLES")
 	[ -n "$USE_TABLES" ] && { "${APP_PATH}/${USE_TABLES}.sh" update_wan_sets >/dev/null 2>&1 & }
 	exit 0
 fi

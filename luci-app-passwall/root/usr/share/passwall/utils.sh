@@ -537,6 +537,30 @@ get_wan_ips() {
 	echo "$NET_ADDR"
 }
 
+get_lan_devices() {
+	local zone zones networks network device
+	zones=$(uci -q show firewall | awk -F '[.=]' '
+		$3 == "zone" { zones[$2] = 1 }
+		$3 == "name" && $4 == "\047lan\047" && zones[$2] { print $2 }
+	')
+	for zone in $zones; do
+		networks="$networks $(uci -q get "firewall.$zone.network")"
+	done
+	[ -n "$zones" ] || networks=lan
+
+	for network in $networks; do
+		network_get_device device "$network" && printf '%s\n' "$device"
+	done | sort -u
+}
+
+get_lan_cidrs() {
+	local family="$1" device
+	shift
+	for device in "$@"; do
+		ip -o "-$family" addr show dev "$device" 2>/dev/null
+	done | awk 'NF >= 4 && !seen[$4]++ { print $4 }'
+}
+
 get_local_ips() {
 	local family="$1"
 	local ALL_IPS WAN_IPS ip NET_ADDR

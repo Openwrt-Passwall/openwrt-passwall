@@ -990,6 +990,21 @@ update_wan_sets() {
 	) 9>"${LOCK_PATH}/${CONFIG}_update_wan_sets.lock"
 }
 
+update_lan_sets() {
+	[ -z "$(command -v get_lan_devices)" ] && . "$UTILS_PATH"
+
+	[ "$(config_n_get @global_forwarding[0] lan_ip_direct 1)" = "1" ] || return 0
+
+	(
+		flock -x 9 || exit 1
+
+		local devices=$(get_lan_devices)
+		[ -n "$devices" ] || exit 0
+		get_lan_cidrs 4 $devices | insert_nftset "$NFTSET_LAN"
+		get_lan_cidrs 6 $devices | insert_nftset "$NFTSET_LAN6"
+	) 9>"${LOCK_PATH}/${CONFIG}_update_lan_sets.lock"
+}
+
 set_tproxy_sysctl() {
 	# Disable IPv4 rp_filter for TPROXY compatibility.
 	sysctl -w net.ipv4.conf.all.rp_filter=0 >/dev/null 2>&1
@@ -1140,19 +1155,7 @@ add_firewall_rule() {
 	get_local_ips ip4 | insert_nftset $NFTSET_LOCAL
 	get_local_ips ip6 | insert_nftset $NFTSET_LOCAL6
 
-	# 忽略特殊IP段
-	local lan_ifname lan_ip
-	lan_ifname=$(uci -q -p /tmp/state get network.lan.ifname)
-	[ "$(config_n_get @global_forwarding[0] lan_ip_direct 1)" = "1" ] && [ -n "$lan_ifname" ] && {
-		lan_ip=$(ip address show $lan_ifname | grep -w "inet" | awk '{print $2}')
-		lan_ip6=$(ip address show $lan_ifname | grep -w "inet6" | awk '{print $2}')
-		#echolog "本机IPv4网段互访直连：${lan_ip}"
-		#echolog "本机IPv6网段互访直连：${lan_ip6}"
-
-		[ -n "$lan_ip" ] && echo $lan_ip | insert_nftset $NFTSET_LAN
-		[ -n "$lan_ip6" ] && echo $lan_ip6 | insert_nftset $NFTSET_LAN6
-	}
-
+	update_lan_sets
 	update_wan_sets "log"
 
 	[ -n "$ISP_DNS" ] && {
@@ -1651,6 +1654,7 @@ gen_include() {
 
 		[ -z "\$(nft list chain $NFTABLE_NAME mangle_prerouting | grep PSW_DIVERT)" ] && nft -f ${nft_chain_file}
 
+		${MY_PATH} update_lan_sets
 		${MY_PATH} update_wan_sets
 	EOF
 	)
@@ -1702,6 +1706,9 @@ mwan3_stop)
 	;;
 update_wan_sets)
 	update_wan_sets "$@"
+	;;
+update_lan_sets)
+	update_lan_sets
 	;;
 stop)
 	stop

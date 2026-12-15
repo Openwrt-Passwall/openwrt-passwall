@@ -867,6 +867,21 @@ update_wan_sets() {
 	) 9>"${LOCK_PATH}/${CONFIG}_update_wan_sets.lock"
 }
 
+update_lan_sets() {
+	[ -z "$(command -v get_lan_devices)" ] && . "$UTILS_PATH"
+
+	[ "$(config_n_get @global_forwarding[0] lan_ip_direct 1)" = "1" ] || return 0
+
+	(
+		flock -x 9 || exit 1
+
+		local devices=$(get_lan_devices)
+		[ -n "$devices" ] || exit 0
+		get_lan_cidrs 4 $devices | sed "s/^/add $IPSET_LAN /" | ipset -! -R
+		get_lan_cidrs 6 $devices | sed "s/^/add $IPSET_LAN6 /" | ipset -! -R
+	) 9>"${LOCK_PATH}/${CONFIG}_update_lan_sets.lock"
+}
+
 set_tproxy_sysctl() {
 	# Disable IPv4 rp_filter for TPROXY compatibility.
 	sysctl -w net.ipv4.conf.all.rp_filter=0 >/dev/null 2>&1
@@ -1003,24 +1018,7 @@ add_firewall_rule() {
 		$(gen_lanlist_6 | sed -e "s/^/add $IPSET_LAN6 /")
 	EOF
 
-	# 忽略特殊IP段
-	local lan_ifname lan_ip
-	lan_ifname=$(uci -q -p /tmp/state get network.lan.ifname)
-	[ "$(config_n_get @global_forwarding[0] lan_ip_direct 1)" = "1" ] && [ -n "$lan_ifname" ] && {
-		lan_ip=$(ip address show $lan_ifname | grep -w "inet" | awk '{print $2}')
-		lan_ip6=$(ip address show $lan_ifname | grep -w "inet6" | awk '{print $2}')
-		#echolog "本机IPv4网段互访直连：${lan_ip}"
-		#echolog "本机IPv6网段互访直连：${lan_ip6}"
-
-		[ -n "$lan_ip" ] && ipset -! -R <<-EOF
-			$(echo $lan_ip | sed -e "s/ /\n/g" | sed -e "s/^/add $IPSET_LAN /")
-		EOF
-
-		[ -n "$lan_ip6" ] && ipset -! -R <<-EOF
-			$(echo $lan_ip6 | sed -e "s/ /\n/g" | sed -e "s/^/add $IPSET_LAN6 /")
-		EOF
-	}
-
+	update_lan_sets
 	update_wan_sets "log"
 
 	[ -n "$ISP_DNS" ] && {
@@ -1537,6 +1535,7 @@ gen_include() {
 	[ -n "${ipt}" ] && {
 		__ipt=$(cat <<- EOF
 
+			${MY_PATH} update_lan_sets
 			${MY_PATH} update_wan_sets
 
 			mangle_output_psw=\$(${ipt}-save -t mangle | grep "PSW" | grep "mangle\-OUTPUT\-PSW" | sed "s#-A OUTPUT ##g")
@@ -1651,6 +1650,9 @@ filter_direct_node_list)
 	;;
 update_wan_sets)
 	update_wan_sets "$@"
+	;;
+update_lan_sets)
+	update_lan_sets
 	;;
 stop)
 	stop
