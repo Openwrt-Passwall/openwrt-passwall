@@ -338,6 +338,50 @@ function clear_log()
 	luci.sys.call("echo '' > /tmp/log/passwall.log")
 end
 
+local function read_resource_sample()
+	local processes = fs.dir("/proc")
+	if not processes then
+		return
+	end
+
+	local sample = {rss_kib = 0, process_ticks = {}}
+	for pid in processes do
+		if pid:match("^%d+$") then
+			local path = "/proc/" .. pid
+			local cmdline = fs.readfile(path .. "/cmdline")
+			if cmdline and cmdline:find(appname .. "/", 1, true) then
+				local stat = fs.readfile(path .. "/stat") or ""
+				local fields = {}
+				-- comm 字段位于括号中，其中可能包含空格和右括号。
+				for field in (stat:match("^%d+ %(.+%) (.+)") or ""):gmatch("%S+") do
+					fields[#fields + 1] = field
+				end
+				-- 去掉 PID 和 comm 后，utime、stime、starttime 分别是第 12、13、20 项。
+				local utime, stime, starttime = tonumber(fields[12]), tonumber(fields[13]), fields[20]
+				if utime and stime and starttime then
+					sample.process_ticks[pid .. ":" .. starttime] = utime + stime
+					local status = fs.readfile(path .. "/status") or ""
+					sample.rss_kib = sample.rss_kib + (tonumber(status:match("\nVmRSS:[ \t]+(%d+)")) or 0)
+				end
+			end
+		end
+	end
+
+	local stat = fs.readfile("/proc/stat") or ""
+	local cpu = stat:match("^cpu[ \t]+([^\n]+)")
+	if cpu then
+		local total, count = 0, 0
+		for ticks in cpu:gmatch("%d+") do
+			-- guest 计数已包含在 user 和 nice 中，不重复累加。
+			if count == 8 then break end
+			total = total + tonumber(ticks)
+			count = count + 1
+		end
+		sample.cpu_ticks = total
+	end
+	return sample
+end
+
 function index_status()
 	local e = {}
 	local dns_shunt = uci_get("@global[0]", "dns_shunt") or "dnsmasq"
@@ -356,19 +400,9 @@ function index_status()
 	end
 
 	if api.get_cache_var("ENABLED_DEFAULT_ACL") == "1" then
-		local has_tproxy = api.get_cache_var("HAS_TPROXY")
-		if not has_tproxy then
-			local handle = io.popen("lsmod")
-			local mods = handle and handle:read("*a") or ""
-			if handle then handle:close() end
-			has_tproxy = (mods:find("TPROXY") or mods:find("nft_tproxy")) and "1" or "0"
-			api.set_cache_var("HAS_TPROXY", has_tproxy)
-		end
-		e["tcp_status"] = luci.sys.call("/bin/busybox top -bn1 | grep -v 'grep' | grep '%s/bin/' | grep 'default' | grep 'global' >/dev/null" % api.TMP_PATH) == 0
-		if has_tproxy == "1" then
-			e["udp_status"] = luci.sys.call("/bin/busybox top -bn1 | grep -v -E 'grep|naive' | grep '%s/bin/' | grep 'default' | grep 'global' >/dev/null" % api.TMP_PATH) == 0
-		end
+		e["core_status"] = luci.sys.call("/bin/busybox top -bn1 | grep -v 'grep' | grep '%s/bin/' | grep 'default' | grep 'global' >/dev/null" % api.TMP_PATH) == 0
 	end
+	e.resource_sample = read_resource_sample()
 	http_write_json(e)
 end
 
