@@ -587,98 +587,110 @@ function clear_all_nodes()
 end
 
 function delete_select_nodes()
-	local ids = http.formvalue("ids")
+	local ids = http.formvalue("ids") or ""
 	local redirect = http.formvalue("redirect")
-	local ids_t = {}
-	string.gsub(ids, '[^' .. "," .. ']+', function(w)
-		ids_t[#ids_t + 1] = w
-		if (uci_get("@global[0]", "node") or "") == w then
-			uci_del('@global[0]', "node")
+	local selected = {}
+	for id in ids:gmatch("[^,]+") do
+		selected[id] = true
+	end
+	if not next(selected) then
+		if redirect == "1" then
+			http.redirect(api.url("node_list"))
 		end
-		uci_foreach("socks", function(t)
-			local changed = false
-			local auto_switch_node_list = uci_get(t[".name"], "autoswitch_backup_node") or {}
-			for i = #auto_switch_node_list, 1, -1 do
-				if w == auto_switch_node_list[i] then
-					table.remove(auto_switch_node_list, i)
-					changed = true
-				end
-			end
-			if changed then
-				uci_set(t[".name"], "autoswitch_backup_node", auto_switch_node_list)
-			end
-			if t["node"] == w then
-				local new_node = api.get_random_normal_node(ids_t)
-				if new_node then
-					uci_set(t[".name"], "node", new_node[".name"])
-				else
-					uci_set(t[".name"], "enabled", "0")
-				end
-			end
-		end)
-		uci_foreach("haproxy_config", function(t)
-			if t["lbss"] == w then
-				uci_del(t[".name"])
-			end
-		end)
-		uci_foreach("acl_rule", function(t)
-			if t["node"] == w then
-				uci_del(t[".name"], "node")
-			end
-		end)
-		uci_foreach("nodes", function(t)
-			if t["preproxy_node"] == w then
-				uci_del(t[".name"], "preproxy_node")
-				uci_del(t[".name"], "chain_proxy")
-			end
-			if t["to_node"] == w then
-				uci_del(t[".name"], "to_node")
-				uci_del(t[".name"], "chain_proxy")
-			end
-			local list_name = t["urltest_node"] and "urltest_node" or (t["balancing_node"] and "balancing_node")
-			if list_name then
-				local nodes = uci:get_list(c_config, t[".name"], list_name)
-				if nodes then
-					local changed = false
-					local new_nodes = {}
-					for _, node in ipairs(nodes) do
-						if node ~= w and node ~= socks then
-							table.insert(new_nodes, node)
-						else
-							changed = true
-						end
-					end
-					if changed then
-						uci_set(t[".name"], list_name, new_nodes)
-					end
-				end
-			end
-			if t["fallback_node"] == w then
-				uci_del(t[".name"], "fallback_node")
-			end
-		end)
-		uci_foreach("subscribe_list", function(t)
-			if t["preproxy_node"] == w then
-				uci_del(t[".name"], "preproxy_node")
-				uci_del(t[".name"], "chain_proxy")
-			end
-			if t["to_node"] == w then
-				uci_del(t[".name"], "to_node")
-				uci_del(t[".name"], "chain_proxy")
-			end
-		end)
-		if (uci_get(w, "add_mode") or "0") == "2" then
-			local group = uci_get(w, "group") or ""
-			if group ~= "" then
-				uci_foreach("subscribe_list", function(t)
-					if t["remark"] == group then
-						uci_del(t[".name"], "md5")
-					end
-				end)
+		return
+	end
+
+	local function remove_selected_from_list(t, option)
+		local values = t[option]
+		if not values then return end
+		if type(values) ~= "table" then values = { values } end
+		local remaining = {}
+		for _, id in ipairs(values) do
+			if not selected[id] then
+				remaining[#remaining + 1] = id
 			end
 		end
-		uci_del(w)
+		if #remaining < #values then
+			uci_set(t[".name"], option, remaining)
+		end
+	end
+
+	local function clear_chain_proxy(t)
+		local preproxy_removed = selected[t.preproxy_node]
+		local to_node_removed = selected[t.to_node]
+		if preproxy_removed then
+			uci_del(t[".name"], "preproxy_node")
+		end
+		if to_node_removed then
+			uci_del(t[".name"], "to_node")
+		end
+		if preproxy_removed or to_node_removed then
+			uci_del(t[".name"], "chain_proxy")
+		end
+	end
+
+	local nodes_to_delete = {}
+	local subscription_groups = {}
+	uci_foreach("nodes", function(t)
+		local id = t[".name"]
+		if selected[id] then
+			nodes_to_delete[#nodes_to_delete + 1] = id
+			if t.add_mode == "2" and t.group and t.group ~= "" then
+				subscription_groups[t.group] = true
+			end
+			return
+		end
+		clear_chain_proxy(t)
+		remove_selected_from_list(t, "urltest_node")
+		remove_selected_from_list(t, "balancing_node")
+		if selected[t.fallback_node] then
+			uci_del(id, "fallback_node")
+		end
 	end)
+
+	if selected[uci_get("@global[0]", "node")] then
+		uci_del("@global[0]", "node")
+	end
+	local replacement_node
+	uci_foreach("socks", function(t)
+		local id = t[".name"]
+		remove_selected_from_list(t, "autoswitch_backup_node")
+		if selected[t.node] then
+			if replacement_node == nil then
+				local node = api.get_random_normal_node(nodes_to_delete)
+				replacement_node = node and node[".name"] or false
+			end
+			if replacement_node then
+				uci_set(id, "node", replacement_node)
+			else
+				uci_set(id, "enabled", "0")
+			end
+		end
+	end)
+	local haproxy_to_delete = {}
+	uci_foreach("haproxy_config", function(t)
+		if selected[t.lbss] then
+			haproxy_to_delete[#haproxy_to_delete + 1] = t[".name"]
+		end
+	end)
+	for _, id in ipairs(haproxy_to_delete) do
+		uci_del(id)
+	end
+	uci_foreach("acl_rule", function(t)
+		if selected[t.node] then
+			uci_del(t[".name"], "node")
+		end
+	end)
+	uci_foreach("subscribe_list", function(t)
+		clear_chain_proxy(t)
+		if subscription_groups[t.remark] then
+			uci_del(t[".name"], "md5")
+		end
+	end)
+	for _, id in ipairs(nodes_to_delete) do
+		uci_del(id)
+	end
+
 	if redirect == "1" then
 		uci_save()
 		http.redirect(api.url("node_list"))

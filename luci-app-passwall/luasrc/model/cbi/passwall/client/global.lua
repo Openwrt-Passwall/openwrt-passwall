@@ -854,40 +854,37 @@ function s2.create(e, t)
 	luci.http.redirect(e.extedit:format(uid))
 end
 function s2.remove(e, t)
-	local new_node = ""
-	local node0 = m:get("@nodes[0]") or nil
-	if node0 then
-		new_node = node0[".name"]
+	local map = e.map
+	if map:get("@global[0]", "node") == t then
+		local first_node = map:get("@nodes[0]")
+		map:set("@global[0]", "node", first_node and first_node[".name"] or "")
 	end
-	if (m:get("@global[0]", "node") or "") == t then
-		m:set('@global[0]', "node", new_node)
-	end
-	m:foreach("acl_rule", function(s)
-		if s["node"] and s["node"] == t then
-			m:set(s[".name"], "node", "default")
+	map:foreach("acl_rule", function(s)
+		if s.node == t then
+			map:set(s[".name"], "node", "default")
 		end
 	end)
-	m:foreach("nodes", function(s)
-		local list_name = s["urltest_node"] and "urltest_node" or (s["balancing_node"] and "balancing_node")
-		if list_name then
-			local nodes = m.uci:get_list(api.c_config, s[".name"], list_name)
-			if nodes then
-				local changed = false
-				local new_nodes = {}
-				for _, node in ipairs(nodes) do
-					if node ~= t then
-						table.insert(new_nodes, node)
-					else
-						changed = true
-					end
-				end
-				if changed then
-					api.uci_set_c(s[".name"], list_name, new_nodes)
-				end
+
+	local function remove_from_list(s, option)
+		local nodes = s[option]
+		if not nodes then return end
+		if type(nodes) ~= "table" then nodes = { nodes } end
+		local remaining = {}
+		for _, node in ipairs(nodes) do
+			if node ~= t then
+				remaining[#remaining + 1] = node
 			end
 		end
-		if s["fallback_node"] == t then
-			m:del(s[".name"], "fallback_node")
+		if #remaining < #nodes then
+			map:set(s[".name"], option, remaining)
+		end
+	end
+
+	map:foreach("nodes", function(s)
+		remove_from_list(s, "urltest_node")
+		remove_from_list(s, "balancing_node")
+		if s.fallback_node == t then
+			map:del(s[".name"], "fallback_node")
 		end
 	end)
 	TypedSection.remove(e, t)
