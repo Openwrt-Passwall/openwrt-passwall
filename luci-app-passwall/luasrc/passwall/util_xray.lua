@@ -160,6 +160,7 @@ function gen_outbound(flag, node, tag, proxy_table)
 			-- todo: remove mux
 			mux = (node.protocol ~= "masque" and api.compare_versions(xray_version, "<=", "26.11.9")) and {
 				enabled = (node.mux == "1") and true or false,
+				xudpProxyUDP443 = (node.mux == "1" and node.xudp_proxy_udp443 ~= "") and node.xudp_proxy_udp443 or nil,
 				concurrency = (node.mux == "1" and ((node.mux_concurrency) and tonumber(node.mux_concurrency) or -1)) or nil,
 				xudpConcurrency = (node.mux == "1" and ((node.xudp_concurrency) and tonumber(node.xudp_concurrency) or 8)) or nil
 			} or nil,
@@ -473,9 +474,10 @@ function gen_outbound(flag, node, tag, proxy_table)
 				version = (node.protocol == "hysteria") and 2 or nil,
 				level = 0,
 				multiplex = (node.mux == "1" and (node.protocol == "vless" or node.protocol == "vmess") and api.compare_versions(xray_version, ">", "26.11.9")) and {
+					xudpProxyUDP443 = node.xudp_proxy_udp443 ~= "" and node.xudp_proxy_udp443 or nil,
 					-- Legacy Mux uses negative values to disable the corresponding pool; Multiplex uses 0.
-					concurrency = math.max(0, tonumber(node.mux_concurrency) or 0),
-					xudpConcurrency = math.max(0, tonumber(node.xudp_concurrency) or 8)
+					maxInnerConns = math.max(0, tonumber(node.mux_concurrency) or 0),
+					xudpMaxInnerConns = math.max(0, tonumber(node.xudp_concurrency) or 8)
 				} or nil
 			}
 		}

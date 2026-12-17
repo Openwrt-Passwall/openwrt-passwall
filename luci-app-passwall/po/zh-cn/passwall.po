@@ -1571,6 +1571,18 @@ msgstr "最大并发连接数"
 msgid "XUDP Mux concurrency"
 msgstr "XUDP 最大并发连接数"
 
+msgid "XUDP UDP/443 policy"
+msgstr "XUDP 的 UDP/443 策略"
+
+msgid "Reject"
+msgstr "拒绝"
+
+msgid "Allow multiplexing"
+msgstr "允许复用"
+
+msgid "Skip multiplexing"
+msgstr "跳过复用"
+
 msgid "Padding"
 msgstr "填充"
 
