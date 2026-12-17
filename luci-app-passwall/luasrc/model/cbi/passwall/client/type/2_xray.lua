@@ -789,6 +789,14 @@ o = s:option(Value, "xudp_concurrency", translate("XUDP Mux concurrency"))
 o.default = 8
 o:depends({ mux = true })
 
+o = s:option(ListValue, "xudp_proxy_udp443", translate("XUDP UDP/443 policy"))
+o:value("", translate("Default"))
+o:value("reject", translate("Reject"))
+o:value("allow", translate("Allow multiplexing"))
+o:value("skip", translate("Skip multiplexing"))
+o.default = ""
+o:depends({ mux = true })
+
 --[[FinalMask]]
 o = s:option(Flag, "use_finalmask", "FinalMask")
 o.default = "0"
