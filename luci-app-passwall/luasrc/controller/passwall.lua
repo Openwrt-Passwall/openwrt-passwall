@@ -257,7 +257,7 @@ function get_redir_log()
 
 	local name = "global"
 	if id and id ~= "default" then
-		local global_node = uci_get("@global[0]", "node") or "nil"
+		local global_node = api.get_cache_var("ACL_GLOBAL_node") or uci_get("@global[0]", "node") or "nil"
 		local acl_node = uci_get(id, "node") or "nil"
 		local use_global_config = uci_get(id, "use_global_config") == "1"
 		local global_enabled = uci_get("@global[0]", "enabled") == "1"
@@ -297,7 +297,7 @@ function get_chinadns_log()
 	local flag = http.formvalue("flag")
 	local path = api.TMP_PATH .. "/acl/" .. flag .. "/chinadns_ng.log"
 	if flag ~= "default" then
-		local global_node = uci_get("@global[0]", "node") or "nil"
+		local global_node = api.get_cache_var("ACL_GLOBAL_node") or uci_get("@global[0]", "node") or "nil"
 		local acl_node = uci_get(flag, "node") or "nil"
 		local use_global_config = uci_get(flag, "use_global_config") == "1"
 		if (use_global_config or acl_node == global_node) and uci_get("@global[0]", "enabled") == "1" then
