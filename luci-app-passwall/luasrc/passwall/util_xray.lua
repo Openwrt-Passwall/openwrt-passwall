@@ -151,14 +151,6 @@ function gen_outbound(flag, node, tag, proxy_table)
 
 		node.address = (node.address or ""):lower()
 
-		local udp443 = node.mux == "1" and node.xudp_proxy_udp443 or nil
-		if udp443 ~= "reject" and udp443 ~= "allow" and udp443 ~= "skip" then
-			udp443 = nil
-		end
-		-- Both legacy Mux and early native Multiplex builds report 26.11.9.
-		local native_mux = api.compare_versions(xray_version, ">", "26.11.9") or
-			(xray_version == "26.11.9" and udp443 ~= nil)
-
 		result = {
 			_id = node_id,
 			_flag = flag,
@@ -168,7 +160,7 @@ function gen_outbound(flag, node, tag, proxy_table)
 			-- todo: remove mux
 			mux = (node.protocol ~= "masque" and api.compare_versions(xray_version, "<=", "26.11.9")) and {
 				enabled = (node.mux == "1") and true or false,
-				xudpProxyUDP443 = udp443,
+				xudpProxyUDP443 = (node.mux == "1" and node.xudp_proxy_udp443 ~= "") and node.xudp_proxy_udp443 or nil,
 				concurrency = (node.mux == "1" and ((node.mux_concurrency) and tonumber(node.mux_concurrency) or -1)) or nil,
 				xudpConcurrency = (node.mux == "1" and ((node.xudp_concurrency) and tonumber(node.xudp_concurrency) or 8)) or nil
 			} or nil,
@@ -481,21 +473,14 @@ function gen_outbound(flag, node, tag, proxy_table)
 				reserved = (node.protocol == "wireguard" and node.wireguard_reserved) and node.wireguard_reserved or nil,
 				version = (node.protocol == "hysteria") and 2 or nil,
 				level = 0,
-				multiplex = (node.mux == "1" and (node.protocol == "vless" or node.protocol == "vmess") and native_mux) and {
-					xudpProxyUDP443 = udp443,
+				multiplex = (node.mux == "1" and (node.protocol == "vless" or node.protocol == "vmess") and api.compare_versions(xray_version, ">", "26.11.9")) and {
+					xudpProxyUDP443 = node.xudp_proxy_udp443 ~= "" and node.xudp_proxy_udp443 or nil,
 					-- Legacy Mux uses negative values to disable the corresponding pool; Multiplex uses 0.
-					concurrency = math.max(0, tonumber(node.mux_concurrency) or 0),
-					xudpConcurrency = math.max(0, tonumber(node.xudp_concurrency) or 8)
+					maxInnerConns = math.max(0, tonumber(node.mux_concurrency) or 0),
+					xudpMaxInnerConns = math.max(0, tonumber(node.xudp_concurrency) or 8)
 				} or nil
 			}
 		}
-
-		-- Native Multiplex renamed the concurrency fields during development.
-		local multiplex = result.settings.multiplex
-		if udp443 and multiplex then
-			multiplex.maxInnerConns = multiplex.concurrency
-			multiplex.xudpMaxInnerConns = multiplex.xudpConcurrency
-		end
 
 		if node.protocol == "hysteria" and node.hysteria2_realms then
 			local realm = api.parse_realm_uri(node.hysteria2_realm_url)
