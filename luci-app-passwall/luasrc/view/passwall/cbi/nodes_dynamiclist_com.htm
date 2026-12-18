@@ -96,11 +96,26 @@
 	top: 0;
 	left: 0;
 	z-index: 2147483647;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
 	border: 1px solid #dcdcdc;
 	border-radius: 4px;
 	box-shadow: 0 6px 18px rgba(0,0,0,0.08);
 	max-height: 50vh;
-	overflow: auto;
+	overflow: hidden;
+}
+.dl-dropdown-header {
+	flex: 0 0 auto;
+	padding: 8px;
+	border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+}
+.dl-dropdown-list {
+	flex: 1 1 auto;
+	min-height: 0;
+	padding: 8px;
+	overflow-y: auto;
+	overflow-x: hidden;
 	overscroll-behavior: contain;
 }
 .dl-dropdown-search {
@@ -109,7 +124,7 @@
 	min-width: 0 !important;
 	box-sizing: border-box;
 	padding: 6px;
-	border: 1px solid #e0e0e0;
+	border: 1px solid rgba(127, 127, 127, 0.35);
 	border-radius: 4px;
 }
 .dl-group-title {
@@ -439,7 +454,7 @@
 		const rect = display.getBoundingClientRect();
 		const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
 		panel.style.visibility = "hidden";
-		panel.style.display = "block";
+		panel.style.display = "flex";
 		panel.style.minHeight = "100px";
 		panel.style.maxHeight = Math.min(0.5*viewportHeight, 550) + "px";
 		const panelHeight = panel.offsetHeight;
@@ -479,7 +494,9 @@
 			document.body.appendChild(panel);
 			panel._moved = true;
 		}
-		panel.style.display = "block";
+		panel.style.display = "flex";
+		const schema = dl_getColorSchema(window.getComputedStyle(panel).backgroundColor);
+		if (schema === "dark" || schema === "light") panel.style.colorScheme = schema;
 		dl_repositionPanel(panel, display);
 		// 失焦监听
 		const handler = function(e){
@@ -494,7 +511,8 @@
 		document.addEventListener("click", handler);
 		// 滚动 / resize 自动 reposition
 		let ticking = false;
-		const repositionHandler = function () {
+		const repositionHandler = function (e) {
+			if (e && e.type === "scroll" && panel.contains(e.target)) return;
 			if (ticking) return;
 			ticking = true;
 			requestAnimationFrame(function () {
@@ -510,6 +528,7 @@
 		panel.style.display = "none";
 		searchInput.value = "";
 		dl_filterList("", cbid, listContainer, searchInput);
+		listContainer.scrollTop = 0;
 		// document click
 		if (panel._docClickHandler) {
 			document.removeEventListener("click", panel._docClickHandler);
@@ -645,6 +664,7 @@
 		// 搜索功能
 		searchInput.addEventListener("input", function() {
 			dl_filterList(this.value, cbid, listContainer, searchInput);
+			listContainer.scrollTop = 0;
 			dl_repositionPanel(panel, display);
 		});
 		searchInput.addEventListener('keydown', function(e) {
@@ -666,14 +686,19 @@
 			});
 		});
 
-		// 防止 panel 惯性滚动穿透
+		// 防止 panel 惯性滚动穿透（仅滚动下方列表容器）
 		panel.addEventListener('wheel', function (e) {
+			if (!listContainer.contains(e.target)) {
+				e.preventDefault();
+				e.stopPropagation();
+				return;
+			}
 			const deltaY = e.deltaY;
-			const scrollTop = panel.scrollTop;
-			const scrollHeight = panel.scrollHeight;
-			const clientHeight = panel.clientHeight;
-			const isAtTop = scrollTop === 0;
-			const isAtBottom = scrollTop + clientHeight >= scrollHeight;
+			const scrollTop = listContainer.scrollTop;
+			const scrollHeight = listContainer.scrollHeight;
+			const clientHeight = listContainer.clientHeight;
+			const isAtTop = scrollTop <= 0;
+			const isAtBottom = Math.ceil(scrollTop + clientHeight) >= scrollHeight;
 			if (deltaY < 0 && isAtTop) {
 				e.preventDefault();
 				return;

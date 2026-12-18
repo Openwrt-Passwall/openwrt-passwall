@@ -148,15 +148,15 @@ local dropdown_data = {
 	<!-- 下拉面板 -->
 	<div id="<%=cbid%>.panel" class="cbi-listvalue-panel v-dropdown-panel" style="display:none;">
 		<!-- 搜索框 -->
-		<div style="padding:8px;border-bottom:1px solid #f0f0f0;">
+		<div class="v-dropdown-header">
 			<input id="<%=cbid%>.search" class="cbi-input-text v-dropdown-search" type="text" placeholder="🔍 <%:Search nodes...%>" inputmode="search" enterkeyhint="done" />
 		</div>
 		<!-- 列表容器 -->
-		<div id="<%=cbid%>.list" style="padding:8px;padding-bottom:0;">
+		<div id="<%=cbid%>.list" class="v-dropdown-list">
 			<!-- 首次点击 display 时由 JS 填充 -->
 		</div>
 		<!-- 自定义 -->
-		<div style="padding:8px;padding-top:0;margin-top:0;">
+		<div class="v-dropdown-footer">
 			<input id="<%=cbid%>.custom" class="cbi-input-text v-dropdown-custom" type="text" placeholder="<%=translate("-- custom --")%>" inputmode="text" enterkeyhint="done" />
 		</div>
 	</div>
