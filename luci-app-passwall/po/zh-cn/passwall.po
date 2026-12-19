@@ -256,6 +256,18 @@ msgstr "对于移动设备，可通过重新接入网络的方式清除。比如
 msgid "Please make sure your device's network settings point both the DNS server and default gateway to this router, to ensure DNS queries are properly routed."
 msgstr "请确认您设备的网络设置，客户端 DNS 服务器和默认网关应均指向本路由器，以确保 DNS 查询正确路由。"
 
+msgid "Shunt node related issues:"
+msgstr "分流节点相关问题："
+
+msgid "Shunt nodes only process traffic entering the proxy core (Core)."
+msgstr "分流节点只处理进入代理核心（Core）的流量。"
+
+msgid "GFW List mode: traffic matching GFW rules enters Core; Not China List mode: traffic outside mainland China enters Core."
+msgstr "GFW 列表模式：命中 GFW 规则的流量进入 Core；中国列表以外模式：非中国大陆流量进入 Core。"
+
+msgid "To route all traffic through shunt nodes, select Global Proxy."
+msgstr "若希望所有流量都经过分流节点，请选择“全局代理”。"
+
 msgid "Browser access:"
 msgstr "浏览器访问："
 
