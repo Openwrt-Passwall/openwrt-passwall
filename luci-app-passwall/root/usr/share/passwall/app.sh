@@ -329,7 +329,7 @@ run_dns2socks() {
 }
 
 run_chinadns_ng() {
-	local _flag _listen_port _dns_local _dns_trust _no_ipv6_trust _use_direct_list _use_proxy_list _gfwlist _chnlist _default_mode _default_tag _no_logic_log _node _filter_https _log
+	local _flag _listen_port _dns_local _dns_trust _no_ipv6_trust _use_direct_list _use_proxy_list _gfwlist _chnlist _default_mode _use_shunt_rules _default_tag _no_logic_log _node _filter_https _log
 	local _extra_param=""
 	eval_set_val "$@"
 
@@ -339,7 +339,7 @@ run_chinadns_ng() {
 
 	_extra_param="-FLAG ${_flag} -NODE ${_node} -LISTEN_PORT ${_listen_port} -DNS_LOCAL ${_dns_local} -DNS_TRUST ${_dns_trust}"
 	_extra_param="${_extra_param} -USE_DIRECT_LIST ${_use_direct_list} -USE_PROXY_LIST ${_use_proxy_list} -USE_BLOCK_LIST ${_use_block_list}"
-	_extra_param="${_extra_param} -GFWLIST ${_gfwlist} -CHNLIST ${_chnlist} -NO_IPV6_TRUST ${_no_ipv6_trust} -DEFAULT_MODE ${_default_mode}"
+	_extra_param="${_extra_param} -GFWLIST ${_gfwlist} -CHNLIST ${_chnlist} -NO_IPV6_TRUST ${_no_ipv6_trust} -DEFAULT_MODE ${_default_mode} -USE_SHUNT_RULES ${_use_shunt_rules}"
 	_extra_param="${_extra_param} -DEFAULT_TAG ${_default_tag} -NFTFLAG ${nftflag} -NO_LOGIC_LOG ${_no_logic_log}"
 	_extra_param="${_extra_param} -FILTER_HTTPS ${_filter_https} -LOG_FILE ${_LOG_FILE}"
 
@@ -1078,6 +1078,16 @@ get_direct_dns_mode() {
 	fi
 }
 
+# TCP 和 UDP 共用 DNS，任一协议默认直连且未排除全部端口时，都需要补充分流域名。
+need_shunt_rules() {
+	local tcp_mode="$1" udp_mode="$2" tcp_ports="$3" udp_ports="$4"
+	[ "$tcp_ports" = "default" ] && tcp_ports=$TCP_NO_REDIR_PORTS
+	[ "$udp_ports" = "default" ] && udp_ports=$UDP_NO_REDIR_PORTS
+	[ "$tcp_mode" = "disable" ] && ! has_1_65535 "$tcp_ports" && return 0
+	[ "$udp_mode" = "disable" ] && ! has_1_65535 "$udp_ports" && return 0
+	return 1
+}
+
 start_dns() {
 	echolog "DNS域名解析："
 
@@ -1085,13 +1095,22 @@ start_dns() {
 	local v2ray_local_dns
 	local direct_dns_mode=$(get_direct_dns_mode)
 
-	#获取访问控制节点所使用的DNS分流模式
-	local ACL_RULE_DNSMASQ=0
+	local use_shunt_rules=0
+	need_shunt_rules "$TCP_PROXY_MODE" "$UDP_PROXY_MODE" "$TCP_NO_REDIR_PORTS" "$UDP_NO_REDIR_PORTS" && use_shunt_rules=1
+
+	# 复用全局 DNS 的 ACL 可以单独设置不代理端口，需一并考虑。
+	local ACL_RULE_DNSMASQ=0 acl_section acl_node tcp_ports udp_ports
 	for acl_section in $(uci show ${CONFIG} | grep "=acl_rule" | cut -d '.' -sf 2 | cut -d '=' -sf 1); do
-		if [ "$(config_n_get $acl_section enabled)" = "1" ] && \
-			[ "$(config_n_get $acl_section dns_shunt)" = "dnsmasq" ]; then
-			ACL_RULE_DNSMASQ=1
-			break
+		[ "$(config_n_get "$acl_section" enabled)" = "1" ] || continue
+		[ "$(config_n_get "$acl_section" dns_shunt)" = "dnsmasq" ] && ACL_RULE_DNSMASQ=1
+		if [ "$ENABLED_ACLS" = "1" ] && [ "$use_shunt_rules" = "0" ] &&
+			{ [ "$TCP_PROXY_MODE" = "disable" ] || [ "$UDP_PROXY_MODE" = "disable" ]; }; then
+			[ "$(config_n_get "$acl_section" mode 1)" = "0" ] && continue
+			acl_node=$(config_n_get "$acl_section" node)
+			[ "$acl_node" = "default" ] || [ "$acl_node" = "$NODE" ] || [ "$(config_n_get "$acl_section" use_global_config 0)" = "1" ] || continue
+			tcp_ports=$(config_n_get "$acl_section" tcp_no_redir_ports "$TCP_NO_REDIR_PORTS")
+			udp_ports=$(config_n_get "$acl_section" udp_no_redir_ports "$UDP_NO_REDIR_PORTS")
+			need_shunt_rules "$TCP_PROXY_MODE" "$UDP_PROXY_MODE" "$tcp_ports" "$udp_ports" && use_shunt_rules=1
 		fi
 	done
 
@@ -1285,7 +1304,7 @@ start_dns() {
 				-REMOTE_PROXY_SERVER "${GLOBAL_SOCKS_server}" -USE_DEFAULT_DNS "${smartdns_default_dns}" \
 				-REMOTE_DNS "${smartdns_remote_dns}" -DNS_MODE "${DNS_MODE:-socks}" -TUN_DNS "${TUN_DNS}" \
 				-USE_DIRECT_LIST "${USE_DIRECT_LIST}" -USE_PROXY_LIST "${USE_PROXY_LIST}" -USE_BLOCK_LIST "${USE_BLOCK_LIST}" -USE_GFW_LIST "${USE_GFW_LIST}" -CHN_LIST "${CHN_LIST}" \
-				-NODE "${NODE}" -DEFAULT_PROXY_MODE "${TCP_PROXY_MODE}" -NO_PROXY_IPV6 "${FILTER_PROXY_IPV6:-0}" -NFTFLAG "${nftflag:-0}" \
+				-NODE "${NODE}" -DEFAULT_PROXY_MODE "${TCP_PROXY_MODE}" -USE_SHUNT_RULES "$use_shunt_rules" -NO_PROXY_IPV6 "${FILTER_PROXY_IPV6:-0}" -NFTFLAG "${nftflag:-0}" \
 				-SUBNET "${subnet_ip:-0}" -NO_LOGIC_LOG "${NO_LOGIC_LOG:-0}" \
 				-LOG "$(config_n_get @global[0] log_smartdns 0)" \
 				-LOG_LEVEL "$(config_n_get @global[0] smartdns_log_level error)" \
@@ -1333,7 +1352,7 @@ start_dns() {
 			_use_block_list=${USE_BLOCK_LIST} \
 			_gfwlist=${USE_GFW_LIST} \
 			_chnlist=${CHN_LIST} \
-			_default_mode=${TCP_PROXY_MODE} \
+			_default_mode=${TCP_PROXY_MODE} _use_shunt_rules=${use_shunt_rules} \
 			_default_tag=$(config_n_get @global[0] chinadns_ng_default_tag smart) \
 			_no_logic_log=0 \
 			_node=${NODE} \
@@ -1371,7 +1390,7 @@ start_dns() {
 			-DEFAULT_DNS ${DEFAULT_DNS} -LOCAL_DNS ${LOCAL_DNS} -TUN_DNS ${DNSMASQ_TUN_DNS} \
 			-USE_DEFAULT_DNS "${USE_DEFAULT_DNS:-direct}" -CHINADNS_DNS ${china_ng_listen:-0} \
 			-USE_DIRECT_LIST "${USE_DIRECT_LIST}" -USE_PROXY_LIST "${USE_PROXY_LIST}" -USE_BLOCK_LIST "${USE_BLOCK_LIST}" -USE_GFW_LIST "${USE_GFW_LIST}" -CHN_LIST "${CHN_LIST}" \
-			-NODE ${NODE} -DEFAULT_PROXY_MODE ${TCP_PROXY_MODE} -NO_PROXY_IPV6 ${DNSMASQ_FILTER_PROXY_IPV6:-0} -NFTFLAG ${nftflag:-0} \
+			-NODE ${NODE} -DEFAULT_PROXY_MODE ${TCP_PROXY_MODE} -USE_SHUNT_RULES "$use_shunt_rules" -NO_PROXY_IPV6 ${DNSMASQ_FILTER_PROXY_IPV6:-0} -NFTFLAG ${nftflag:-0} \
 			-NO_LOGIC_LOG ${NO_LOGIC_LOG:-0}
 		uci -q delete dhcp.@dnsmasq[0].min_cache_ttl
 		uci -q add_list dhcp.@dnsmasq[0].addnmount=${GLOBAL_DNSMASQ_CONF_PATH}
@@ -1390,7 +1409,7 @@ start_dns() {
 			-LISTEN_PORT ${GLOBAL_DNSMASQ_PORT} -DEFAULT_DNS ${DEFAULT_DNS} -LOCAL_DNS ${LOCAL_DNS} -TUN_DNS ${DNSMASQ_TUN_DNS} \
 			-USE_DEFAULT_DNS "${USE_DEFAULT_DNS:-direct}" -CHINADNS_DNS ${china_ng_listen:-0} \
 			-USE_DIRECT_LIST "${USE_DIRECT_LIST}" -USE_PROXY_LIST "${USE_PROXY_LIST}" -USE_BLOCK_LIST "${USE_BLOCK_LIST}" -USE_GFW_LIST "${USE_GFW_LIST}" -CHN_LIST "${CHN_LIST}" \
-			-NODE ${NODE} -DEFAULT_PROXY_MODE ${TCP_PROXY_MODE} -NO_PROXY_IPV6 ${DNSMASQ_FILTER_PROXY_IPV6:-0} -NFTFLAG ${nftflag:-0} \
+			-NODE ${NODE} -DEFAULT_PROXY_MODE ${TCP_PROXY_MODE} -USE_SHUNT_RULES "$use_shunt_rules" -NO_PROXY_IPV6 ${DNSMASQ_FILTER_PROXY_IPV6:-0} -NFTFLAG ${nftflag:-0} \
 			-NO_LOGIC_LOG ${NO_LOGIC_LOG:-0}
 		ln_run "$(first_type dnsmasq)" "dnsmasq_default" "/dev/null" -C ${GLOBAL_DNSMASQ_CONF} -x ${GLOBAL_ACL_PATH}/dnsmasq.pid
 		set_cache_var "ACL_default_dns_port" "${GLOBAL_DNSMASQ_PORT}"
@@ -1420,7 +1439,7 @@ acl_app() {
 		set_cache_var ENABLED_ACLS $ENABLED_ACLS
 		return
 	else
-		local has_enabled
+		local has_enabled use_shunt_rules
 		local sid
 		local socks_port redir_port dns_port dnsmasq_port chinadns_port
 		local msg msg2
@@ -1541,6 +1560,8 @@ acl_app() {
 							use_fakedns=1
 						fi
 
+						use_shunt_rules=0
+						need_shunt_rules "$tcp_proxy_mode" "$udp_proxy_mode" "$tcp_no_redir_ports" "$udp_no_redir_ports" && use_shunt_rules=1
 						run_dns() {
 							local dns_fwd_port=$1
 							[ -z "$dns_fwd_port" ] && {
@@ -1599,7 +1620,7 @@ acl_app() {
 									_use_block_list=${use_block_list} \
 									_gfwlist=${use_gfw_list} \
 									_chnlist=${chn_list} \
-									_default_mode=${tcp_proxy_mode} \
+									_default_mode=${tcp_proxy_mode} _use_shunt_rules=${use_shunt_rules} \
 									_default_tag=${chinadns_ng_default_tag:-smart} \
 									_no_logic_log=1 \
 									_node=${node} \
@@ -1621,7 +1642,7 @@ acl_app() {
 								-LISTEN_PORT ${dnsmasq_port} -DEFAULT_DNS ${DEFAULT_DNS} -LOCAL_DNS $LOCAL_DNS \
 								-USE_DIRECT_LIST "${use_direct_list}" -USE_PROXY_LIST "${use_proxy_list}" -USE_BLOCK_LIST "${use_block_list}" -USE_GFW_LIST "${use_gfw_list}" -CHN_LIST "${chn_list}" \
 								-TUN_DNS "127.0.0.1#${dns_fwd_port}" -USE_DEFAULT_DNS "${use_default_dns:-direct}" -CHINADNS_DNS ${_china_ng_listen:-0} \
-								-NODE $node -DEFAULT_PROXY_MODE ${tcp_proxy_mode} -NO_PROXY_IPV6 ${dnsmasq_filter_proxy_ipv6:-0} -NFTFLAG ${nftflag:-0} \
+								-NODE $node -DEFAULT_PROXY_MODE ${tcp_proxy_mode} -USE_SHUNT_RULES "$use_shunt_rules" -NO_PROXY_IPV6 ${dnsmasq_filter_proxy_ipv6:-0} -NFTFLAG ${nftflag:-0} \
 								-NO_LOGIC_LOG 1
 							ln_run "$(first_type dnsmasq)" "dnsmasq_${sid}" "/dev/null" -C ${dnsmasq_conf} -x ${acl_path}/dnsmasq.pid
 							set_cache_var "ACL_${sid}_dns_port" "${dnsmasq_port}"

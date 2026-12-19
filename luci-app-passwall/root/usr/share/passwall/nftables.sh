@@ -378,6 +378,14 @@ load_acl() {
 				use_fakedns=${USE_FAKEDNS}
 			}
 
+			# 共享全局配置的 ACL 已继承防火墙的中国列表策略。
+			local shunt_geoip_exclude='^geoip:private'
+			if [ "$use_shunt_node" = "1" ] && [ "$use_gfw_list" = "1" ] && [ "$chn_list" = "0" ] &&
+				[ "$tcp_proxy_mode" = "disable" ] && [ "$udp_proxy_mode" = "disable" ]; then
+				chn_list=direct
+				shunt_geoip_exclude='^geoip:private|^geoip:cn[[:space:]]*$'
+			fi
+
 			_acl_list=${TMP_ACL_PATH}/${sid}/source_list
 
 			for i in $(cat $_acl_list); do
@@ -489,7 +497,7 @@ load_acl() {
 								config_n_get $shunt_id ip_list | sed 's/#.*//' | grep -E "$IPv4_REGEX" | insert_nftset $shunt_set_name_static
 								config_n_get $shunt_id ip_list | sed 's/#.*//' | grep -E "$IPv6_REGEX" | insert_nftset $shunt6_set_name_static
 								[ "$USE_GEOVIEW" = "1" ] && {
-									local geoip_code=$(config_n_get $shunt_id ip_list | tr -s "\r\n" "\n" | sed -e "/^$/d" | grep -E "^geoip:" | grep -v "^geoip:private" | sed -E 's/^geoip:(.*)/\1/' | sed ':a;N;$!ba;s/\n/,/g')
+									local geoip_code=$(config_n_get $shunt_id ip_list | tr -s "\r\n" "\n" | sed -e "/^$/d" | grep -E "^geoip:" | grep -Eiv "$shunt_geoip_exclude" | sed -E 's/^geoip:(.*)/\1/' | sed ':a;N;$!ba;s/\n/,/g')
 									[ -n "$geoip_code" ] && GEOIP_CODE="${GEOIP_CODE:+$GEOIP_CODE,}$geoip_code"
 								}
 							done
@@ -1079,6 +1087,14 @@ add_firewall_rule() {
 
 	[ -n "$NODE" ] && [ "$(config_n_get $NODE protocol)" = "_shunt" ] && USE_SHUNT_NODE=1
 
+	# GFW 模式下先直连中国 IP，避免分流集合将国内流量送入核心。仅在防火墙内生效。
+	local shunt_geoip_exclude='^geoip:private'
+	if [ "$USE_SHUNT_NODE" = "1" ] && [ "$USE_GFW_LIST" = "1" ] && [ "$CHN_LIST" = "0" ] &&
+		[ "$TCP_PROXY_MODE" = "disable" ] && [ "$UDP_PROXY_MODE" = "disable" ]; then
+		local CHN_LIST=direct
+		shunt_geoip_exclude='^geoip:private|^geoip:cn[[:space:]]*$'
+	fi
+
 	for acl_section in $(uci show ${CONFIG} | grep "=acl_rule" | cut -d '.' -sf 2 | cut -d '=' -sf 1); do
 		[ "$(config_n_get $acl_section enabled)" != "1" ] && continue
 		[ "$(config_n_get $acl_section use_global_config 0)" != "1" ] && {
@@ -1141,7 +1157,7 @@ add_firewall_rule() {
 			config_n_get $shunt_id ip_list | sed 's/#.*//' | grep -E "$IPv4_REGEX" | insert_nftset $NFTSET_SHUNT_STATIC
 			config_n_get $shunt_id ip_list | sed 's/#.*//' | grep -E "$IPv6_REGEX" | insert_nftset $NFTSET_SHUNT6_STATIC
 			[ "$USE_GEOVIEW" = "1" ] && {
-				local geoip_code=$(config_n_get $shunt_id ip_list | tr -s "\r\n" "\n" | sed -e "/^$/d" | grep -E "^geoip:" | grep -v "^geoip:private" | sed -E 's/^geoip:(.*)/\1/' | sed ':a;N;$!ba;s/\n/,/g')
+				local geoip_code=$(config_n_get $shunt_id ip_list | tr -s "\r\n" "\n" | sed -e "/^$/d" | grep -E "^geoip:" | grep -Eiv "$shunt_geoip_exclude" | sed -E 's/^geoip:(.*)/\1/' | sed ':a;N;$!ba;s/\n/,/g')
 				[ -n "$geoip_code" ] && GEOIP_CODE="${GEOIP_CODE:+$GEOIP_CODE,}$geoip_code"
 			}
 		done

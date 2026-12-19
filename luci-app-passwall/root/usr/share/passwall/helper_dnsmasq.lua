@@ -189,7 +189,7 @@ function add_rule(var)
 	local CACHE_DNS_PATH = CACHE_PATH .. "/" .. CACHE_FLAG
 	local CACHE_TEXT_FILE = CACHE_DNS_PATH .. ".txt"
 	local USE_CHINADNS_NG = "0"
-	local IS_SHUNT_NODE = api.uci_get_c(NODE, "protocol") == "_shunt"
+	local USE_SHUNT_RULES = var["-USE_SHUNT_RULES"] == "1" and api.uci_get_c(NODE, "protocol") == "_shunt"
 	local USE_GEOVIEW = api.uci_get_c("@global_rules[0]", "enable_geoview")
 
 	local list1 = {}
@@ -343,17 +343,24 @@ function add_rule(var)
 			[ -f "$f" ] && md5sum "$f" | awk '{printf "%s", $1}'
 		done
 		]])
-		local SHUNT_LIST = ""
-		if IS_SHUNT_NODE then
-			local t = api.uci_get_c(NODE)
+		-- 关闭补充捕获时不遍历分流规则，开关变化时使旧配置失效。
+		new_rules = new_rules .. ":shunt:v2:" .. tostring(USE_SHUNT_RULES) .. ":" .. (USE_GEOVIEW or "0")
+		if USE_SHUNT_RULES then
+			local node = api.uci_get_c(NODE)
+			local rules = {}
 			api.uci_foreach_c("shunt_rules", function(s)
-				local _node_id = t[s[".name"]]
-				if _node_id and t["shunt_group"] == s.group then
-					SHUNT_LIST = SHUNT_LIST .. (s.domain_list or "") .. (_node_id:sub(1, 1) == "_" and "not-node" or "node")
+				if node[s[".name"]] and node.shunt_group == s.group then
+					table.insert(rules, s.domain_list or "")
 				end
 			end)
+			local domains = table.concat(rules, "\n")
+			if USE_GEOVIEW == "1" and domains:find("geosite:") then
+				local dir = api.uci_get_c("@global_rules[0]", "v2ray_location_asset") or "/usr/share/v2ray/"
+				local path = dir:match("^(.*)/") .. "/geosite.dat"
+				new_rules = new_rules .. path .. ":" .. (fs.stat(path, "mtime") or 0) .. ":" .. (fs.stat(path, "size") or 0)
+			end
+			new_rules = new_rules .. api.md5_string(domains)
 		end
-		new_rules = new_rules .. api.md5_string(SHUNT_LIST)
 		return TMP_DNSMASQ_PATH .. DNSMASQ_CONF_FILE .. DEFAULT_DNS .. LOCAL_DNS .. TUN_DNS .. USE_DEFAULT_DNS .. CHINADNS_DNS .. USE_DIRECT_LIST .. USE_PROXY_LIST .. USE_BLOCK_LIST .. USE_GFW_LIST .. CHN_LIST .. DEFAULT_PROXY_MODE .. NO_PROXY_IPV6 .. address_md5 .. new_rules .. NFTFLAG
 	end
 
@@ -657,68 +664,63 @@ function add_rule(var)
 			end
 		end
 
-		--分流规则
-		if IS_SHUNT_NODE and USE_CHINADNS_NG == "0" and only_global ~= 1 then
-			local t = api.uci_get_c(NODE)
-			local default_node_id = t["default_node"] or "_direct"
+		-- 分流节点规则只补充已有列表未覆盖的域名，直连和黑洞规则也交给核心判断。
+		if USE_SHUNT_RULES and USE_CHINADNS_NG == "0" then
+			local node = api.uci_get_c(NODE)
+			local prefix = FLAG == "default" and "psw_" or "psw_" .. FLAG .. "_"
+			local sets = setflag_4 .. prefix .. "shunt," .. setflag_6 .. prefix .. "shunt6"
+			-- GFW 模式下中国列表仅用于排除分流域名，不生成中国列表的 DNS 和 IP 集合规则。
+			if USE_GFW_LIST == "1" and CHN_LIST == "0" then
+				local f = io.open("/usr/share/passwall/rules/chnlist")
+				if f then
+					for line in f:lines() do
+						add_excluded_domain(line:lower())
+					end
+					f:close()
+				end
+			end
+			local geosite, tags = {}, {}
+			local function add_domain(line)
+				local domain = api.get_std_domain(line):lower()
+				if domain == "" then return end
+				local suffix = domain
+				while suffix do
+					if list1[suffix] or excluded_domain[suffix] then return end
+					suffix = suffix:match("^[^.]+%.(.+)$")
+				end
+				set_domain_dns(domain, TUN_DNS)
+				set_domain_ipset(domain, sets)
+			end
 			api.uci_foreach_c("shunt_rules", function(s)
-				local _node_id = t[s[".name"]]
-				if _node_id and t["shunt_group"] == s.group then
-					if _node_id == "_default" then
-						_node_id = default_node_id
-					end
-
-					fwd_dns = TUN_DNS
-
-					local sets = {
-						setflag_4 .. "psw_shunt",
-						setflag_6 .. "psw_shunt6"
-					}
-					if FLAG ~= "default" then
-						sets = {
-							setflag_4 .. "psw_" .. FLAG .. "_shunt",
-							setflag_6 .. "psw_" .. FLAG .. "_shunt6"
-						}
-					end
-
-					local domain_list = s.domain_list or ""
-					local geosite_arg = ""
-					for line in string.gmatch(domain_list, "[^\r\n]+") do
-						if line ~= "" and not line:find("#") and not line:find("regexp:") and not line:find("ext:") and not line:find("rule-set:") and not line:find("rs:") then
-							if line:find("geosite:") then
-								line = string.match(line, ":([^:]+)$")
-								geosite_arg = geosite_arg .. (geosite_arg ~= "" and "," or "") .. line
-							else
-								if line:find("domain:") or line:find("full:") then
-									line = string.match(line, ":([^:]+)$")
-								end
-								line = api.get_std_domain(line)
-								add_excluded_domain(line)
-								set_domain_dns(line, fwd_dns)
-								set_domain_ipset(line, table.concat(sets, ","))
+				local target = node[s[".name"]]
+				if not target or node.shunt_group ~= s.group then return end
+				for line in (s.domain_list or ""):gmatch("[^\r\n]+") do
+					if not line:find("#") and not line:find("regexp:") and not line:find("ext:") and not line:find("rule-set:") and not line:find("rs:") then
+						if line:find("geosite:") then
+							local tag = line:match(":([^:]+)$")
+							if tag and not tags[tag] then
+								tags[tag] = true
+								table.insert(geosite, tag)
 							end
-						end
-					end
-
-					if USE_GFW_LIST == "1" and CHN_LIST == "0" and USE_GEOVIEW == "1" and geosite_arg ~= "" then  --仅GFW模式解析geosite
-						local code, out = foreach_geosite(geosite_arg, function(line)
-							add_excluded_domain(line)
-							set_domain_dns(line, fwd_dns)
-							set_domain_ipset(line, table.concat(sets, ","))
-						end)
-						if code == 0 then
-							log(string.format("  - 解析分流规则(%s) Geosite 完成", s.remarks))
 						else
-							log(string.format("  - 解析分流规则(%s) Geosite 失败！[" .. out .. "]", s.remarks))
-							GEO_SUCCESS = false
+							add_domain(line:match("domain:(.+)$") or line:match("full:(.+)$") or line)
 						end
-					end
-
-					if _node_id ~= "_direct" and _node_id ~= "_blackhole" then
-						log(string.format("  - Sing-Box/Xray分流规则(%s)：%s", s.remarks, fwd_dns or "默认"))
 					end
 				end
+				if target == "_default" then target = node.default_node or "_direct" end
+				if target ~= "_direct" and target ~= "_blackhole" then
+					log(string.format("  - Sing-Box/Xray分流规则(%s)：%s", s.remarks, TUN_DNS or "默认"))
+				end
 			end)
+			if USE_GEOVIEW == "1" and #geosite > 0 then
+				local code, err = foreach_geosite(table.concat(geosite, ","), add_domain)
+				if code == 0 then
+					log("  - 解析[分流节点] Geosite 完成")
+				else
+					log("  - 解析[分流节点] Geosite 失败！[" .. err .. "]")
+					GEO_SUCCESS = false
+				end
+			end
 		elseif only_global == 1 and NO_PROXY_IPV6 == "1" then
 			--节点：固定节点
 			--代理模式：全局模式
