@@ -6,9 +6,14 @@
 %>
 
 <style>
-/* 清除主题为外层容器绘制的下拉箭头 */
+/* 清除主题为外层容器绘制的下拉箭头，并解除单行下拉框固定高度限制 */
 .mv-container.cbi-input-select {
 	background-image: none !important;
+	height: auto !important;
+	min-height: 0 !important;
+	max-width: 100%;
+	box-sizing: border-box;
+	padding: 8px;
 }
 /* 组标题的右箭头 */
 .mv-arrow-right {
@@ -31,11 +36,13 @@
 	vertical-align: middle;
 }
 .mv_search_input {
-	width: 100%;
+	width: 100% !important;
+	max-width: 100% !important;
+	min-width: 0 !important;
 	box-sizing: border-box;
 	padding: 6px;
 	margin-bottom: 8px;
-	border: 1px solid #ccc;
+	border: 1px solid rgba(127, 127, 127, 0.35);
 	border-radius: 4px;
 	max-height: 36px;
 }
@@ -96,6 +103,7 @@
 .mv-controls {
 	margin-top: 4px;
 	display: flex;
+	flex-wrap: wrap;
 	gap: 4px;
 	align-items: center;
 }
@@ -242,24 +250,59 @@
 	function mv_adaptiveStyle(cbid) {
 		const mainDiv = document.getElementById(cbid);
 		const hiddenRef = document.getElementById(cbid + ".ref");
-		const panel = document.getElementById(cbid + ".panel");
 		if (hiddenRef && mainDiv) {
 			const elOption = hiddenRef.getElementsByTagName("option")[0]
 			const styleMain = window.getComputedStyle(mainDiv)
 			const styleSelect = window.getComputedStyle(hiddenRef)
 			const styleOption = window.getComputedStyle(elOption)
+			const isExplicitSize = (v) =>
+				!!v &&
+				v !== "auto" &&
+				v !== "none" &&
+				v !== "0" &&
+				v !== "0px" &&
+				!/^(fit-content|min-content|max-content|calc-size\()/i.test(v);
+			const hasExplicitW = isExplicitSize(styleSelect.width);
+			const isPercentW = hasExplicitW && styleSelect.width.endsWith("%");
+			const hasExplicitMinW = isExplicitSize(styleSelect.minWidth);
+			const hasExplicitMaxW = isExplicitSize(styleSelect.maxWidth) && styleSelect.maxWidth !== "100%";
+			const resolvedMaxW = hasExplicitMaxW ? `min(100%, ${styleSelect.maxWidth})` : "100%";
 
-			const styleNode = document.createElement('style')
-			const styleNames = ["width", "color", "height", "margin", "lineHeight", "borderRadius", "minWidth", "minHeight"]
+			let styleNode = document.head.querySelector(`style[data-mv-adaptive="${CSS.escape(cbid)}"]`);
+			if (!styleNode) {
+				styleNode = document.createElement('style');
+				styleNode.setAttribute('data-mv-adaptive', cbid);
+				document.head.appendChild(styleNode);
+			}
+			const containerStyleNames = ["color", "margin", "lineHeight", "border", "borderRadius"]
+			if (styleSelect.borderBottomStyle !== "none") {
+				containerStyleNames.push("borderBottomWidth", "borderBottomStyle", "borderBottomColor");
+			}
+			const optionStyleNames = ["color", "lineHeight"]
+			const inTableRow = !!mainDiv.closest(".cbi-section-table-row");
+			const widthRules = ["height: auto !important;", "min-height: 0 !important;", `max-width: ${resolvedMaxW};`];
+			if (isPercentW && !inTableRow) {
+				widthRules.push("min-width: 0;");
+				widthRules.push(`width: ${styleSelect.width} !important;`);
+			} else if (hasExplicitMinW && !inTableRow) {
+				widthRules.push(`min-width: ${styleSelect.minWidth};`);
+				widthRules.push("width: auto !important;");
+			} else if (hasExplicitW && !isPercentW && !inTableRow) {
+				widthRules.push(`min-width: ${styleSelect.width};`);
+				widthRules.push("width: auto !important;");
+			} else {
+				widthRules.push(inTableRow ? "min-width: 0;" : "min-width: 220px;");
+				widthRules.push("width: auto !important;");
+			}
 
-			document.head.appendChild(styleNode)
 			const colors = mv_getNodeSelectorColors(hiddenRef);
 			const panelRadius = styleSelect.borderRadius;
+			const panelBorderColor = (styleSelect.borderTopStyle !== "none" && styleSelect.borderTopColor) ? styleSelect.borderTopColor : "rgba(127, 127, 127, 0.35)";
 			const optionColor = colors.backgroundColor;
 			const titleColor = mv_getColorSchema(optionColor) === "light" ? mv_darker(optionColor, 30) : mv_lighter(optionColor, 30)
 			// 多选容器无需为下拉箭头留白，右内边距跟随当前主题的左内边距
-			const selectStyleCSS = [`#${CSS.escape(cbid)} {`, mv_style2Css(styleSelect, styleNames), `padding-right: ${styleMain.paddingLeft} !important;`, "}"]
-			const optionStyleCSS = [`#${CSS.escape(cbid + ".panel")}  {`, mv_style2Css(styleOption, styleNames), `background-color: ${optionColor};`, `color: ${colors.color};`, `border-radius: ${panelRadius};`, "}"]
+			const selectStyleCSS = [`#${CSS.escape(cbid)} {`, mv_style2Css(styleSelect, containerStyleNames), mv_style2Css(styleSelect, ["backgroundColor"]), widthRules.join(" "), `padding-right: ${styleMain.paddingLeft} !important;`, `}`, `#${CSS.escape(cbid + ".search")} { border-color: ${panelBorderColor}; }`]
+			const optionStyleCSS = [`#${CSS.escape(cbid + ".panel")}  {`, mv_style2Css(styleOption, optionStyleNames), `background-color: ${optionColor};`, `color: ${colors.color};`, `border-radius: ${panelRadius};`, "}"]
 			const titleStyleCSS = [`#${CSS.escape(cbid + ".panel")} .group-title  {`, `background-color: ${titleColor} !important;`, `color: ${colors.color};`, "}"]
 			styleNode.textContent = [].concat(selectStyleCSS, optionStyleCSS, titleStyleCSS).join("\n")
 		}

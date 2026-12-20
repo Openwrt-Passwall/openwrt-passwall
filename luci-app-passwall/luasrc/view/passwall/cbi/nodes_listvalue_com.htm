@@ -17,6 +17,7 @@
 	margin-left: 6px;
 	display: inline-block;
 	vertical-align: middle;
+	flex-shrink: 0;
 }
 /* 组标题的右箭头（折叠） */
 .lv-arrow-right {
@@ -61,12 +62,13 @@
 .lv-dropdown-container {
 	display: inline-block;
 	position: relative;
-	min-width: 220px;
+	max-width: 100%;
+	box-sizing: border-box;
 	white-space: nowrap;
+	vertical-align: middle;
 }
 @media (max-width: 600px) {
 	.lv-dropdown-container {
-		display: block;
 		white-space: normal;
 	}
 }
@@ -77,16 +79,22 @@
 	align-items: center;
 	justify-content: space-between;
 	box-sizing: border-box;
+	min-width: 220px;
+	max-width: 100%;
+	vertical-align: middle;
 }
 /* 使用控件自带箭头，清除主题背景箭头 */
 .lv-dropdown-display.cbi-input-select {
 	background-image: none !important;
 }
 .lv-dropdown-label {
-	display: inline-block;
+	display: block;
+	flex: 1 1 0%;
+	width: 0;
+	min-width: 0;
 	overflow: hidden;
+	text-overflow: ellipsis;
 	white-space: nowrap;
-	width: 100%;
 	text-align: left;
 }
 .lv-dropdown-panel {
@@ -148,31 +156,16 @@
 	text-overflow: ellipsis;
 	text-align: left !important;
 }
-@media screen and (max-width: 1152px) {
-	.lv-dropdown-container {
-		width: 100%;
-		min-width: 0;
-		max-width: 100%;
-		white-space: normal;
-	}
-
-	/* Override widths copied from the theme by adaptiveStyle(). */
-	.lv-dropdown-display.cbi-input-select {
-		width: 100% !important;
-		min-width: 0 !important;
-		max-width: 100% !important;
-	}
-
-	.lv-dropdown-label {
-		flex: 1;
-		width: 0;
-		min-width: 0;
-		text-overflow: ellipsis;
-	}
-
-	.lv-arrow-down {
-		flex-shrink: 0;
-	}
+.cbi-section-table-row .td[data-widget="nodes_listvalue"] > div {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+.cbi-section-table-row .lv-dropdown-container {
+	/* 为自动布局的表格提供首选宽度，单元格较窄时允许控件收缩，避免溢出。 */
+	flex: 1 1 auto;
+	width: 220px;
+	min-width: 0;
 }
 </style>
 
@@ -325,29 +318,75 @@
 
 	// copy select styles
 	function lv_adaptiveStyle(cbid) {
+		const main = document.getElementById(cbid + ".main");
 		const display = document.getElementById(cbid + ".display");
 		const hiddenSelect = document.getElementById(cbid);
-		const panel = document.getElementById(cbid + ".panel");
 		if (hiddenSelect && display) {
 			const elOption = hiddenSelect.getElementsByTagName("option")[0]
 			const styleSelect = window.getComputedStyle(hiddenSelect)
 			const styleOption = window.getComputedStyle(elOption)
+			const isExplicitSize = (v) =>
+				!!v &&
+				v !== "auto" &&
+				v !== "none" &&
+				v !== "0" &&
+				v !== "0px" &&
+				!/^(fit-content|min-content|max-content|calc-size\()/i.test(v);
+			const inTableRow = !!(main && main.closest(".cbi-section-table-row"));
+			const hasExplicitW = isExplicitSize(styleSelect.width);
+			const isPercentW = hasExplicitW && styleSelect.width.endsWith("%");
+			const hasExplicitMinW = isExplicitSize(styleSelect.minWidth);
+			const hasExplicitMaxW = isExplicitSize(styleSelect.maxWidth) && styleSelect.maxWidth !== "100%";
+			const resolvedMaxW = hasExplicitMaxW ? `min(100%, ${styleSelect.maxWidth})` : "100%";
 
-			const styleNode = document.createElement('style')
-			const styleNames = ["width", "color", "height", "padding", "margin", "lineHeight", "border", "borderRadius", "minWidth", "minHeight"]
+			let styleNode = document.head.querySelector(`style[data-lv-adaptive="${CSS.escape(cbid)}"]`);
+			if (!styleNode) {
+				styleNode = document.createElement('style');
+				styleNode.setAttribute('data-lv-adaptive', cbid);
+				document.head.appendChild(styleNode);
+			}
+			const styleNames = ["color", "height", "padding", "margin", "lineHeight", "border", "borderRadius", "minHeight"]
 			if (styleSelect.borderBottomStyle !== "none") {
 				styleNames.push("borderBottomWidth", "borderBottomStyle", "borderBottomColor");
 			}
-			document.head.appendChild(styleNode)
+			const optionStyleNames = ["color", "padding", "lineHeight"]
+			const mainRules = [];
+			const widthRules = [];
+			if (inTableRow) {
+				// 按主题限制外层容器的宽度，让选择框填满容器。
+				let limit = resolvedMaxW;
+				if (!hasExplicitMaxW) {
+					if (hasExplicitW && !isPercentW) limit = styleSelect.width;
+					else if (hasExplicitMinW) limit = styleSelect.minWidth;
+				}
+				mainRules.push(`max-width: ${limit};`);
+				widthRules.push("width: 100%; min-width: 0; max-width: 100%;");
+			} else {
+				if (hasExplicitW) {
+					widthRules.push(`width: ${styleSelect.width};`);
+					if (isPercentW) mainRules.push(`width: ${styleSelect.width};`);
+				} else if (hasExplicitMinW) {
+					widthRules.push(`width: ${styleSelect.minWidth};`);
+				}
+				if (hasExplicitMinW) {
+					widthRules.push(`min-width: ${styleSelect.minWidth};`);
+				} else {
+					widthRules.push(hasExplicitW ? "min-width: 0;" : "min-width: 220px;");
+				}
+				widthRules.push(`max-width: ${resolvedMaxW};`);
+			}
+
 			const colors = lv_getNodeSelectorColors(hiddenSelect);
 			const panelRadius = styleSelect.borderRadius;
+			const panelBorderColor = (styleSelect.borderTopStyle !== "none" && styleSelect.borderTopColor) ? styleSelect.borderTopColor : "rgba(127, 127, 127, 0.35)";
 			const optionColor = colors.backgroundColor;
 			const titleColor = lv_getColorSchema(optionColor) === "light" ? lv_darker(optionColor, 30) : lv_lighter(optionColor, 30)
+			const mainStyleCSS = mainRules.length ? [`#${CSS.escape(cbid + ".main")} {`, mainRules.join(" "), "}"] : [];
 			// 自带箭头已占据布局空间，右内边距使用主题的左内边距
-			const selectStyleCSS = [`#${CSS.escape(cbid + ".display")} {`, lv_style2Css(styleSelect, styleNames), lv_style2Css(styleSelect, ["backgroundColor"]), `padding-right: ${styleSelect.paddingLeft} !important;`, "}"]
-			const optionStyleCSS = [`#${CSS.escape(cbid + ".panel")}  {`, lv_style2Css(styleOption, styleNames), `background-color: ${optionColor};`, `color: ${colors.color};`, `border-radius: ${panelRadius};`, `color-scheme: ${styleSelect.colorScheme};`, `--lv-selected-background: ${colors.selectedBackground};`, `--lv-selected-color: ${colors.selectedColor};`, `--lv-hover-background: ${titleColor};`, "}"]
+			const selectStyleCSS = [`#${CSS.escape(cbid + ".display")} {`, lv_style2Css(styleSelect, styleNames), widthRules.join(" "), lv_style2Css(styleSelect, ["backgroundColor"]), `padding-right: ${styleSelect.paddingLeft} !important;`, "}"]
+			const optionStyleCSS = [`#${CSS.escape(cbid + ".panel")}  {`, lv_style2Css(styleOption, optionStyleNames), `background-color: ${optionColor};`, `color: ${colors.color};`, `border-color: ${panelBorderColor};`, `border-radius: ${panelRadius};`, `color-scheme: ${styleSelect.colorScheme};`, `--lv-selected-background: ${colors.selectedBackground};`, `--lv-selected-color: ${colors.selectedColor};`, `--lv-hover-background: ${titleColor};`, `}`, `#${CSS.escape(cbid + ".panel")} .lv-dropdown-search { border-color: ${panelBorderColor}; }`]
 			const titleStyleCSS = [`#${CSS.escape(cbid + ".panel")} .lv-group-title  {`, `background-color: ${titleColor} !important;`, `color: ${colors.color};`, "}"]
-			styleNode.textContent = [].concat(selectStyleCSS, optionStyleCSS, titleStyleCSS).join("\n")
+			styleNode.textContent = [].concat(mainStyleCSS, selectStyleCSS, optionStyleCSS, titleStyleCSS).join("\n")
 		}
 	}
 
@@ -782,52 +821,9 @@
 		}, { passive: false });
 	}
 
-	//截断display字符长度
-	window.lv_labelSpan_maxWidth = {};
+	// Display label relies on native CSS flex + text-overflow: ellipsis across all viewports.
 	function lv_ellipsisByWidth(cbid, text) {
-		const el = document.getElementById(cbid + ".label");
-		if (!el || !text) return text;
-		text = text.trim();
-		const maxWidth = el.clientWidth;
-		window.lv_labelSpan_maxWidth[cbid] = maxWidth;
-		if (maxWidth <= 0) return text;
-		const style = window.getComputedStyle(el);
-		const font = [
-			style.fontStyle,
-			style.fontVariant,
-			style.fontWeight,
-			style.fontSize || '16px',
-			style.fontFamily || 'sans-serif'
-		].join(" ").replace(/\s+/g, ' ');
-		const canvas = lv_ellipsisByWidth._canvas || (lv_ellipsisByWidth._canvas = document.createElement("canvas"));
-		const ctx = canvas.getContext("2d");
-		ctx.font = font;
-		if (ctx.measureText(text).width <= maxWidth) {
-			return text;
-		}
-		const ellipsis = "...";
-		const ellipsisWidth = ctx.measureText(ellipsis).width;
-		const minChars = 15;
-		const probe = text.slice(0, minChars);
-		const probeWidth = ctx.measureText(probe).width;
-		if (probeWidth + ellipsisWidth > maxWidth) {
-			return text;
-		}
-		let left = 0;
-		let right = text.length;
-		let result = ellipsis;
-		while (left <= right) {
-			const mid = (left + right) >> 1;
-			const substr = text.slice(0, mid);
-			const w = ctx.measureText(substr).width;
-			if (w + ellipsisWidth <= maxWidth) {
-				result = substr + ellipsis;
-				left = mid + 1;
-			} else {
-				right = mid - 1;
-			}
-		}
-		return result;
+		return text ? text.trim() : text;
 	}
 
 	const lv_adaptiveControls = new Set();
@@ -837,11 +833,11 @@
 	}
 	function lv_labelSpanResize(cbid) {
 		const el = document.getElementById(cbid + ".label");
-		if (!el) return;
-		const maxWidth = el.clientWidth;
-		if (window.lv_labelSpan_maxWidth[cbid] == maxWidth) return;
-		let text = el.title;
-		el.textContent = lv_ellipsisByWidth(cbid, text);
+		if (!el || !el.title) return;
+		const trimmed = el.title.trim();
+		if (el.textContent !== trimmed) {
+			el.textContent = trimmed;
+		}
 	}
 	let lv_adaptiveTicking = false;
 	window.addEventListener("resize", () => {

@@ -99,6 +99,9 @@ end
 o:depends("health_check_type", "script_logic")
 
 -- [[ Balancing Settings ]]--
+-- Load the responsive table styles before nodes_value reads the theme dimensions.
+m:appendTemplate("/haproxy/js")
+
 s = m:section(TypedSection, "haproxy_config", translate("Node List"))
 s.description = "<font color='red'>" ..
 		translate("Add a node, Export Of Multi WAN Only support Multi Wan. Load specific gravity range 1-256. Multiple primary servers can be load balanced, standby will only be enabled when the primary server is offline! Multiple groups can be set, Haproxy port same one for each group.") .. "<br>" ..
@@ -177,7 +180,5 @@ o:value(1, translate("Standby"))
 o.rmempty = false
 
 m:appendTemplate("/cbi/sortable", {sectiontype = s.sectiontype})
-
-m:appendTemplate("/haproxy/js")
 
 return api.return_map(m)

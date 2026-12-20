@@ -18,6 +18,7 @@
 	margin-left: 6px;
 	display: inline-block;
 	vertical-align: middle;
+	flex-shrink: 0;
 }
 /* 组标题的右箭头（折叠） */
 .dl-arrow-right {
@@ -57,18 +58,30 @@
 .dl-dropdown-container {
 	display: inline-block;
 	position: relative;
-	min-width: 220px;
+	max-width: 100%;
+	box-sizing: border-box;
 	white-space: nowrap;
+	vertical-align: middle;
 }
-@media (max-width: 1152px) {
+@media (max-width: 600px) {
 	.dl-dropdown-container {
 		white-space: normal;
 	}
 }
-@media (max-width: 600px) {
-	.dl-dropdown-container {
-		display: block;
+@media screen and (max-width: 1152px) {
+	.cbi-section-table-row .dl-dropdown-container {
+		display: inline-block;
+		width: 100%;
+		min-width: 0;
+		max-width: 100%;
 		white-space: normal;
+	}
+
+	.cbi-section-table-row .dl-dropdown-display.cbi-input-select,
+	.cbi-section-table-row .dl-selected-item {
+		width: 100% !important;
+		min-width: 0 !important;
+		max-width: 100% !important;
 	}
 }
 
@@ -78,6 +91,9 @@
 	align-items: center;
 	justify-content: space-between;
 	box-sizing: border-box;
+	min-width: 220px;
+	max-width: 100%;
+	vertical-align: middle;
 }
 /* 使用控件自带箭头，清除主题背景箭头 */
 .dl-dropdown-display.cbi-input-select {
@@ -85,10 +101,13 @@
 }
 .dl-dropdown-label,
 .dl-selected-label {
-	display: inline-block;
+	display: block;
+	flex: 1 1 0%;
+	width: 0;
+	min-width: 0;
 	overflow: hidden;
+	text-overflow: ellipsis;
 	white-space: nowrap;
-	width: 100%;
 	text-align: left;
 }
 .dl-dropdown-panel {
@@ -163,10 +182,27 @@
 	margin-left: 8px;
 	cursor: pointer;
 	color: red;
+	flex-shrink: 0;
 }
 .dragging-row {
 	background-color: rgba(131, 191, 255, 0.7) !important;
 	box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+@media screen and (max-width: 1152px) {
+	.cbi-section-table-row .dl-dropdown-container {
+		display: inline-block;
+		width: 100%;
+		min-width: 0;
+		max-width: 100%;
+		white-space: normal;
+	}
+
+	.cbi-section-table-row .dl-dropdown-display.cbi-input-select,
+	.cbi-section-table-row .dl-selected-item {
+		width: 100% !important;
+		min-width: 0 !important;
+		max-width: 100%;
+	}
 }
 </style>
 
@@ -309,29 +345,70 @@
 
 	// copy select styles
 	function dl_adaptiveStyle(cbid) {
+		const main = document.getElementById(cbid + ".main");
 		const display = document.getElementById(cbid + ".display");
 		const hiddenRef = document.getElementById(cbid + ".ref");
-		const panel = document.getElementById(cbid + ".panel");
 		if (hiddenRef && display) {
 			const elOption = hiddenRef.getElementsByTagName("option")[0]
 			const styleSelect = window.getComputedStyle(hiddenRef)
 			const styleOption = window.getComputedStyle(elOption)
+			const isExplicitSize = (v) =>
+				!!v &&
+				v !== "auto" &&
+				v !== "none" &&
+				v !== "0" &&
+				v !== "0px" &&
+				!/^(fit-content|min-content|max-content|calc-size\()/i.test(v);
+			const inTableRow = !!(main && main.closest(".cbi-section-table-row"));
+			const hasExplicitW = isExplicitSize(styleSelect.width);
+			const isPercentW = hasExplicitW && styleSelect.width.endsWith("%");
+			const hasExplicitMinW = isExplicitSize(styleSelect.minWidth);
+			const hasExplicitMaxW = isExplicitSize(styleSelect.maxWidth) && styleSelect.maxWidth !== "100%";
+			const resolvedMaxW = hasExplicitMaxW ? `min(100%, ${styleSelect.maxWidth})` : "100%";
 
-			const styleNode = document.createElement('style')
-			const styleNames = ["width", "color", "height", "padding", "margin", "lineHeight", "border", "borderRadius", "minWidth", "minHeight"]
+			let styleNode = document.head.querySelector(`style[data-dl-adaptive="${CSS.escape(cbid)}"]`);
+			if (!styleNode) {
+				styleNode = document.createElement('style');
+				styleNode.setAttribute('data-dl-adaptive', cbid);
+				document.head.appendChild(styleNode);
+			}
+			const styleNames = ["color", "height", "padding", "margin", "lineHeight", "border", "borderRadius", "minHeight"]
 			if (styleSelect.borderBottomStyle !== "none") {
 				styleNames.push("borderBottomWidth", "borderBottomStyle", "borderBottomColor");
 			}
-			document.head.appendChild(styleNode)
+			const optionStyleNames = ["color", "padding", "lineHeight"]
+			const mainRules = [];
+			const widthRules = [];
+			if (hasExplicitW) {
+				widthRules.push(`width: ${styleSelect.width};`);
+				if (isPercentW) {
+					mainRules.push(`width: ${styleSelect.width};`);
+				}
+			} else if (hasExplicitMinW) {
+				widthRules.push(`width: ${styleSelect.minWidth};`);
+			}
+			if (inTableRow) {
+				widthRules.push("min-width: 0;");
+			} else if (hasExplicitMinW) {
+				widthRules.push(`min-width: ${styleSelect.minWidth};`);
+			} else if (hasExplicitW) {
+				widthRules.push("min-width: 0;");
+			} else {
+				widthRules.push("min-width: 220px;");
+			}
+			widthRules.push(`max-width: ${resolvedMaxW};`);
+
 			const colors = dl_getNodeSelectorColors(hiddenRef);
 			const panelRadius = styleSelect.borderRadius;
+			const panelBorderColor = (styleSelect.borderTopStyle !== "none" && styleSelect.borderTopColor) ? styleSelect.borderTopColor : "rgba(127, 127, 127, 0.35)";
 			const optionColor = colors.backgroundColor;
 			const titleColor = dl_getColorSchema(optionColor) === "light" ? dl_darker(optionColor, 30) : dl_lighter(optionColor, 30)
+			const mainStyleCSS = mainRules.length ? [`#${CSS.escape(cbid + ".main")} {`, mainRules.join(" "), "}"] : [];
 			// 自带箭头已占据布局空间，右内边距使用主题的左内边距
-			const selectStyleCSS = [`#${CSS.escape(cbid + ".display")}, .dl-selected-item {`, dl_style2Css(styleSelect, styleNames), dl_style2Css(styleSelect, ["backgroundColor"]), `padding-right: ${styleSelect.paddingLeft} !important;`, "}"]
-			const optionStyleCSS = [`#${CSS.escape(cbid + ".panel")}  {`, dl_style2Css(styleOption, styleNames), `background-color: ${optionColor};`, `color: ${colors.color};`, `border-radius: ${panelRadius};`, "}"]
+			const selectStyleCSS = [`#${CSS.escape(cbid + ".display")}, #${CSS.escape(cbid + ".selected")} .dl-selected-item {`, dl_style2Css(styleSelect, styleNames), widthRules.join(" "), dl_style2Css(styleSelect, ["backgroundColor"]), `padding-right: ${styleSelect.paddingLeft} !important;`, "}"]
+			const optionStyleCSS = [`#${CSS.escape(cbid + ".panel")}  {`, dl_style2Css(styleOption, optionStyleNames), `background-color: ${optionColor};`, `color: ${colors.color};`, `border-color: ${panelBorderColor};`, `border-radius: ${panelRadius};`, `}`, `#${CSS.escape(cbid + ".panel")} .dl-dropdown-search { border-color: ${panelBorderColor}; }`]
 			const titleStyleCSS = [`#${CSS.escape(cbid + ".panel")} .dl-group-title  {`, `background-color: ${titleColor} !important;`, `color: ${colors.color};`, "}"]
-			styleNode.textContent = [].concat(selectStyleCSS, optionStyleCSS, titleStyleCSS).join("\n")
+			styleNode.textContent = [].concat(mainStyleCSS, selectStyleCSS, optionStyleCSS, titleStyleCSS).join("\n")
 		}
 	}
 

@@ -5,11 +5,42 @@ local appname = map.config
 local sid = "@global[0]"
 -%>
 <style>
+/* Size action links to fit their text. */
+.node-action-row > .node-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: 4px;
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+.lv-dropdown-container.node-action-row {
+	display: flex;
+	width: 100%;
+	align-items: center;
+}
+.cbi-section-table-row .td[data-widget="nodes_listvalue"] > .node-action-row {
+	flex-wrap: nowrap;
+}
+@media screen and (max-width: 600px) {
+	.lv-dropdown-container.node-action-row {
+		flex-wrap: wrap;
+	}
+}
+
 #cbi-<%=appname%>-socks .td.cbi-value-field > div {
 	white-space: nowrap;
 }
 
 @media screen and (max-width: 1152px) {
+	/* Wrap action links only when they cannot fit beside the node name in a card. */
+	.cbi-section-table-row .td[data-widget="nodes_listvalue"] > .node-action-row {
+		flex-wrap: wrap;
+	}
+	.node-action-row > .lv-dropdown-container {
+		flex-basis: 4.5em;
+	}
+
 	#cbi-<%=appname%>-socks .td.cbi-value-field > div {
 		white-space: normal;
 	}
@@ -124,12 +155,15 @@ local sid = "@global[0]"
 
 		const global = document.getElementById("cbi-<%=appname%>-" + global_id);
 		if (global) {
-			// 分流规则节点提前加入 “编辑” 占位符，以保证节点列表左对齐
+			// Reserve space for the Edit link even on non-editable rules to keep selectors aligned across rows.
+			const editLink = '<a href="#" onclick="return to_edit_node(this, global_id);"><%:Edit%></a>';
 			document.querySelectorAll('.td[data-widget="nodes_listvalue"][data-name="_node"] > div').forEach(container => {
 				if (!container.querySelector('.shunt-node-placeholder')) {
 					const placeholder = document.createElement('div');
-					placeholder.className = 'shunt-node-placeholder';
-					placeholder.style.cssText = 'display:inline-flex; width:40px; flex-shrink:0;';
+					placeholder.className = 'node-actions shunt-node-placeholder';
+					placeholder.style.visibility = 'hidden';
+					placeholder.innerHTML = editLink;
+					container.classList.add('node-action-row');
 					container.appendChild(placeholder);
 				}
 			});
@@ -153,21 +187,21 @@ local sid = "@global[0]"
 					continue;
 				}
 
-				let html = '<a href="#" onclick="return to_edit_node(this, global_id);"><%:Edit%></a>';
+				const placeholder = node_select.parentElement.querySelector('.shunt-node-placeholder');
+				if (placeholder) {
+					placeholder.style.visibility = '';
+					continue;
+				}
+
+				let html = editLink;
 
 				const m = cbid.match(/\.node$/);
 				if (m) {
 					html += '<a href="#" onclick="window.open(\'' + '<%=api.url("get_redir_log")%>?id=default' + '\', \'_blank\')"><%:Log%></a>';
 				}
 
-				html = '<div class="node-actions" style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; margin-left:4px;">' + html + '</div>'
-
-				const placeholder = node_select.parentElement.querySelector('.shunt-node-placeholder');
-				if (placeholder) {
-					placeholder.innerHTML = html;
-				} else {
-					node_select.insertAdjacentHTML("beforeend", html);
-				}
+				node_select.classList.add('node-action-row');
+				node_select.insertAdjacentHTML("beforeend", '<div class="node-actions">' + html + '</div>');
 			}
 		}
 
@@ -191,10 +225,8 @@ local sid = "@global[0]"
 					let html = '<a href="#" onclick="return to_edit_node(this, \'socks\');"><%:Edit%></a>';
 					html += '<a href="#" onclick="window.open(\'' + '<%=api.url("get_socks_log")%>?name=' + id.replace("cbi-<%=appname%>-", "") + '\', \'_blank\')"><%:Log%></a>';
 
-					node_select.insertAdjacentHTML("afterend",
-						'<div class="node-actions" style="display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap; margin-left:4px;">'
-						+ html + '</div>'
-					);
+					node_select.parentElement.classList.add('node-action-row');
+					node_select.insertAdjacentHTML("afterend", '<div class="node-actions">' + html + '</div>');
 				} catch(err) {
 				}
 			}
