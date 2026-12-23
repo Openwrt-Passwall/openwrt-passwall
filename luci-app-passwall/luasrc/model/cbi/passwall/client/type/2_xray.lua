@@ -31,8 +31,6 @@ local header_type_list = {
 	"none", "srtp", "utp", "wechat-video", "dtls", "wireguard", "dns"
 }
 
-local xray_version = api.get_app_version("xray")
-
 o = s:option(ListValue, "protocol", translate("Protocol"))
 o:value("socks", translate("Socks"))
 o:value("http", translate("HTTP"))
@@ -766,23 +764,11 @@ o:depends({ protocol = "masque" })
 
 -- [[ Mux ]]--
 o = s:option(Flag, "mux", translate("Multiplex") .. " (Mux)")
-if api.compare_versions(xray_version, ">", "26.11.9") then
-	o:depends({ protocol = "vmess" })
-	o:depends({ protocol = "vless" })
-else
-	o:depends({ protocol = "vmess" })
-	o:depends({ protocol = "vless", transport = "raw" })
-	o:depends({ protocol = "vless", transport = "ws" })
-	o:depends({ protocol = "vless", transport = "grpc" })
-	o:depends({ protocol = "vless", transport = "httpupgrade" })
-	o:depends({ protocol = "http" })
-	o:depends({ protocol = "socks" })
-	o:depends({ protocol = "shadowsocks" })
-	o:depends({ protocol = "trojan" })
-end
+o:depends({ protocol = "vmess" })
+o:depends({ protocol = "vless" })
 
 o = s:option(Value, "mux_concurrency", translate("Mux concurrency"))
-o.default = api.compare_versions(xray_version, ">", "26.11.9") and 0 or -1
+o.default = 0
 o:depends({ mux = true })
 
 o = s:option(Value, "xudp_concurrency", translate("XUDP Mux concurrency"))

@@ -10,9 +10,7 @@ local GLOBAL = {
 	VPS_EXCLUDE = {}
 }
 
-local xray_version = api.get_app_version("xray")
-
-local xray_min_version = "26.9.9"
+local xray_min_version = "26.12.22"
 
 local function get_domain_excluded()
 	local path = string.format("/etc/%s/rules/domains_excluded", api.c_config)
@@ -159,13 +157,6 @@ function gen_outbound(flag, node, tag, proxy_table)
 			_flag_proxy_tag = proxy_tag,
 			tag = tag,
 			protocol = node.protocol,
-			-- todo: remove mux
-			mux = (node.protocol ~= "masque" and api.compare_versions(xray_version, "<=", "26.11.9")) and {
-				enabled = (node.mux == "1") and true or false,
-				xudpProxyUDP443 = (node.mux == "1" and node.xudp_proxy_udp443 ~= "") and node.xudp_proxy_udp443 or nil,
-				concurrency = (node.mux == "1" and ((node.mux_concurrency) and tonumber(node.mux_concurrency) or -1)) or nil,
-				xudpConcurrency = (node.mux == "1" and ((node.xudp_concurrency) and tonumber(node.xudp_concurrency) or 8)) or nil
-			} or nil,
 			-- 底层传输配置
 			streamSettings = (node.streamSettings or dialer_proxy_tag or node.protocol == "vmess" or node.protocol == "vless" or node.protocol == "socks" or node.protocol == "shadowsocks" or node.protocol == "trojan" or node.protocol == "hysteria" or node.protocol == "http" or node.protocol == "masque") and {
 				sockopt = {
@@ -481,9 +472,8 @@ function gen_outbound(flag, node, tag, proxy_table)
 				reserved = (node.protocol == "wireguard" and node.wireguard_reserved) and node.wireguard_reserved or nil,
 				version = (node.protocol == "hysteria") and 2 or nil,
 				level = 0,
-				multiplex = (node.mux == "1" and (node.protocol == "vless" or node.protocol == "vmess") and api.compare_versions(xray_version, ">", "26.11.9")) and {
+				multiplex = (node.mux == "1" and (node.protocol == "vless" or node.protocol == "vmess")) and {
 					xudpProxyUDP443 = node.xudp_proxy_udp443 ~= "" and node.xudp_proxy_udp443 or nil,
-					-- Legacy Mux uses negative values to disable the corresponding pool; Multiplex uses 0.
 					maxInnerConns = math.max(0, tonumber(node.mux_concurrency) or 0),
 					xudpMaxInnerConns = math.max(0, tonumber(node.xudp_concurrency) or 8)
 				} or nil
@@ -587,7 +577,8 @@ function gen_config_server(node)
 	local settings = nil
 	local routing = nil
 	local outbounds = {
-		{ protocol = "freedom", tag = "direct", settings = { finalRules = {{ action = "allow" }}}}, { protocol = "blackhole", tag = "blocked" }
+		{ protocol = "freedom", tag = "direct", settings = { firewall = {{ action = "allow" }}}},
+		{ protocol = "freedom", tag = "blocked", settings = { firewall = {{ action = "block", delay = 0, logLevel = "none" }} } }
 	}
 
 	local users = node.users or {}
@@ -756,7 +747,7 @@ function gen_config_server(node)
 					}
 				},
 				settings = {
-					finalRules = {{ action = "allow" }}
+					firewall = {{ action = "allow" }}
 				}
 			}
 			sys.call(string.format("mkdir -p %s && touch %s/%s", api.TMP_IFACE_PATH, api.TMP_IFACE_PATH, node.outbound_node_iface))
@@ -1448,7 +1439,7 @@ function gen_config(var)
 								}
 							},
 							settings = {
-								finalRules = {{ action = "allow" }}
+								firewall = {{ action = "allow" }}
 							}
 						}
 						sys.call(string.format("mkdir -p %s && touch %s/%s", api.TMP_IFACE_PATH, api.TMP_IFACE_PATH, node.iface))
@@ -2171,7 +2162,7 @@ function gen_config(var)
 			protocol = "freedom",
 			tag = "direct",
 			settings = {
-				finalRules = {{ action = "allow" }}
+				firewall = {{ action = "allow" }}
 			},
 			streamSettings = {
 				sockopt = {
@@ -2187,8 +2178,9 @@ function gen_config(var)
 		end
 
 		local blackhole_outbound = {
-			protocol = "blackhole",
-			tag = "blackhole"
+			protocol = "freedom",
+			tag = "blackhole",
+			settings = { firewall = {{ action = "block", delay = 0, logLevel = "none" }} }
 		}
 		if COMMON.default_outbound_tag == "blackhole" then
 			table.insert(outbounds, 1, blackhole_outbound)
@@ -2302,7 +2294,7 @@ function gen_proto_config(var)
 		protocol = "freedom",
 		tag = "direct",
 		settings = {
-			finalRules = {{ action = "allow" }}
+			firewall = {{ action = "allow" }}
 		},
 		streamSettings = {
 			sockopt = {mark = 255}
