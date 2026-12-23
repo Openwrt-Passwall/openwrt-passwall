@@ -9,6 +9,19 @@ body:
     attributes:
       value: |
         请按此规范填写，有效的反馈能让我们更好地解决您的问题
+        如果您使用的是第三方修改或重新构建的版本，请优先联系该版本的维护者。官方维护团队可能会要求您在官方版本中复现问题后再继续排查。
+
+  - type: dropdown
+    id: version-source
+    attributes:
+      label: 您使用的版本来源
+      description: 请说明您报告问题时使用的 PassWall 版本来源。
+      options:
+        - PassWall 官方仓库发布的版本
+        - 第三方修改、重新构建或集成的版本
+        - 不确定
+    validations:
+      required: true
 
   - type: textarea
     id: description
