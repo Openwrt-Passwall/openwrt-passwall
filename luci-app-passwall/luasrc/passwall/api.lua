@@ -1613,7 +1613,7 @@ function get_version()
 	else
 		version = sys.exec("opkg list-installed luci-app-passwall 2>/dev/null | awk '{print $3}'")
 		if not version or version == "" then
-			version = sys.exec("apk list luci-app-passwall 2>/dev/null | awk '/installed/ {print $1}' | cut -d'-' -f4-")
+			version = sys.exec("apk --no-network list --installed luci-app-passwall 2>/dev/null | awk '{print $1}' | cut -d'-' -f4-")
 		end
 		version = (version or ""):match("^%s*(.-)%s*$")
 		if version ~= "" then
