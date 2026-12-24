@@ -24,6 +24,9 @@ o:value("https://connectivitycheck.platform.hicloud.com/generate_204", "HiCloud 
 o:value("https://wifi.vivo.com.cn/generate_204", "VIVO (CN)")
 o.default = o.keylist[3]
 
+o = s:option(Flag, "bypass_node", translate("Bypass node IPs"), translate("Disable to apply routing rules to other sites sharing a node's IP address."))
+o.default = "1"
+
 if true then
 	m:appendTemplate("/node_list/node_list")
 

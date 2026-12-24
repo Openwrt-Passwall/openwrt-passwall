@@ -406,14 +406,17 @@ if is_file_nonzero(file_vpslist) then
 	tmp_lines = {
 		string.format("domain-set -name %s -file %s", domain_set_name, file_vpslist)
 	}
-	local sets = {
-		"#4:" .. setflag .. "psw_vps",
-		"#6:" .. setflag .. "psw_vps6"
-	}
 	local domain_rules_str = string.format('domain-rules /domain-set:%s/ -nameserver direct', domain_set_name) .. DIRECT_RULE_OPTIONS
 	-- 节点域名最多缓存 30 秒，到期后重新查询，避免继续返回过期的节点 IP。
 	domain_rules_str = domain_rules_str .. " -rr-ttl-max 30 -no-serve-expired"
-	domain_rules_str = domain_rules_str .. " " .. set_type .. " " .. table.concat(sets, ",")
+	local BYPASS_NODE = api.uci_get_c("@global_other[0]", "bypass_node") or "1"
+	if BYPASS_NODE ~= "0" then
+		local sets = {
+			"#4:" .. setflag .. "psw_vps",
+			"#6:" .. setflag .. "psw_vps6"
+		}
+		domain_rules_str = domain_rules_str .. " " .. set_type .. " " .. table.concat(sets, ",")
+	end
 	table.insert(tmp_lines, domain_rules_str)
 	insert_array_after(config_lines, tmp_lines, "#--7")
 	log("  - 节点列表中的域名(vpslist)使用分组：direct")

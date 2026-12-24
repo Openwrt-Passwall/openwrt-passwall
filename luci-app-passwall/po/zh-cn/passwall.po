@@ -659,6 +659,12 @@ msgstr "自动检测延迟"
 msgid "Show server address and port"
 msgstr "显示服务器地址和端口"
 
+msgid "Bypass node IPs"
+msgstr "绕过节点 IP"
+
+msgid "Disable to apply routing rules to other sites sharing a node's IP address."
+msgstr "关闭后，与节点共用 IP 的其他网站将按分流规则处理。"
+
 msgid "URL Test Address"
 msgstr "URL 测试地址"
 

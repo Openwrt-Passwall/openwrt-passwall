@@ -199,16 +199,19 @@ if not is_file_nonzero(file_vpslist) then
 	f_out:close()
 end
 if is_file_nonzero(file_vpslist) then
-	local sets = {
-		setflag .. "psw_vps",
-		setflag .. "psw_vps6"
-	}
 	tmp_lines = {
 		"group vpslist",
 		"group-dnl " .. file_vpslist,
-		"group-upstream " .. DNS_LOCAL,
-		"group-ipset " .. table.concat(sets, ",")
+		"group-upstream " .. DNS_LOCAL
 	}
+	local BYPASS_NODE = api.uci_get_c("@global_other[0]", "bypass_node") or "1"
+	if BYPASS_NODE ~= "0" then
+		local sets = {
+			setflag .. "psw_vps",
+			setflag .. "psw_vps6"
+		}
+		table.insert(tmp_lines, "group-ipset " .. table.concat(sets, ","))
+	end
 	insert_array_after(config_lines, tmp_lines, "#--6")
 	log(string.format("  - 节点列表中的域名(vpslist)：%s", DNS_LOCAL or "默认"))
 end

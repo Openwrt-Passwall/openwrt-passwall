@@ -186,6 +186,7 @@ function add_rule(var)
 	local NFTFLAG = var["-NFTFLAG"]
 	local CACHE_PATH = api.CACHE_PATH
 	local CACHE_FLAG = "dnsmasq_" .. FLAG
+	local BYPASS_NODE = api.uci_get_c("@global_other[0]", "bypass_node") or "1"
 	local CACHE_DNS_PATH = CACHE_PATH .. "/" .. CACHE_FLAG
 	local CACHE_TEXT_FILE = CACHE_DNS_PATH .. ".txt"
 	local USE_CHINADNS_NG = "0"
@@ -361,7 +362,7 @@ function add_rule(var)
 			end
 			new_rules = new_rules .. api.md5_string(domains)
 		end
-		return TMP_DNSMASQ_PATH .. DNSMASQ_CONF_FILE .. DEFAULT_DNS .. LOCAL_DNS .. TUN_DNS .. USE_DEFAULT_DNS .. CHINADNS_DNS .. USE_DIRECT_LIST .. USE_PROXY_LIST .. USE_BLOCK_LIST .. USE_GFW_LIST .. CHN_LIST .. DEFAULT_PROXY_MODE .. NO_PROXY_IPV6 .. address_md5 .. new_rules .. NFTFLAG
+		return TMP_DNSMASQ_PATH .. DNSMASQ_CONF_FILE .. DEFAULT_DNS .. LOCAL_DNS .. TUN_DNS .. USE_DEFAULT_DNS .. CHINADNS_DNS .. USE_DIRECT_LIST .. USE_PROXY_LIST .. USE_BLOCK_LIST .. USE_GFW_LIST .. CHN_LIST .. DEFAULT_PROXY_MODE .. NO_PROXY_IPV6 .. address_md5 .. new_rules .. NFTFLAG .. BYPASS_NODE
 	end
 
 	local dnsmasq_default_dns
@@ -460,7 +461,7 @@ function add_rule(var)
 					if api.vps_domain_exclude(address) then return end
 					if datatypes.hostname(address) then
 						set_domain_dns(address, fwd_dns)
-						set_domain_ipset(address, table.concat(sets, ","))
+						if BYPASS_NODE ~= "0" then set_domain_ipset(address, table.concat(sets, ",")) end
 					end
 				end
 				api.uci_foreach_c("nodes", function(t)
