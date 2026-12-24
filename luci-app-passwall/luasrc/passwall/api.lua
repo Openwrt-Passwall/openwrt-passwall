@@ -223,6 +223,10 @@ function exec_call_as_gid(cmd, gid)
 	return status == "exited" and code or 255, trim(out)
 end
 
+function exec_call_as_direct(cmd)
+	return exec_call_as_gid(cmd, DIRECT_GID)
+end
+
 function base64Decode(text)
 	if type(text) ~= "string" then return "" end
 	local encoded = text:gsub("%z", ""):gsub("%c", ""):gsub("_", "/"):gsub("-", "+"):gsub("=+$", "")
@@ -315,7 +319,7 @@ function resolve_domain(domain, dns)
 	end
 	local rc, result
 	for _, dns_server in ipairs(dns_servers) do
-		rc, result = exec_call_as_gid("LC_ALL=C busybox nslookup " .. util.shellquote(domain) .. " " .. util.shellquote(dns_server), DIRECT_GID)
+		rc, result = exec_call_as_direct("LC_ALL=C busybox nslookup " .. util.shellquote(domain) .. " " .. util.shellquote(dns_server))
 		local ips, seen, answer = {}, {}, false
 		for line in result:gmatch("[^\r\n]+") do
 			if line:match("^%s*Name:") then answer = true end
@@ -330,13 +334,13 @@ function resolve_domain(domain, dns)
 	return nil, result, rc
 end
 
-function curl_base(url, file, args, gid)
+function curl_base(url, file, args, direct)
 	if not args then args = {} end
 	if file then
 		args[#args + 1] = "-o " .. file
 	end
 	local cmd = string.format('curl %s "%s"', table_join(args), url)
-	if gid then return exec_call_as_gid(cmd, gid) end
+	if direct then return exec_call_as_direct(cmd) end
 	return exec_call(cmd)
 end
 
@@ -375,7 +379,7 @@ function curl_direct(url, file, args)
 		end
 		tmp_args[#tmp_args + 1] = "--resolve " .. util.shellquote(domain .. ":" .. port .. ":" .. table.concat(ips, ","))
 	end
-	return curl_base(url, file, tmp_args, DIRECT_GID)
+	return curl_base(url, file, tmp_args, true)
 end
 
 function curl_auto(url, file, args)
