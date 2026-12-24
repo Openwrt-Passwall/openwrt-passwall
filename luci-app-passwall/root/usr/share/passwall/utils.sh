@@ -486,6 +486,19 @@ ln_run() {
 		return 1
 	}
 
+	# Lua 5.1 only sets arg for scripts. Use exec to preserve the monitored PID.
+	case "$ln_name" in
+		xray|sing-box|naive|ssr-local|ssr-redir|sslocal|hysteria|ipt2socks_*|haproxy)
+			set -- -c 'exec lua - "$@" <<-"LUA"
+				local n = require "nixio"
+				local unpack = table.unpack or unpack
+				if not n.setgid(tonumber(arg[1])) then os.exit(1) end
+				n.execp(unpack(arg, 2))
+				os.exit(127)
+			LUA' sh "$DIRECT_GID" "$file_func" "$@"
+			file_func=sh
+			;;
+	esac
 	"$file_func" "$@" >"$output" 2>&1 &
 	local pid=$!
 
