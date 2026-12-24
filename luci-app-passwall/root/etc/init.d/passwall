@@ -52,12 +52,31 @@ stop() {
 	unset_lock
 }
 
+all_disabled() {
+	[ "$(config_n_get @global[0] enabled)" = "0" ] &&
+	[ "$(config_n_get @global[0] acl_enable 0)" != "1" ] &&
+	[ "$(config_n_get @global[0] socks_enabled 0)" != "1" ] &&
+	[ "$(config_n_get @global_haproxy[0] balancing_enable 0)" != "1" ]
+}
+
 restart() {
 	local action=${2:-$1}
 	[ "$action" = "restart" ] && action=
-	set_lock || { echolog "脚本已经在运行，不重复运行，退出."; return 0; }
+	set_lock || {
+		if ! all_disabled; then
+			echolog "脚本已经在运行，不重复运行，退出."
+			return 0
+		fi
+		set_lock_wait || return 1
+	}
 	local update_status=1
 	for i in $(seq 1 300); do
+		if all_disabled; then
+			"$APP_FILE" stop "$action" 9>&-
+			local stop_status=$?
+			unset_lock
+			return "$stop_status"
+		fi
 		PASSWALL_UPDATE_LOCK="${LOCK_PATH}/${CONFIG}_sub_rule.lock" lua -e '
 			local nixio = require "nixio"
 			local file = nixio.open(os.getenv("PASSWALL_UPDATE_LOCK"), "a")
