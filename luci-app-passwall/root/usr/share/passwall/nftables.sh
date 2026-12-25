@@ -150,24 +150,22 @@ REDIRECT() {
 }
 
 gen_nft_tables() {
-	if ! nft list table "$NFTABLE_NAME" >/dev/null 2>&1; then
-		nft -f - <<-EOF
-		table $NFTABLE_NAME {
-			chain dstnat {
-				type nat hook prerouting priority dstnat - 1; policy accept;
-			}
-			chain mangle_prerouting {
-				type filter hook prerouting priority mangle - 1; policy accept;
-			}
-			chain mangle_output {
-				type route hook output priority mangle - 1; policy accept;
-			}
-			chain nat_output {
-				type nat hook output priority -1; policy accept;
-			}
+	nft -f - <<-EOF
+	table $NFTABLE_NAME {
+		chain dstnat {
+			type nat hook prerouting priority dstnat - 1; policy accept;
 		}
-		EOF
-	fi
+		chain mangle_prerouting {
+			type filter hook prerouting priority mangle - 1; policy accept;
+		}
+		chain mangle_output {
+			type route hook output priority mangle - 1; policy accept;
+		}
+		chain nat_output {
+			type nat hook output priority -1; policy accept;
+		}
+	}
+	EOF
 }
 
 nft_rule_dual() {
