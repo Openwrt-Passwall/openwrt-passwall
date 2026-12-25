@@ -882,20 +882,15 @@ function get_transparent_proxy_support()
 		return modules:find("\n" .. name .. " ", 1, true) ~= nil
 	end
 
-	local function detect_backends(available)
-		local nft = available("nft_redir", "NFT_REDIR") and available("nft_tproxy", "NFT_TPROXY")
-		local iptables = available("xt_REDIRECT", "NETFILTER_XT_TARGET_REDIRECT") and available("xt_TPROXY", "NETFILTER_XT_TARGET_TPROXY")
-		return nft, iptables
-	end
-
-	local nft, iptables = detect_backends(loaded)
-	local has_tproxy = nft or iptables
-	-- Preserve IPv6 option visibility when the loaded modules satisfy the old checks.
-	if has_tproxy and (loaded("ip6table_mangle") or loaded("nft_tproxy")) then
+	local nft = loaded("nft_redir") and loaded("nft_tproxy")
+	local ipt = loaded("xt_REDIRECT") and loaded("xt_TPROXY")
+	if (nft or ipt) and (loaded("ip6table_mangle") or loaded("nft_tproxy")) then
 		return true, true
 	end
+
+	-- Keep both options visible when built-in kernel support cannot be verified.
 	if not fs.access("/proc/config.gz") then
-		return has_tproxy, false
+		return true, true
 	end
 
 	local config = "\n" .. (sys.exec("zcat /proc/config.gz 2>/dev/null") or "") .. "\n"
@@ -903,10 +898,14 @@ function get_transparent_proxy_support()
 		return loaded(module_name) or config:find("\nCONFIG_" .. config_name .. "=y\n", 1, true) ~= nil
 	end
 
-	nft, iptables = detect_backends(available)
-	local has_ipv6 = (nft and (loaded("nft_tproxy") or available("nf_tproxy_ipv6", "NF_TPROXY_IPV6"))) or (iptables and available("ip6table_mangle", "IP6_NF_MANGLE"))
+	nft = nft or (available("nft_redir", "NFT_REDIR") and available("nft_tproxy", "NFT_TPROXY"))
+	ipt = ipt or (available("xt_REDIRECT", "NETFILTER_XT_TARGET_REDIRECT")
+		and available("xt_TPROXY", "NETFILTER_XT_TARGET_TPROXY"))
 
-	return nft or iptables, has_ipv6
+	local has_ipv6 = (nft and (loaded("nft_tproxy") or available("nf_tproxy_ipv6", "NF_TPROXY_IPV6")))
+		or (ipt and available("ip6table_mangle", "IP6_NF_MANGLE"))
+
+	return nft or ipt, has_ipv6
 end
 
 function clone(org)
