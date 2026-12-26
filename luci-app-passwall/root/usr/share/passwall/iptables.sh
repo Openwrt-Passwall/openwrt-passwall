@@ -904,9 +904,8 @@ set_tproxy_sysctl() {
 }
 
 add_firewall_rule() {
-	local bypass_node=$(config_n_get @global_other[0] bypass_node 1)
 	# Keep ISP DNS exceptions separate from any cached node addresses.
-	if [ "$bypass_node" = "0" ]; then
+	if [ "$BYPASS_NODE" = "0" ]; then
 		local IPSET_VPS=psw_isp_dns IPSET_VPS6=psw_isp_dns6
 	fi
 	echolog "开始加载 iptables 防火墙规则..."
@@ -1059,7 +1058,7 @@ add_firewall_rule() {
 	}
 
 	#  过滤所有节点IP
-	[ "$bypass_node" != "0" ] && {
+	[ "$BYPASS_NODE" != "0" ] && {
 		filter_vpsip > /dev/null 2>&1 &
 		filter_haproxy > /dev/null 2>&1 &
 	}
@@ -1444,7 +1443,7 @@ add_firewall_rule() {
 	$ipt_n -I PREROUTING $(comment "PSW") -m mark --mark ${FWMARK} -j RETURN
 	$ip6t_n -I PREROUTING $(comment "PSW") -m mark --mark ${FWMARK} -j RETURN
 
-	if [ "$bypass_node" != "0" ]; then
+	if [ "$BYPASS_NODE" != "0" ]; then
 		filter_direct_node_list > /dev/null 2>&1 &
 	fi
 
@@ -1671,8 +1670,8 @@ get_ip6t_bin)
 	get_ip6t_bin
 	;;
 filter_direct_node_list)
-	[ -z "$(command -v config_n_get)" ] && . "$UTILS_PATH"
-	[ "$(config_n_get @global_other[0] bypass_node 1)" = "0" ] || filter_direct_node_list
+	[ -z "$(command -v get_cache_var)" ] && . "$UTILS_PATH"
+	[ "$(get_cache_var BYPASS_NODE)" = "0" ] || filter_direct_node_list
 	;;
 update_wan_sets)
 	update_wan_sets "$@"

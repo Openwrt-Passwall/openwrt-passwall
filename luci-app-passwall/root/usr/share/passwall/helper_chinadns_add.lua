@@ -204,7 +204,7 @@ if is_file_nonzero(file_vpslist) then
 		"group-dnl " .. file_vpslist,
 		"group-upstream " .. DNS_LOCAL
 	}
-	local BYPASS_NODE = api.uci_get_c("@global_other[0]", "bypass_node") or "1"
+	local BYPASS_NODE = api.get_cache_var("BYPASS_NODE") or "1"
 	if BYPASS_NODE ~= "0" then
 		local sets = {
 			setflag .. "psw_vps",

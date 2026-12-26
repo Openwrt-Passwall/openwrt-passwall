@@ -409,7 +409,7 @@ if is_file_nonzero(file_vpslist) then
 	local domain_rules_str = string.format('domain-rules /domain-set:%s/ -nameserver direct', domain_set_name) .. DIRECT_RULE_OPTIONS
 	-- 节点域名最多缓存 30 秒，到期后重新查询，避免继续返回过期的节点 IP。
 	domain_rules_str = domain_rules_str .. " -rr-ttl-max 30 -no-serve-expired"
-	local BYPASS_NODE = api.uci_get_c("@global_other[0]", "bypass_node") or "1"
+	local BYPASS_NODE = api.get_cache_var("BYPASS_NODE") or "1"
 	if BYPASS_NODE ~= "0" then
 		local sets = {
 			"#4:" .. setflag .. "psw_vps",

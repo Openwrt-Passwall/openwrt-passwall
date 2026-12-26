@@ -19,6 +19,7 @@ SINGBOX_BIN=$(first_type $(config_n_get @global_app[0] sing_box_file) sing-box)
 XRAY_BIN=$(first_type $(config_n_get @global_app[0] xray_file) xray)
 
 check_run_environment() {
+	local bypass_node=$(config_n_get @global_other[0] bypass_node 1)
 	local prefer_nft=$(config_n_get @global_forwarding[0] prefer_nft 1)
 	local dnsmasq_info=$(dnsmasq -v 2>/dev/null)
 	local dnsmasq_ver=$(echo "$dnsmasq_info" | sed -n '1s/.*version \([0-9.]*\).*/\1/p')
@@ -64,11 +65,16 @@ check_run_environment() {
 		for pkg in $dep_list; do
 			if [ ! -s "${file_path}/${pkg}${file_ext}" ]; then
 				echolog "警告：${USE_TABLES} 透明代理缺失基础依赖 ${pkg}！"
+				if [ "$pkg" = "iptables-mod-extra" ] && [ "$bypass_node" = "0" ]; then
+					bypass_node=1
+					echolog "警告：未检测到 ${pkg}，已临时启用节点 IP 绕过，避免代理回环。"
+				fi
 			fi
 		done
 	else
 		echolog "警告：不满足任何透明代理系统环境。(has_fw4:$has_fw4/has_ipt:$has_ipt/has_ipset:$has_ipset/dnsmasq_nftset:$dnsmasq_nftset/dnsmasq_ipset:$dnsmasq_ipset)"
 	fi
+	set_cache_var "BYPASS_NODE" "$bypass_node"
 }
 
 run_ipt2socks() {
