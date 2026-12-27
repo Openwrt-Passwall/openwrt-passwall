@@ -882,10 +882,12 @@ function app_update()
 		result = api.to_download_progress(appname, id, http.formvalue("total_size"))
 	elseif task == "install" then
 		if not luci.dispatcher.test_post_security() then return end
-		result = api.to_install_self(id, http.formvalue("force"))
+		local packages = jsonParse(http.formvalue("packages") or "[]")
+		result = api.to_install_self(id, http.formvalue("force"), packages)
 	else
-		local part = http.formvalue("part") == "2" and "2" or "1"
-		result = api.to_download(appname, http.formvalue("url"), http.formvalue("size"), id .. part, part == "2")
+		local part = http.formvalue("part") or ""
+		if not part:match("^[1-9]%d*$") then http_write_json({code = 1}); return end
+		result = api.to_download(appname, http.formvalue("url"), http.formvalue("size"), id .. "." .. part, part ~= "1")
 	end
 	http_write_json(result)
 end

@@ -8,15 +8,22 @@ force="$4"
 acl_file="/usr/share/rpcd/acl.d/luci-app-${CONFIG}.json"
 acl_md5_before=$(md5sum "$acl_file" 2>/dev/null | awk '{print $1}')
 
+ext=ipk
+[ "$manager" = apk ] && ext=apk
+set -- "$dir/luci-app-${CONFIG}.$ext"
+for file in "$dir/luci-i18n-${CONFIG}-"*."$ext"; do
+	[ -f "$file" ] && set -- "$@" "$file"
+done
+
 if [ "$manager" = apk ]; then
 	extra=""
 	[ "$force" = 1 ] && extra="--force-reinstall --force-overwrite"
-	apk add --allow-untrusted $extra "$dir/luci-app-${CONFIG}.apk" "$dir/luci-i18n-${CONFIG}-zh-cn.apk"
+	apk add --allow-untrusted $extra "$@"
 	result=$?
 else
 	extra=""
 	[ "$force" = 1 ] && extra="--force-reinstall"
-	opkg install $extra "$dir/luci-app-${CONFIG}.ipk" "$dir/luci-i18n-${CONFIG}-zh-cn.ipk"
+	opkg install $extra "$@"
 	result=$?
 fi
 

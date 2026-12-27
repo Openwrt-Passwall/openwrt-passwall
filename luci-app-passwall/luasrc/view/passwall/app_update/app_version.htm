@@ -150,10 +150,18 @@ local com = self.com
 	function doUpdate(btn, app) {
 		if (luciUpdating || (app === appname && componentUpdates > 0)) return;
 		var appInfo = appInfoList[app];
-		if (!appInfo || !appInfo.data || !appInfo.data.browser_download_url ||
-			(app === appname && (!appInfo.i18n || !appInfo.i18n.browser_download_url))) {
+		var assets = appInfo && (app === appname ? appInfo.packages : [appInfo.data]);
+		if (!assets || !assets.length) {
 			onRequestError(btn, updateFailedText);
 			return;
+		}
+		var totalSize = 0;
+		for (var i = 0; i < assets.length; i++) {
+			if (!assets[i] || !assets[i].browser_download_url) {
+				onRequestError(btn, updateFailedText);
+				return;
+			}
+			totalSize += Number(assets[i].size) || 0;
 		}
 
 		if (app === appname) luciUpdating = true;
@@ -165,8 +173,6 @@ local com = self.com
 
 		var appUpdateUrl = '<%=api.url("update_")%>' + app;
 		var downloadId = Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
-		var totalSize = appInfo && appInfo.data ? Number(appInfo.data.size) : 0;
-		if (app === appname) totalSize += Number(appInfo.i18n.size) || 0;
 		if (!isFinite(totalSize) || totalSize <= 0) {
 			totalSize = 0;
 		}
@@ -206,14 +212,14 @@ local com = self.com
 		}
 
 		function download(part) {
-			var asset = app === appname && part === 2 ? appInfo.i18n : appInfo.data;
+			var asset = assets[part - 1];
 			XHR.get(appUpdateUrl, {
 				token: tokenStr, url: asset.browser_download_url,
 				size: (app === appname && part === 1 ? totalSize : asset.size) / 1024,
 				id: downloadId, part: part
 			}, function (x, json) {
-				if (json && !json.code && app === appname && part === 1) {
-					download(2);
+				if (json && !json.code && part < assets.length) {
+					download(part + 1);
 					return;
 				}
 				stopDownloadProgress();
@@ -221,7 +227,7 @@ local com = self.com
 					removePageNotice(app);
 					onRequestError(btn, json && (json.error || updateFailedText));
 				} else if (app === appname) {
-					installLuci(btn, appUpdateUrl, downloadId);
+					installLuci(btn, appUpdateUrl, downloadId, assets.map(function (asset) { return { package_name: asset.package_name }; }));
 				} else if (json.zip) {
 					btn.value = decompressioningText;
 					XHR.get(appUpdateUrl, {
@@ -259,7 +265,7 @@ local com = self.com
 			}
 		}, 300)
 	}
-	function installLuci(btn, url, id) {
+	function installLuci(btn, url, id, packages) {
 		btn.value = installingText;
 		var detail = document.getElementById(appname + '-check_btn-detail');
 		detail.textContent = installingNotice;
@@ -309,7 +315,8 @@ local com = self.com
 			}
 		};
 		request.send('token=' + encodeURIComponent(tokenStr) + '&task=install&id=' + encodeURIComponent(id) +
-			'&force=' + (appInfoList[appname].has_update ? '0' : '1'));
+			'&force=' + (appInfoList[appname].has_update ? '0' : '1') +
+			'&packages=' + encodeURIComponent(JSON.stringify(packages)));
 	}
 
 //]]>
