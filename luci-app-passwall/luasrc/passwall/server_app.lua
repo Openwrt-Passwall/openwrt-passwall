@@ -54,8 +54,13 @@ local function remove_firewall_rules(defer_commit)
 	return false
 end
 
+local function stop_processes()
+	cmd(string.format("/bin/busybox pgrep -f '^%s/' | xargs -r kill -9 >/dev/null 2>&1", TMP_BIN_PATH))
+end
+
 local function start()
-	local enabled = tonumber(api.uci_get_s("@global[0]", "enable") or 0)
+	stop_processes()
+	local enabled = tonumber(api.uci_get_s("global", "enable") or api.uci_get_s("@global[0]", "enable") or 0)
 	if enabled == nil or enabled == 0 then
 		return
 	end
@@ -189,7 +194,7 @@ local function start()
 end
 
 local function stop()
-	cmd(string.format("/bin/busybox top -bn1 | grep -v 'grep' | grep '%s/' | awk '{print $1}' | xargs kill -9 >/dev/null 2>&1", CONFIG_PATH))
+	stop_processes()
 	remove_firewall_rules()
 	api.remove(CONFIG_PATH, LOG_APP_FILE)
 end
