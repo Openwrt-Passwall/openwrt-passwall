@@ -1855,6 +1855,56 @@ local function truncate_nodes(group)
 	uci_save(true)
 end
 
+local function match_priority(old, node)
+	if old.group ~= node.group then return end
+	local same_remarks = old.remarks and old.remarks == node.remarks
+	if old.address and old.address == node.address then
+		if old.port and node.port and tostring(old.port) == tostring(node.port) then
+			if old.type and old.type == node.type then
+				-- 第一匹配：类型 + 备注 + 地址 + 端口 + 分组
+				if same_remarks then return 1 end
+				-- 第二匹配：类型 + 地址 + 端口 + 分组
+				return 2
+			end
+			-- 第三匹配：地址 + 端口 + 分组
+			return 3
+		end
+		-- 第四匹配：地址 + 分组
+		return 4
+	end
+	-- 第五匹配：备注 + 分组
+	if same_remarks then return 5 end
+end
+
+-- 节点匹配字段及权重：同级候选仅比较身份、分流和协议特征。
+-- 匹配字段的权重累加，关键字段权重应大于所有辅助字段权重之和。
+local match_fields = {
+	-- 用户及认证信息
+	uuid = 3, username = 3, password = 3, hysteria_auth_password = 3, hysteria2_auth_password = 3,
+	snell_psk = 3, wireguard_public_key = 3, reality_publicKey = 3, masque_warp_public_key = 3,
+	-- 路径及服务名称
+	ws_path = 3, http_path = 3, xhttp_path = 3, httpupgrade_path = 3,
+	tcp_guise_http_path = 3, grpc_serviceName = 3, masque_path = 3,
+	-- 请求域名及 SNI
+	ws_host = 3, http_host = 3, xhttp_host = 3, httpupgrade_host = 3,
+	tcp_guise_http_host = 3, tls_serverName = 3,
+	-- 协议及传输方式，仅作辅助
+	protocol = 1, transport = 1
+}
+
+local function match_score(old, node)
+	local score = 0
+	for key, weight in pairs(match_fields) do
+		local a, b = old[key], node[key]
+		-- UCI 列表按内容比较。
+		if type(a) == "table" and type(b) == "table" then
+			a, b = table.concat(a, "\0"), table.concat(b, "\0")
+		end
+		if a and a ~= "" and a == b then score = score + weight end
+	end
+	return score
+end
+
 local function select_node(nodes, config, parentConfig)
 	if config.currentNode then
 		local server
@@ -1888,84 +1938,27 @@ local function select_node(nodes, config, parentConfig)
 				end
 			end
 		end
-		-- 第一优先级 类型 + 备注 + IP + 端口 + 分组
+		-- 优先级越小越优先；仅同级时评分，同分保留先匹配的节点。
 		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.type and config.currentNode.remarks and config.currentNode.address and config.currentNode.port then
-					if node.type and node.remarks and node.address and node.port then
-						if node.type == config.currentNode.type and node.remarks == config.currentNode.remarks and (node.address .. ':' .. node.port == config.currentNode.address .. ':' .. config.currentNode.port) and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log('更新【' .. config.remarks .. '】第一匹配节点：' .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
+			local old = config.currentNode
+			local best, priority, score
+			for _, node in ipairs(nodes) do
+				local level = match_priority(old, node)
+				if level and (not priority or level < priority) then
+					best, priority, score = node, level, nil
+				elseif level and level == priority then
+					score = score or match_score(old, best)
+					local candidate_score = match_score(old, node)
+					if candidate_score > score then
+						best, score = node, candidate_score
 					end
 				end
 			end
-		end
-		-- 第二优先级 类型 + IP + 端口 + 分组
-		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.type and config.currentNode.address and config.currentNode.port then
-					if node.type and node.address and node.port then
-						if node.type == config.currentNode.type and (node.address .. ':' .. node.port == config.currentNode.address .. ':' .. config.currentNode.port) and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log('更新【' .. config.remarks .. '】第二匹配节点：' .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
-					end
+			if best then
+				if config.log == nil or config.log == true then
+					log('更新【' .. config.remarks .. '】第 ' .. priority .. ' 匹配节点：' .. best.remarks)
 				end
-			end
-		end
-		-- 第三优先级 IP + 端口 + 分组
-		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.address and config.currentNode.port then
-					if node.address and node.port then
-						if node.address .. ':' .. node.port == config.currentNode.address .. ':' .. config.currentNode.port and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log('更新【' .. config.remarks .. '】第三匹配节点：' .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
-					end
-				end
-			end
-		end
-		-- 第四优先级 IP + 分组
-		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.address then
-					if node.address then
-						if node.address == config.currentNode.address and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log('更新【' .. config.remarks .. '】第四匹配节点：' .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
-					end
-				end
-			end
-		end
-		-- 第五优先级备注 + 分组
-		if not server then
-			for index, node in pairs(nodes) do
-				if config.currentNode.remarks then
-					if node.remarks then
-						if node.remarks == config.currentNode.remarks and node.group == config.currentNode.group then
-							if config.log == nil or config.log == true then
-								log('更新【' .. config.remarks .. '】第五匹配节点：' .. node.remarks)
-							end
-							server = node[".name"]
-							break
-						end
-					end
-				end
+				server = best[".name"]
 			end
 		end
 		if not parentConfig and not usedNodes then
