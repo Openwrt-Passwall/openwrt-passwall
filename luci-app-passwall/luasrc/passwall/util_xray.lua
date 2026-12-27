@@ -2268,18 +2268,10 @@ function gen_proto_config(var)
 				security = "none"
 			},
 			settings = {
-				servers = {
-					{
-						address = server_address,
-						port = tonumber(server_port),
-						users = (server_username and server_password) and {
-							{
-								user = server_username,
-								pass = server_password
-							}
-						} or nil
-					}
-				}
+				address = server_address,
+				port = tonumber(server_port),
+				user = (server_username and server_password) and server_username or nil,
+				pass = (server_username and server_password) and server_password or nil
 			}
 		}
 		if outbound then table.insert(outbounds, outbound) end
