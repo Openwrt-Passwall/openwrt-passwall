@@ -2263,7 +2263,8 @@ function fetch_cert_sha256(host, port, sni, timeout, http3)
 			timeout, host, port, sni
 		)
 	end
-	local out = trim(sys.exec(cmd))
+	local _, result = exec_call_as_direct(cmd)
+	local out = trim(result or "")
 	local fp = out:match("^([0-9a-fA-F]+)")
 	if not fp or fp:lower():match("^e3b0c44298fc1c149afbf4c8996fb924") then
 		return ""
