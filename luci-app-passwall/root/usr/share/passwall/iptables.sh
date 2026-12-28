@@ -445,7 +445,7 @@ load_acl() {
 						[ "${chn_list}" != "0" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p tcp ${_ipt_source}" $tcp_proxy_drop_ports "$(dst $IPSET_CHN) $(get_jump_ipt ${chn_list} "-j MARK --set-mark 88")"
 						[ "${use_shunt_node}" = "1" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p tcp ${_ipt_source}" $tcp_proxy_drop_ports "$(dst $shunt_set_name) -j MARK --set-mark 88"
 						[ "${tcp_proxy_mode}" != "disable" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p tcp ${_ipt_source}" $tcp_proxy_drop_ports "-j MARK --set-mark 88"
-						log_i18n 5 "%sBlock proxied %s ports [%s]" "${msg}" "TCP" "${tcp_proxy_drop_ports}"
+						log_i18n 2 "%sBlock proxied %s ports [%s]" "${msg}" "TCP" "${tcp_proxy_drop_ports}"
 					}
 
 					[ "$udp_proxy_drop_ports" != "disable" ] && {
@@ -463,7 +463,7 @@ load_acl() {
 						[ "${chn_list}" != "0" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p udp ${_ipt_source}" $udp_proxy_drop_ports "$(dst $IPSET_CHN) $(get_jump_ipt ${chn_list} "-j MARK --set-mark 88")"
 						[ "${use_shunt_node}" = "1" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p udp ${_ipt_source}" $udp_proxy_drop_ports "$(dst $shunt_set_name) -j MARK --set-mark 88"
 						[ "${udp_proxy_mode}" != "disable" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p udp ${_ipt_source}" $udp_proxy_drop_ports "-j MARK --set-mark 88"
-						log_i18n 5 "%sBlock proxied %s ports [%s]" "${msg}" "UDP" "${udp_proxy_drop_ports}"
+						log_i18n 2 "%sBlock proxied %s ports [%s]" "${msg}" "UDP" "${udp_proxy_drop_ports}"
 					}
 
 					$ipt_m -A PSW $(comment "$remarks") ${_ipt_source} -m mark --mark 88 -j ACCEPT 2>/dev/null
@@ -636,7 +636,7 @@ load_acl() {
 				[ "${CHN_LIST}" != "0" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p tcp" $TCP_PROXY_DROP_PORTS "$(dst $IPSET_CHN) $(get_jump_ipt ${CHN_LIST} "-j MARK --set-mark 88")"
 				[ "${USE_SHUNT_NODE}" = "1" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p tcp" $TCP_PROXY_DROP_PORTS "$(dst $IPSET_SHUNT) -j MARK --set-mark 88"
 				[ "${TCP_PROXY_MODE}" != "disable" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p tcp" $TCP_PROXY_DROP_PORTS "-j MARK --set-mark 88"
-				log_i18n 5 "%sBlock proxied %s ports [%s]" "${msg}" "TCP" "${TCP_PROXY_DROP_PORTS}"
+				log_i18n 2 "%sBlock proxied %s ports [%s]" "${msg}" "TCP" "${TCP_PROXY_DROP_PORTS}"
 			}
 
 			[ "$UDP_PROXY_DROP_PORTS" != "disable" ] && {
@@ -654,7 +654,7 @@ load_acl() {
 				[ "${CHN_LIST}" != "0" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p udp" $UDP_PROXY_DROP_PORTS "$(dst $IPSET_CHN) $(get_jump_ipt ${CHN_LIST} "-j MARK --set-mark 88")"
 				[ "${USE_SHUNT_NODE}" = "1" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p udp" $UDP_PROXY_DROP_PORTS "$(dst $IPSET_SHUNT) -j MARK --set-mark 88"
 				[ "${UDP_PROXY_MODE}" != "disable" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p udp" $UDP_PROXY_DROP_PORTS "-j MARK --set-mark 88"
-				log_i18n 5 "%sBlock proxied %s ports [%s]" "${msg}" "UDP" "${UDP_PROXY_DROP_PORTS}"
+				log_i18n 2 "%sBlock proxied %s ports [%s]" "${msg}" "UDP" "${UDP_PROXY_DROP_PORTS}"
 			}
 
 			$ipt_m -A PSW $(comment "默认") -m mark --mark 88 -j ACCEPT 2>/dev/null
@@ -1043,7 +1043,7 @@ add_firewall_rule() {
 		#echolog "处理 ISP DNS 例外..."
 		for ispip in $ISP_DNS; do
 			ipset -! add $IPSET_VPS $ispip
-			log_i18n 1 "Add ISP %s DNS to the whitelist: %s" "IPv4" "${ispip}"
+			log_i18n 2 "[%s] Added ISP %s DNS to %s [%s]: %s" "$?" "IPv4" "ipset" "$IPSET_VPS" "${ispip}"
 		done
 	}
 
@@ -1051,7 +1051,7 @@ add_firewall_rule() {
 		#echolog "处理 ISP IPv6 DNS 例外..."
 		for ispip6 in $ISP_DNS6; do
 			ipset -! add $IPSET_VPS6 $ispip6
-			log_i18n 1 "Add ISP %s DNS to the whitelist: %s" "IPv6" "${ispip6}"
+			log_i18n 2 "[%s] Added ISP %s DNS to %s [%s]: %s" "$?" "IPv6" "ipset" "$IPSET_VPS6" "${ispip6}"
 		done
 	}
 

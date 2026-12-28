@@ -2490,8 +2490,8 @@ msgstr "加入所有%s节点服务器IP到%s[%s]直连豁免(防回环)完成。
 msgid "Starting to load %s firewall rules..."
 msgstr "开始加载 %s 防火墙规则..."
 
-msgid "Add ISP %s DNS to the whitelist: %s"
-msgstr "追加ISP %s DNS 到白名单：%s"
+msgid "[%s] Added ISP %s DNS to %s [%s]: %s"
+msgstr "[%s]追加ISP %s DNS到%s[%s]：%s"
 
 msgid "[%s],"
 msgstr "【%s】，"

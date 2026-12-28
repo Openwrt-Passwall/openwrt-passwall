@@ -2523,8 +2523,8 @@ msgstr "將所有 %s 節點伺服器 IP 加入 %s[%s] 直連豁免（防代理�
 msgid "Starting to load %s firewall rules..."
 msgstr "開始載入 %s 防火牆規則…"
 
-msgid "Add ISP %s DNS to the whitelist: %s"
-msgstr "加入 ISP %s DNS 到白名單：%s"
+msgid "[%s] Added ISP %s DNS to %s [%s]: %s"
+msgstr "[%s]加入 ISP %s DNS 到 %s[%s]：%s"
 
 msgid "[%s],"
 msgstr "【%s】，"

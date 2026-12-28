@@ -757,7 +757,7 @@ local function extract_clash_dns(data, nodes)
 		if not resolver then return end
 		local address = resolver.domain_resolver_dns_https or resolver.domain_resolver .. "://" .. resolver.domain_resolver_dns
 		if not logged[address] then
-			api.log(1, api.i18n.translatef("Subscription conversion: extracted node domain DNS: %s", address))
+			api.log(2, api.i18n.translatef("Subscription conversion: extracted node domain DNS: %s", address))
 			logged[address] = true
 		end
 	end
@@ -804,13 +804,13 @@ function parseClashNode(raw, remark, auto_dns)
 
 	local parsed, data = pcall(lyaml.load, raw)
 	if not parsed then
-		api.log(1, api.i18n.translatef("Subscription conversion: YAML parsing failed: %s", tostring(remark or "")))
+		api.log(2, api.i18n.translatef("Subscription conversion: YAML parsing failed: %s", tostring(remark or "")))
 		return ""
 	end
 	if not data or type(data) ~= "table" then return raw end
 	if type(data.proxies) ~= "table" then return "" end
 
-	api.log(1, api.i18n.translate("Subscription conversion: Clash subscription detected, converting..."))
+	api.log(2, api.i18n.translate("Subscription conversion: Clash subscription detected, converting..."))
 
 	-- Some airports use hosts domain redirect to disguise the real node domain name.
 	for k, v in pairs(type(data.hosts) == "table" and data.hosts or {}) do
