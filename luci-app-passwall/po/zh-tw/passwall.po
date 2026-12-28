@@ -1,0 +1,2863 @@
+msgid "Pass Wall"
+msgstr "PassWall"
+
+msgid "Auto"
+msgstr "自動"
+
+msgid "RUNNING"
+msgstr "執行中"
+
+msgid "NOT RUNNING"
+msgstr "未執行"
+
+msgid "UNINSTALLED"
+msgstr "未安裝"
+
+msgid "Working..."
+msgstr "連線正常"
+
+msgid "Problem detected!"
+msgstr "連線失敗"
+
+msgid "Touch Check"
+msgstr "點我檢測"
+
+msgid "HTTP request latency, for reference only"
+msgstr "HTTP 請求延遲，僅供參考"
+
+msgid "Initial handshake time"
+msgstr "首次握手耗時"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Basic Settings"
+msgstr "基本設定"
+
+msgid "Node List"
+msgstr "節點清單"
+
+msgid "Other Settings"
+msgstr "高階設定"
+
+msgid "Load Balancing"
+msgstr "負載平衡"
+
+msgid "Enter interface"
+msgstr "進入介面"
+
+msgid "Rule Manage"
+msgstr "規則管理"
+
+msgid "Rule List"
+msgstr "規則清單"
+
+msgid "Access control"
+msgstr "存取控制"
+
+msgid "Runtime Logs"
+msgstr "執行記錄"
+
+msgid "Node Config"
+msgstr "節點設定"
+
+msgid "Running Status"
+msgstr "執行狀態"
+
+msgid "AliCloud Conn."
+msgstr "阿里連線"
+
+msgid "Google Conn."
+msgstr "Google 連線"
+
+msgid "GitHub Conn."
+msgstr "GitHub 連線"
+
+msgid "YouTube Conn."
+msgstr "YouTube 連線"
+
+msgid "Check..."
+msgstr "檢測中…"
+
+msgid "Main switch"
+msgstr "主開關"
+
+msgid "Proxy Node"
+msgstr "代理節點"
+
+msgid "Socks Config"
+msgstr "Socks 設定"
+
+msgid "Socks Node"
+msgstr "Socks 節點"
+
+msgid "Current Node"
+msgstr "當前節點"
+
+msgid "Listen Port"
+msgstr "監聽連接埠"
+
+msgid "Port Status"
+msgstr "連接埠狀態"
+
+msgid "0 is not use"
+msgstr "0 表示不使用"
+
+msgid "Current node: %s"
+msgstr "當前節點：%s"
+
+msgid "Filter Mode"
+msgstr "過濾模式"
+
+msgid "Node must be '%s' type to use FakeDNS."
+msgstr "節點必須是「%s」類型才能使用 FakeDNS。"
+
+msgid "Direct DNS"
+msgstr "直連 DNS"
+
+msgid "Remote DNS"
+msgstr "遠端 DNS"
+
+msgid "Requery DNS By %s"
+msgstr "透過 %s 請求 DNS"
+
+msgid "Socks Server"
+msgstr "Socks 伺服器"
+
+msgid "Misconfigured"
+msgstr "設定不當"
+
+msgid "Make sure socks service is available on this address."
+msgstr "請確保此 Socks 服務可用。"
+
+msgid "%s request address"
+msgstr "%s 請求位址"
+
+msgid "Format must be:"
+msgstr "格式必須為："
+
+msgid "Request protocol"
+msgstr "請求協定"
+
+msgid "Remote DNS DoH"
+msgstr "遠端 DNS DoH"
+
+msgid "Format: URL[,IP] (optional IP to map the domain in the URL)"
+msgstr "格式：URL[,IP]（IP 可選，用於繫結 URL 中的網域）"
+
+msgid "Notify the DNS server when the DNS query is notified, the location of the client (cannot be a private IP address)."
+msgstr "用於 DNS 查詢時通知 DNS 伺服器用戶端所在的地理位置（不能是私有 IP 位址）。"
+
+msgid "This feature requires the DNS server to support the Edns Client Subnet (RFC7871)."
+msgstr "此功能需要 DNS 伺服器支援 EDNS Client Subnet（RFC7871）。"
+
+msgid "ChinaDNS-NG (recommended)"
+msgstr "ChinaDNS-NG（推薦）"
+
+msgid "Default DNS"
+msgstr "預設 DNS"
+
+msgid "When not matching any domain name list:"
+msgstr "當未匹配任何網域清單時："
+
+msgid "Remote DNS: Can avoid more DNS leaks, but some domestic domain names maybe to proxy!"
+msgstr "遠端 DNS：可以避免更多的 DNS 洩漏，但規則清單外的某些國內網域可能會走代理！"
+
+msgid "Direct DNS: Internet experience may be better, but DNS will be leaked!"
+msgstr "直連 DNS：上網體驗可能會更佳，但是會洩漏 DNS！"
+
+msgid "Smart, Do not accept no-ip reply from Direct DNS"
+msgstr "智慧，不接受直連 DNS 無 IP 回應"
+
+msgid "Smart, Accept no-ip reply from Direct DNS"
+msgstr "智慧，接受直連 DNS 無 IP 回應"
+
+msgid "Smart: Forward to both direct and remote DNS, if the direct DNS resolution result is a mainland China IP, then use the direct result, otherwise use the remote result."
+msgstr "智慧：同時轉發給直連和遠端 DNS，如果直連 DNS 解析結果是大陸 IP，則使用直連結果，否則使用遠端結果。"
+
+msgid "Auto: Prefer mainland China IPs returned by direct DNS and fall back to remote DNS when no usable result is available."
+msgstr "自動：優先使用直連 DNS 回傳的大陸 IP，無可用結果時回退到遠端 DNS。"
+
+msgid "In smart mode, no-ip reply from Direct DNS:"
+msgstr "使用智慧模式，直連 DNS 回傳無 IP 回應時："
+
+msgid "Do not accept: Wait and use Remote DNS Reply."
+msgstr "不接受：等待並使用遠端 DNS 的回應。"
+
+msgid "Accept: Trust the Reply, using this option can improve DNS resolution speeds for some mainland IPv4-only sites."
+msgstr "接受：信任無 IP 回應，使用此選項可以提升部分大陸僅 IPv4 網站的 DNS 解析速度。"
+
+msgid "Filter Proxy Host IPv6"
+msgstr "過濾代理網域 IPv6"
+
+msgid "Experimental feature."
+msgstr "實驗性功能。"
+
+msgid "Use FakeDNS work in the domain that proxy."
+msgstr "對需要代理的網域使用 FakeDNS。"
+
+msgid "Suitable scenarios for let the node servers get the target domain names."
+msgstr "適合讓節點伺服器取得目標網域的場景。"
+
+msgid "Such as: DNS unlocking of streaming media, reducing DNS query latency, etc."
+msgstr "例如：串流媒體的 DNS 解鎖、減少 DNS 查詢延遲等。"
+
+msgid "DNS Redirect"
+msgstr "DNS 重新導向"
+
+msgid "Force special DNS server to need proxy devices."
+msgstr "強制需要代理的裝置使用專用 DNS 伺服器。"
+
+msgid "Clear IPSET on Reboot"
+msgstr "重新啟動時清空 IPSET"
+
+msgid "Clear NFTSET on Reboot"
+msgstr "重新啟動時清空 NFTSET"
+
+msgid "Clear IPSET/NFTSET on service reboot. This may increase reboot time."
+msgstr "重新啟動服務時清空 IPSET/NFTSET，可能會延長重新啟動時間。"
+
+msgid "Clear IPSET"
+msgstr "清空 IPSET"
+
+msgid "Clear NFTSET"
+msgstr "清空 NFTSET"
+
+msgid "Try this feature if the rule modification does not take effect."
+msgstr "如果修改規則後沒有生效，請嘗試此功能。"
+
+msgid "Force HTTPS SOA"
+msgstr "停用 HTTPS 記錄解析"
+
+msgid "Force queries with qtype 65 to respond with an SOA record."
+msgstr "強制使 qtype 65 查詢回傳 SOA 記錄。"
+
+msgid "Are you sure to hide?"
+msgstr "你確定要隱藏嗎？"
+
+msgid "DNS related issues:"
+msgstr "DNS 相關問題："
+
+msgid "Certain browsers such as Chrome have built-in DNS service, which may affect DNS resolution settings. You can go to 'Settings -> Privacy and security -> Use secure DNS' menu to turn it off."
+msgstr ""
+"某些瀏覽器如 Chrome 等內建 DNS 服務，這會影響設定的 DNS 解析。你可以進入「設定 -> 隱私權和安全性 -> 使用安全 "
+"DNS」選單，將其關閉。"
+
+msgid "If you are unable to access the internet after reboot, please try clearing the cache of your terminal devices (make sure to close all open browser application windows first, this step is especially important):"
+msgstr "如果在重新啟動後無法上網，請嘗試清除終端裝置的快取（先關閉所有開啟中的瀏覽器視窗，這一步尤其重要）："
+
+msgid "For Windows systems, open Command Prompt and run the command 'ipconfig /flushdns'."
+msgstr "對於 Windows 系統，請在命令提示字元中執行指令「ipconfig /flushdns」。"
+
+msgid "For Mac systems, open Terminal and run the command 'sudo killall -HUP mDNSResponder'."
+msgstr "對於 Mac 系統，在終端機中執行指令「sudo killall -HUP mDNSResponder」。"
+
+msgid "For mobile devices, you can clear it by reconnecting to the network, such as toggling Airplane Mode and reconnecting to WiFi."
+msgstr "對於行動裝置，可透過重新連入網路的方式清除。例如開關一次飛航模式，再重新連上 Wi-Fi。"
+
+msgid "Please make sure your device's network settings point both the DNS server and default gateway to this router, to ensure DNS queries are properly routed."
+msgstr "請確認你的裝置網路設定：DNS 伺服器和預設閘道均應指向本路由器，以確保 DNS 查詢正確路由。"
+
+msgid "Shunt node related issues:"
+msgstr "分流節點相關問題："
+
+msgid "Shunt nodes only process traffic entering the proxy core (Core)."
+msgstr "分流節點只處理進入代理核心（Core）的流量。"
+
+msgid "GFW List mode: traffic matching GFW rules enters Core; Not China List mode: traffic outside mainland China enters Core."
+msgstr "GFW 清單模式：命中 GFW 規則的流量進入 Core；中國清單以外模式：非中國大陸的流量進入 Core。"
+
+msgid "To route all traffic through shunt nodes, select Global Proxy."
+msgstr "若希望所有流量都經過分流節點，請選擇「全域代理」。"
+
+msgid "Browser access:"
+msgstr "瀏覽器存取："
+
+msgid "Hide in main menu:"
+msgstr "在主選單中隱藏："
+
+msgid "Show in main menu:"
+msgstr "在主選單中顯示："
+
+msgid "custom"
+msgstr "自訂"
+
+msgid "Use %s"
+msgstr "使用 %s"
+
+msgid "Close(Not use)"
+msgstr "關閉（不使用）"
+
+msgid "Proxy Mode"
+msgstr "代理模式"
+
+msgid "Rule lists such as Direct, Proxy and Block are enabled by default in preset modes."
+msgstr "預置模式下，直連、代理、封鎖等規則清單預設啟用。"
+
+msgid "Default Proxy Mode"
+msgstr "預設代理模式"
+
+msgid "No Proxy"
+msgstr "不代理"
+
+msgid "Proxy"
+msgstr "代理"
+
+msgid "Global Proxy"
+msgstr "全域代理"
+
+msgid "GFW List"
+msgstr "GFW 清單"
+
+msgid "Not China List"
+msgstr "中國清單以外"
+
+msgid "Not China List (Mainland Whitelist, Recommended)"
+msgstr "中國清單以外（大陸白名單，推薦）"
+
+msgid "China List (Return Home)"
+msgstr "中國清單（回國）"
+
+msgid "Custom Advanced Combination"
+msgstr "自訂高階組合"
+
+msgid "China List"
+msgstr "中國清單"
+
+msgid "Switch Mode"
+msgstr "切換模式"
+
+msgid "Localhost Proxy"
+msgstr "路由器本機代理"
+
+msgid "When selected, localhost can transparent proxy."
+msgstr "當勾選時，路由器本機可以進行透明代理。"
+
+msgid "Client Proxy"
+msgstr "用戶端代理"
+
+msgid "When selected, devices in LAN can transparent proxy. Otherwise, it will not be proxy. But you can still use access control to allow the designated device to proxy."
+msgstr "當勾選時，區域網路內的裝置可以進行透明代理。否則將不進行代理。但你仍然可以使用存取控制允許指定的裝置代理。"
+
+msgid "Missing components, transparent proxy is unavailable."
+msgstr "缺少元件，透明代理不可用。"
+
+msgid "Want different devices to use different proxy modes/ports/nodes? Please use access control."
+msgstr "希望不同裝置使用不同的代理模式/連接埠/節點？請使用存取控制。"
+
+msgid "Add the node via the link"
+msgstr "透過連結新增節點"
+
+msgid "Enter share links, one per line. Subscription links are not supported!"
+msgstr "輸入分享連結，支援多個節點，每行一個。請勿輸入訂閱連結！"
+
+msgid "Please enter the correct link."
+msgstr "請輸入正確的連結。"
+
+msgid "Clear all nodes"
+msgstr "清空所有節點"
+
+msgid "Are you sure to clear all nodes?"
+msgstr "你確定要清空所有節點嗎？"
+
+msgid "Success"
+msgstr "成功"
+
+msgid "Error"
+msgstr "錯誤"
+
+msgid "Delete select nodes"
+msgstr "刪除所選節點"
+
+msgid "To Top"
+msgstr "置頂"
+
+msgid "Selected:"
+msgstr "已選："
+
+msgid "Select all"
+msgstr "全選"
+
+msgid "DeSelect all"
+msgstr "全不選"
+
+msgid "Are you sure to delete select nodes?"
+msgstr "你確定要刪除所選節點嗎？"
+
+msgid "You no select nodes !"
+msgstr "你沒有選擇任何節點！"
+
+msgid "Set as the main proxy node:"
+msgstr "套用為主代理節點："
+
+msgid "Set as the routing rule node:"
+msgstr "套用為分流規則節點："
+
+msgid "Are you sure set this node?"
+msgstr "你確定要設定這個節點嗎？"
+
+msgid "You choose node is:"
+msgstr "你選擇的節點是："
+
+msgid "Timeout"
+msgstr "逾時"
+
+msgid "Node Remarks"
+msgstr "節點備註"
+
+msgid "Drag to reorder"
+msgstr "拖動以重排"
+
+msgid "Type"
+msgstr "類型"
+
+msgid "_balancing"
+msgstr "負載平衡"
+
+msgid "_shunt"
+msgstr "分流"
+
+msgid "_iface"
+msgstr "介面"
+
+msgid "Balancing"
+msgstr "負載平衡"
+
+msgid "Node Addition Method"
+msgstr "節點新增方式"
+
+msgid "Backup Node Addition Method"
+msgstr "後備節點新增方式"
+
+msgid "Manual"
+msgstr "手動"
+
+msgid "Batch"
+msgstr "批次"
+
+msgid "Select Group"
+msgstr "選擇群組"
+
+msgid "Node Matching Rules"
+msgstr "節點匹配規則"
+
+msgid ""
+"Example: <code>^A && B && !C && D$</code><br>"
+"This means the node remark must start with A (^), include B, exclude C (!), and end with D ($).<br>"
+"Conditions are joined by <code>&&</code> (AND), and their order does not affect the result.<br>"
+"Multiple groups can be separated by <code>||</code> (OR), matching succeeds if any group matches.<br>"
+"Example: <code>A && B || C && D</code> means (A AND B) OR (C AND D)."
+
+msgstr ""
+"範例：<code>^A && B && !C && D$</code><br>表示節點備註需同時滿足：以 A 開頭（^）、包含 B、不包含 "
+"C（!）、並以 D 結尾（$）。<br>多個條件使用 <code>&&</code>（且）連接，條件順序不影響結果。<br>多組條件之間可使用 "
+"<code>||</code>（或）分隔，任意一組匹配即視為成功。<br>範例：<code>A && B || C && D</code> 表示（A 且"
+" B）或（C 且 D）。"
+
+msgid "Balancing Strategy"
+msgstr "負載平衡策略"
+
+msgid "Fallback Node"
+msgstr "後備節點"
+
+msgid "Use Custom Probe URL"
+msgstr "使用自訂探測網址"
+
+msgid "By default the built-in probe URL will be used, enable this option to use a custom probe URL."
+msgstr "預設使用內建的探測網址，啟用此選項以使用自訂探測網址。"
+
+msgid "Probe URL"
+msgstr "探測網址"
+
+msgid "The URL used to detect the connection status."
+msgstr "用於檢測連線狀態的網址。"
+
+msgid "Probe Interval"
+msgstr "探測間隔"
+
+msgid "The interval between initiating probes."
+msgstr "發起探測的間隔。"
+
+msgid "The time format is numbers + units, such as '10s', '2h45m', and the supported time units are <code>s</code>, <code>m</code>, <code>h</code>, which correspond to seconds, minutes, and hours, respectively."
+msgstr ""
+"時間格式為數字 + 單位，例如 "
+"<code>&quot;10s&quot;</code>、<code>&quot;2h45m&quot;</code>，支援的時間單位有 "
+"<code>s</code>、<code>m</code>、<code>h</code>，分別對應秒、分鐘、小時。"
+
+msgid "When the unit is not filled in, it defaults to seconds."
+msgstr "未填寫單位時，預設為秒。"
+
+msgid "Preferred Node Count"
+msgstr "優選節點數量"
+
+msgid "The load balancer selects the optimal number of nodes, and traffic is randomly distributed among them."
+msgstr "負載平衡器選出的最佳節點數量，流量將在這些節點中隨機分配。"
+
+msgid "Maximum RTT (second)"
+msgstr "最大 RTT（秒）"
+
+msgid "The maximum acceptable RTT duration for speed tests."
+msgstr "最高可接受的測速 RTT 時長。"
+
+msgid "Failure Tolerance (%)"
+msgstr "測速失敗率容忍度（%）"
+
+msgid "The maximum acceptable speed test failure rate. For example, 1 means allowing a 1% failure rate."
+msgstr "最多可接受的測速失敗率，例如 1 表示允許 1% 的測速失敗率。"
+
+msgid "Shunt"
+msgstr "分流"
+
+msgid "Preproxy"
+msgstr "前置代理"
+
+msgid "Preproxy Node"
+msgstr "前置代理節點"
+
+msgid "Set the node to be used as a pre-proxy."
+msgstr "設定用作前置代理的節點。"
+
+msgid "Each rule has a separate switch that controls whether this rule uses the pre-proxy or not."
+msgstr "每條規則都有獨立開關控制本規則是否使用前置代理。"
+
+msgid "Close (Not use)"
+msgstr "關閉（不使用）"
+
+msgid "Use default node"
+msgstr "使用預設節點"
+
+msgid "Direct Connection"
+msgstr "直連"
+
+msgid "Blackhole (Block)"
+msgstr "黑洞（封鎖）"
+
+msgid "There are no available nodes, please add or subscribe nodes first."
+msgstr "沒有可用節點，請先新增或訂閱節點。"
+
+msgid "Domain Strategy"
+msgstr "網域解析策略"
+
+msgid "Domain matcher"
+msgstr "網域匹配演算法"
+
+msgid "'AsIs': Only use domain for routing. Default value."
+msgstr "AsIs：只使用網域進行路由選擇。預設值。"
+
+msgid "'IPIfNonMatch': When no rule matches current domain, resolves it into IP addresses (A or AAAA records) and try all rules again."
+msgstr "IPIfNonMatch：當網域沒有匹配任何規則時，將網域解析成 IP（A 記錄或 AAAA 記錄）後，再以全部規則重新匹配。"
+
+msgid "'IPOnDemand': As long as there is a IP-based rule, resolves the domain into IP immediately."
+msgstr "IPOnDemand：當匹配時碰到任何基於 IP 的規則，將網域立即解析為 IP 進行匹配。"
+
+msgid "Prefer IPv4"
+msgstr "IPv4 優先"
+
+msgid "Prefer IPv6"
+msgstr "IPv6 優先"
+
+msgid "IPv4 Only"
+msgstr "僅 IPv4"
+
+msgid "IPv6 Only"
+msgstr "僅 IPv6"
+
+msgid "Load balancing node list"
+msgstr "負載平衡節點清單"
+
+msgid "Load balancing node list, <a target='_blank' href='https://xtls.github.io/config/routing.html#balancerobject'>document</a>"
+msgstr ""
+"負載平衡節點清單，<a target='_blank' "
+"href='https://xtls.github.io/config/routing.html#balancerobject'>文件說明</a>"
+
+msgid "From Share URL"
+msgstr "匯入分享 URL"
+
+msgid "Build Share URL"
+msgstr "匯出分享 URL"
+
+msgid "Generate QRCode"
+msgstr "生成 QR 碼"
+
+msgid "Share URL is too long to generate a QR code."
+msgstr "分享連結過長，無法生成 QR 碼。"
+
+msgid "Export Config File"
+msgstr "匯出設定檔"
+
+msgid "Import Finished"
+msgstr "匯入完成："
+
+msgid "Not a supported scheme:"
+msgstr "不支援這種格式："
+
+msgid "Invalid Share URL Format"
+msgstr "分享 URL 格式無效"
+
+msgid "Paste Share URL Here"
+msgstr "在此處貼上分享 URL"
+
+msgid "Share URL to clipboard unable."
+msgstr "無法將分享 URL 複製到剪貼簿。"
+
+msgid "Share URL to clipboard successfully."
+msgstr "成功複製分享 URL 到剪貼簿。"
+
+msgid "Faltal on get option, please help in debug:"
+msgstr "讀取選項時發生嚴重錯誤，請協助除錯："
+
+msgid "Faltal on set option, please help in debug:"
+msgstr "設定選項時發生嚴重錯誤，請協助除錯："
+
+msgid "Address (Support Domain Name)"
+msgstr "位址（支援網域）"
+
+msgid "Finger Print"
+msgstr "指紋偽造"
+
+msgid "Obfs Type"
+msgstr "混淆類型"
+
+msgid "Obfs Password"
+msgstr "混淆密碼"
+
+msgid "Auth Type"
+msgstr "認證類型"
+
+msgid "Auth Password"
+msgstr "認證密碼"
+
+msgid "Commands the client to use the BBR flow control algorithm"
+msgstr "指示用戶端使用 BBR 流量控制演算法"
+
+msgid "Max upload Mbps"
+msgstr "最大上行（Mbps）"
+
+msgid "Max download Mbps"
+msgstr "最大下行（Mbps）"
+
+msgid "QUIC stream receive window"
+msgstr "QUIC 流接收視窗"
+
+msgid "QUIC connection receive window"
+msgstr "QUIC 連線接收視窗"
+
+msgid "QUIC concurrent bidirectional streams"
+msgstr "QUIC 併發雙向流的最大數量"
+
+msgid "QUIC KeepAlive interval"
+msgstr "QUIC KeepAlive 間隔"
+
+msgid "Disable MTU detection"
+msgstr "停用 MTU 檢測"
+
+msgid "ignoreClientBandwidth"
+msgstr "忽略用戶端頻寬設定"
+
+msgid "Lazy Start"
+msgstr "延遲啟動"
+
+msgid "Encrypt Method"
+msgstr "加密方式"
+
+msgid "Automatic detection delay"
+msgstr "自動檢測延遲"
+
+msgid "Show server address and port"
+msgstr "顯示伺服器位址和連接埠"
+
+msgid "Bypass node IPs"
+msgstr "繞過節點 IP"
+
+msgid "Disable to apply routing rules to other sites sharing a node's IP address."
+msgstr "關閉後，與節點共用 IP 的其他網站將按分流規則處理。"
+
+msgid "URL Test Address"
+msgstr "URL 測試位址"
+
+msgid "URL Test"
+msgstr "URL 測試"
+
+msgid "Test"
+msgstr "測試"
+
+msgid "Node num"
+msgstr "節點數量"
+
+msgid "Use"
+msgstr "使用"
+
+msgid "Copy"
+msgstr "複製"
+
+msgid "Delay Settings"
+msgstr "定時設定"
+
+msgid "Open and close Daemon"
+msgstr "常駐程式啟停"
+
+msgid "Delay Start"
+msgstr "開機時延遲啟動"
+
+msgid "Units:seconds"
+msgstr "單位：秒"
+
+msgid "stop automatically mode"
+msgstr "定時關閉模式"
+
+msgid "stop Time"
+msgstr "關閉時間"
+
+msgid "stop Interval(Hour)"
+msgstr "關閉間隔（小時）"
+
+msgid "start automatically mode"
+msgstr "定時開啟模式"
+
+msgid "start Time"
+msgstr "開啟時間"
+
+msgid "start Interval(Hour)"
+msgstr "開啟間隔（小時）"
+
+msgid "restart automatically mode"
+msgstr "定時重新啟動模式"
+
+msgid "restart Time"
+msgstr "重新啟動時間"
+
+msgid "restart Interval(Hour)"
+msgstr "重新啟動間隔（小時）"
+
+msgid "Forwarding Settings"
+msgstr "轉發設定"
+
+msgid "TCP No Redir Ports"
+msgstr "TCP 不轉發連接埠"
+
+msgid "UDP No Redir Ports"
+msgstr "UDP 不轉發連接埠"
+
+msgid "Fill in the ports you don't want to be forwarded by the agent, with the highest priority."
+msgstr "填寫你不希望被代理轉發的連接埠，優先順序最高。"
+
+msgid "The port settings support single ports and ranges.<br>Separate multiple ports with commas (,).<br>Example: 21,80,443,1000:2000."
+msgstr "以上連接埠設定支援單連接埠和連接埠範圍。<br>多個連接埠用半形逗號（,）隔開。<br>例：21,80,443,1000:2000。"
+
+msgid "TCP Proxy Drop Ports"
+msgstr "TCP 轉發封鎖連接埠"
+
+msgid "UDP Proxy Drop Ports"
+msgstr "UDP 轉發封鎖連接埠"
+
+msgid "TCP Redir Ports"
+msgstr "TCP 轉發連接埠"
+
+msgid "UDP Redir Ports"
+msgstr "UDP 轉發連接埠"
+
+msgid "No patterns are used"
+msgstr "不使用任何模式"
+
+msgid "All"
+msgstr "所有"
+
+msgid "Common Use"
+msgstr "常用"
+
+msgid "Only Web"
+msgstr "僅網頁"
+
+msgid "default"
+msgstr "預設"
+
+msgid "Default"
+msgstr "預設"
+
+msgid "Close"
+msgstr "關閉"
+
+msgid "Hijacking ICMP (PING)"
+msgstr "劫持 ICMP（PING）"
+
+msgid "Hijacking ICMPv6 (IPv6 PING)"
+msgstr "劫持 ICMPv6（IPv6 PING）"
+
+msgid "TCP Proxy Way"
+msgstr "TCP 代理方式"
+
+msgid "Auto Switch"
+msgstr "自動切換"
+
+msgid "How often to test"
+msgstr "多久檢測一次"
+
+msgid "Timeout seconds"
+msgstr "逾時秒數"
+
+msgid "Timeout retry num"
+msgstr "逾時重試次數"
+
+msgid "List of backup nodes"
+msgstr "備用節點清單"
+
+msgid "Restore Switch"
+msgstr "恢復切換"
+
+msgid "Immediately switch back to the main node when it becomes available."
+msgstr "當主節點可用時，立即切換回主節點。"
+
+msgid "Add nodes to the standby node list by keywords"
+msgstr "透過關鍵字新增節點到備用節點清單"
+
+msgid "Delete nodes in the standby node list by keywords"
+msgstr "透過關鍵字刪除備用節點清單的節點"
+
+msgid "Please enter the node keyword, pay attention to distinguish between spaces, uppercase and lowercase."
+msgstr "請輸入節點關鍵字，注意區分空格、大寫和小寫。"
+
+msgid "Enable Load Balancing"
+msgstr "開啟負載平衡"
+
+msgid "Console Login Auth"
+msgstr "主控台登入認證"
+
+msgid "Console Username"
+msgstr "主控台帳號"
+
+msgid "Console Password"
+msgstr "主控台密碼"
+
+msgid "Console Port"
+msgstr "主控台連接埠"
+
+msgid "In the browser input routing IP plus port access, such as:192.168.1.1:1188"
+msgstr "在瀏覽器輸入路由器 IP 與連接埠存取，如：192.168.1.1:1188"
+
+msgid "Haproxy Port"
+msgstr "負載平衡連接埠"
+
+msgid "Health Check Type"
+msgstr "健康檢查類型"
+
+msgid "Inner implement"
+msgstr "內建實現"
+
+msgid "Health Check Inter"
+msgstr "健康檢查節點間隔時間"
+
+msgid "Note: Frequent health checks increase CPU usage; an interval ≥ 60 seconds is recommended."
+msgstr "注意：檢測過於頻繁會增加 CPU 使用率，建議間隔 ≥ 60 秒。"
+
+msgid "When the URL test is used, the load balancing node will be converted into a Socks node. when node list set customizing, must be a Socks node, otherwise the health check will be invalid."
+msgstr "當使用 URL 測試時，負載平衡節點將轉換成 Socks 節點。下面的節點清單自訂時必須為 Socks 節點，否則健康檢查將無效。"
+
+msgid "Add a node, Export Of Multi WAN Only support Multi Wan. Load specific gravity range 1-256. Multiple primary servers can be load balanced, standby will only be enabled when the primary server is offline! Multiple groups can be set, Haproxy port same one for each group."
+msgstr ""
+"新增節點，指定出口功能是為多 WAN 使用者準備的。負載比重範圍 "
+"1-256。多個主伺服器可以負載平衡，備用只有在主伺服器離線時才會啟用！可以設定多個群組，負載平衡連接埠相同則為一組。"
+
+msgid "Note that the node configuration parameters for load balancing must be consistent when use TCP health check type, otherwise it cannot be used normally!"
+msgstr "注意，當使用 TCP 健康檢查時負載平衡的節點設定參數必須一致，否則無法正常使用！"
+
+msgid "Node"
+msgstr "節點"
+
+msgid "Node Address"
+msgstr "節點位址"
+
+msgid "Node address cannot be empty."
+msgstr "節點位址不能為空。"
+
+msgid "Node Weight"
+msgstr "負載比重"
+
+msgid "Export Of Multi WAN"
+msgstr "多 WAN 指定出口"
+
+msgid "Main"
+msgstr "主要"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "Primary"
+msgstr "主要"
+
+msgid "Standby"
+msgstr "備用"
+
+msgid "Check update"
+msgstr "檢查更新"
+
+msgid "Force update"
+msgstr "強制更新"
+
+msgid "Manually update"
+msgstr "手動更新"
+
+msgid "Rollback"
+msgstr "回復"
+
+msgid "Rollbacking..."
+msgstr "回復中…"
+
+msgid "Update Options"
+msgstr "更新選項"
+
+msgid "GFW domains(gfwlist) Update URL"
+msgstr "防火牆網域清單（gfwlist）更新 URL"
+
+msgid "China IPs(chnroute) Update URL"
+msgstr "中國 IP 區段（chnroute）更新 URL"
+
+msgid "China IPv6s(chnroute6) Update URL"
+msgstr "中國 IPv6 區段（chnroute6）更新 URL"
+
+msgid "China List(Chnlist) Update URL"
+msgstr "中國網域清單（Chnlist）更新 URL"
+
+msgid "Rule status"
+msgstr "規則版本"
+
+msgid "Update Time"
+msgstr "更新時間"
+
+msgid "Update Interval(hour)"
+msgstr "更新間隔（小時）"
+
+msgid "Auto Update Mode"
+msgstr "自動更新模式"
+
+msgid "Loop Mode"
+msgstr "迴圈模式"
+
+msgid "Every day"
+msgstr "每天"
+
+msgid "Every Monday"
+msgstr "每週一"
+
+msgid "Every Tuesday"
+msgstr "每週二"
+
+msgid "Every Wednesday"
+msgstr "每週三"
+
+msgid "Every Thursday"
+msgstr "每週四"
+
+msgid "Every Friday"
+msgstr "每週五"
+
+msgid "Every Saturday"
+msgstr "每週六"
+
+msgid "Every Sunday"
+msgstr "每週日"
+
+msgid "hour"
+msgstr "小時"
+
+msgid "Hour"
+msgstr "小時"
+
+msgid "GeoIP Update URL"
+msgstr "GeoIP 更新 URL"
+
+msgid "Geosite Update URL"
+msgstr "GeoSite 更新 URL"
+
+msgid "Location of Geo rule files"
+msgstr "Geo 規則檔案目錄"
+
+msgid "This variable specifies a directory where geoip.dat and geosite.dat files are."
+msgstr "此變數指定 geoip.dat 和 geosite.dat 檔案所在的目錄。"
+
+msgid "Generate Rule List from Geo"
+msgstr "從 Geo 檔案生成規則清單"
+
+msgid "Generate rule lists such as GFW, China domains, and China IP ranges based on Geo files."
+msgstr "根據 Geo 檔案生成規則清單，包括 GFW、中國網域和中國 IP 區段等。"
+
+msgid "GeoSite files without GFW rules cannot generate a GFW list (e.g. the original v2fly/Xray files)."
+msgstr "不含 GFW 規則的 GeoSite 檔案無法生成 GFW 清單（如 v2fly/Xray 原版）。"
+
+msgid "Local LAN IP Auto Direct"
+msgstr "LAN 網段自動直連"
+
+msgid "Automatically add the IP ranges of the router's LAN interface to the direct list, so that traffic to them bypasses the core."
+msgstr "自動將路由器 LAN 介面的 IP 網段加入直連清單，存取這些網段的流量不經過核心。"
+
+msgid "Enable Geo Data Parsing"
+msgstr "啟用 Geo 資料解析"
+
+msgid "Parses and preloads GeoIP/Geosite data to improve Sing-box/Xray routing performance."
+msgstr "解析和預載入 GeoIP/GeoSite 資料，以增強 Sing-Box/Xray 的分流效果。"
+
+msgid "Once enabled, the rule list can support GeoIP/Geosite rules."
+msgstr "啟用後，規則清單可以支援 GeoIP/GeoSite 規則。"
+
+msgid "Shunt Rule"
+msgstr "分流規則"
+
+msgid "Shunt Rule Group"
+msgstr "分流規則組"
+
+msgid "Please note attention to the priority, the higher the order, the higher the priority."
+msgstr "請注意優先順序問題，排序越上面優先順序越高。"
+
+msgid "This ID already exists."
+msgstr "該 ID 已存在。"
+
+msgid "It is the latest version"
+msgstr "已是最新版本"
+
+msgid "Update successful"
+msgstr "更新成功"
+
+msgid "Click to update"
+msgstr "點選更新"
+
+msgid "Updating..."
+msgstr "更新中…"
+
+msgid "Retry"
+msgstr "重試"
+
+msgid "Unexpected error"
+msgstr "意外錯誤"
+
+msgid "Updating, are you sure to close?"
+msgstr "正在更新，你確認要關閉嗎？"
+
+msgid "Downloading..."
+msgstr "下載中…"
+
+msgid "Unpacking..."
+msgstr "解壓縮中…"
+
+msgid "Moving..."
+msgstr "移動中…"
+
+msgid "App Update"
+msgstr "元件更新"
+
+msgid "if you want to run from memory, change the path, /tmp beginning then save the application and update it manually."
+msgstr "如果你希望從記憶體中執行，請將路徑改為以 /tmp 開頭，儲存並套用後再手動更新。"
+
+msgid "%s App Path"
+msgstr "%s 程式路徑"
+
+msgid "GitHub Proxy"
+msgstr "GitHub 反向代理"
+
+msgid "Use GitHub instead of proxy nodes for component updates."
+msgstr "開啟後將使用 GitHub 反向代理，不透過節點更新元件。"
+
+msgid "Node Subscribe"
+msgstr "節點訂閱"
+
+msgid "Subscribe Remark"
+msgstr "訂閱備註（機場）"
+
+msgid "Subscribe Info"
+msgstr "訂閱資訊"
+
+msgid "Subscribe URL"
+msgstr "訂閱網址"
+
+msgid "Subscribe URL Access Method"
+msgstr "訂閱網址存取方式"
+
+msgid "When adding a new subscription, please save and apply before manually subscribing. If you only change the subscription URL, you can subscribe manually, and the system will save it automatically."
+msgstr "新增訂閱請先儲存並套用後再手動訂閱；如僅修改訂閱位址，可直接手動訂閱，系統將自動儲存。"
+
+msgid "Please save and apply before manually subscribing."
+msgstr "請先儲存並套用後再手動訂閱。"
+
+msgid "Subscribe URL cannot be empty."
+msgstr "訂閱網址不能為空。"
+
+msgid "Update Once on Boot"
+msgstr "開機更新一次"
+
+msgid "Updates the subscription the first time PassWall runs automatically after each system boot."
+msgstr "路由器每次啟動後，首次自動執行 PassWall 時更新訂閱。"
+
+msgid "Manual subscription"
+msgstr "手動訂閱"
+
+msgid "Delete All Subscribe Node"
+msgstr "刪除所有訂閱節點"
+
+msgid "Delete the subscribed node"
+msgstr "刪除已訂閱的節點"
+
+msgid "Are you sure you want to delete all subscribed nodes?"
+msgstr "你確定要刪除所有已訂閱的節點嗎？"
+
+msgid "Manual subscription All"
+msgstr "手動訂閱全部連結"
+
+msgid "This remark already exists, please change a new remark."
+msgstr "此備註已存在，請改一個新的備註。"
+
+msgid "Remark cannot be empty."
+msgstr "備註不能為空。"
+
+msgid "URL cannot be empty."
+msgstr "網址不能為空。"
+
+msgid "Filter keyword Mode"
+msgstr "過濾關鍵字模式"
+
+msgid "Discard List"
+msgstr "捨棄清單"
+
+msgid "Keep List"
+msgstr "保留清單"
+
+msgid "Discard List,But Keep List First"
+msgstr "捨棄清單，但保留清單優先"
+
+msgid "Keep List,But Discard List First"
+msgstr "保留清單，但捨棄清單優先"
+
+msgid "Use global config"
+msgstr "使用全域設定"
+
+msgid "User-Agent"
+msgstr "使用者代理（User-Agent）"
+
+msgid "Used when the node link does not include this parameter."
+msgstr "當節點連結未包含該參數時，將使用此設定。"
+
+msgid "Add"
+msgstr "新增"
+
+msgid "ACLs"
+msgstr "存取控制"
+
+msgid "ACLs is a tools which used to designate specific IP proxy mode."
+msgstr "存取控制清單是用於指定特定 IP 代理模式的工具。"
+
+msgid "Use global configuration when using the global node."
+msgstr "與全域節點相同時，將使用全域設定。"
+
+msgid "Example:"
+msgstr "例："
+
+msgid "IP range"
+msgstr "IP 範圍"
+
+msgid "Source Interface"
+msgstr "來源介面"
+
+msgid "Bridge"
+msgstr "網橋"
+
+msgid "Wireless Adapter"
+msgstr "無線介面卡"
+
+msgid "Ethernet Adapter"
+msgstr "乙太網路介面卡"
+
+msgid "Tunnel Interface"
+msgstr "隧道介面"
+
+msgid "Invalid interface name"
+msgstr "無效的介面名稱"
+
+msgid "Remarks"
+msgstr "備註"
+
+msgid "Direct List"
+msgstr "直連清單"
+
+msgid "Proxy List"
+msgstr "代理清單"
+
+msgid "Block List"
+msgstr "封鎖清單"
+
+msgid "Lan IP List"
+msgstr "區域網路 IP 清單"
+
+msgid "Route Hosts"
+msgstr "路由 Hosts 檔案"
+
+msgid "Join the direct hosts list of domain names will not proxy."
+msgstr "加入的網域不走代理，對所有模式有效，且優先順序最高。"
+
+msgid "These had been joined ip addresses will not proxy. Please input the ip address or ip address segment,every line can input only one ip address. For example: 192.168.0.0/24 or 223.5.5.5."
+msgstr ""
+"加入的 IP 區段不走代理，對所有模式有效，且優先順序最高。可輸入 IP 位址或位址區段，如：192.168.0.0/24 或 "
+"223.5.5.5，每行輸入一個 IP 位址或位址區段。"
+
+msgid "These had been joined websites will use proxy. Please input the domain names of websites, every line can input only one website domain. For example: google.com."
+msgstr "加入的網域將走代理。輸入網站網域，如：google.com，每個網域一行。"
+
+msgid "These had been joined ip addresses will use proxy. Please input the ip address or ip address segment, every line can input only one ip address. For example: 35.24.0.0/24 or 8.8.4.4."
+msgstr ""
+"加入的 IP 區段將走代理。可輸入 IP 位址或位址區段，如：35.24.0.0/24 或 8.8.4.4，每行輸入一個 IP 位址或位址區段。"
+
+msgid "These had been joined websites will be block. Please input the domain names of websites, every line can input only one website domain. For example: twitter.com."
+msgstr "加入的網域將封鎖。輸入網站網域，如：twitter.com，每個網域一行。"
+
+msgid "The list is the IPv4 LAN IP list, which represents the direct connection IP of the LAN. If you need the LAN IP in the proxy list, please clear it from the list. Do not modify this list by default."
+msgstr ""
+"清單中為 IPv4 的區域網路 IP 清單，代表區域網路直連 IP。如果需要代理清單中的區域網路 "
+"IP，請將其在該清單中清除，並將其新增到代理清單中。預設情況下不要修改這個清單。"
+
+msgid "The list is the IPv6 LAN IP list, which represents the direct connection IP of the LAN. If you need the LAN IP in the proxy list, please clear it from the list. Do not modify this list by default."
+msgstr ""
+"清單中為 IPv6 的區域網路 IP 清單，代表區域網路直連 IP。如果需要代理清單中的區域網路 "
+"IP，請將其在該清單中清除，並將其新增到代理清單中。預設情況下不要修改這個清單。"
+
+msgid "Configure routing etc/hosts file, if you don't know what you are doing, please don't change the content."
+msgstr "設定路由用的 etc/hosts 檔案，如果你不知道自己在做什麼，請不要改動內容。"
+
+msgid "These had been joined ip addresses will be block. Please input the ip address or ip address segment, every line can input only one ip address."
+msgstr "加入的 IP 區段將封鎖。可輸入 IP 位址或位址區段，每行輸入一個 IP 位址或位址區段。"
+
+msgid "Inbound Tag"
+msgstr "入站標籤"
+
+msgid "Transparent proxy"
+msgstr "透明代理"
+
+msgid "Not valid domain name, please re-enter!"
+msgstr "不是有效網域，請重新輸入！"
+
+msgid "Not valid IP format, please re-enter!"
+msgstr "不是有效 IP 格式，請重新輸入！"
+
+msgid "Not valid IPv4 format, please re-enter!"
+msgstr "不是有效 IPv4 格式，請重新輸入！"
+
+msgid "Not valid IPv6 format, please re-enter!"
+msgstr "不是有效 IPv6 格式，請重新輸入！"
+
+msgid "Not true format, please re-enter!"
+msgstr "不是正確的格式，請重新輸入！"
+
+msgid "Plaintext: If this string matches any part of the targeting domain, this rule takes effect. Example: rule 'sina.com' matches targeting domain 'sina.com', 'sina.com.cn' and 'www.sina.com', but not 'sina.cn'."
+msgstr ""
+"純字串：當此字串匹配目標網域中任意部分，該規則生效。例如 'sina.com' 可以匹配 'sina.com'、'sina.com.cn' 和 "
+"'www.sina.com'，但不匹配 'sina.cn'。"
+
+msgid "Regular expression: Beginning with 'regexp:', the rest is a regular expression. When the regexp matches targeting domain, this rule takes effect. Example: rule 'regexp:\\.goo.*\\.com$' matches 'www.google.com' and 'fonts.googleapis.com', but not 'google.com'."
+msgstr ""
+"正規表示式：由 'regexp:' 開始，餘下部分是一個正規表示式。當此正規表示式匹配目標網域時，該規則生效。例如 "
+"'regexp:\\.goo.*\\.com$' 匹配 'www.google.com'、'fonts.googleapis.com'，但不匹配 "
+"'google.com'。"
+
+msgid "Subdomain (recommended): Beginning with 'domain:' and the rest is a domain. When the targeting domain is exactly the value, or is a subdomain of the value, this rule takes effect. Example: rule 'domain:v2ray.com' matches 'www.v2ray.com', 'v2ray.com', but not 'xv2ray.com'."
+msgstr ""
+"子網域（推薦）：由 'domain:' 開始，餘下部分是一個網域。當目標網域與此網域相同，或為其子網域時，該規則生效。例如 "
+"'domain:v2ray.com' 匹配 'www.v2ray.com'、'v2ray.com'，但不匹配 'xv2ray.com'。"
+
+msgid "Full domain: Beginning with 'full:' and the rest is a domain. When the targeting domain is exactly the value, the rule takes effect. Example: rule 'full:v2ray.com' matches 'v2ray.com', but not 'www.v2ray.com'."
+msgstr ""
+"完整匹配：由 'full:' 開始，餘下部分是一個網域。當此網域完整匹配目標網域時，該規則生效。例如 'full:v2ray.com' 匹配 "
+"'v2ray.com'，但不匹配 'www.v2ray.com'。"
+
+msgid "Pre-defined domain list: Beginning with 'geosite:' and the rest is a name, such as geosite:google or geosite:cn."
+msgstr "預先定義網域清單：由 'geosite:' 開頭，餘下部分是一個名稱，如 geosite:google 或 geosite:cn。"
+
+msgid "Sing-Box is compatible with Geo rules and rule-set. rule-set begin with 'rule-set:remote:' or 'rule-set:local:'."
+msgstr ""
+"Sing-Box 可相容 Geo 規則和規則集，規則集由 'rule-set:remote:' 或 'rule-set:local:' 開始。"
+
+msgid "Such as:"
+msgstr "例如："
+
+msgid "Annotation: Beginning with #"
+msgstr "註解：由 # 開頭"
+
+msgid "Invert match result."
+msgstr "反轉匹配結果。"
+
+msgid "Only support Sing-Box."
+msgstr "只支援 Sing-Box。"
+
+msgid "IP: such as '127.0.0.1'."
+msgstr "IP：例如 '127.0.0.1'。"
+
+msgid "CIDR: such as '127.0.0.0/8'."
+msgstr "CIDR：例如 '127.0.0.0/8'。"
+
+msgid "GeoIP: such as 'geoip:cn'. It begins with geoip: (lower case) and followed by two letter of country code."
+msgstr "GeoIP：例如 'geoip:cn'，必須以 geoip:（小寫）開頭，後面跟雙字元國家代碼，支援幾乎所有可以上網的國家。"
+
+msgid "Clear logs"
+msgstr "清空記錄"
+
+msgid "Only recommend to use with VLESS-TCP-XTLS-Vision."
+msgstr "只推薦與 VLESS-TCP-XTLS-Vision 搭配使用。"
+
+msgid "Password"
+msgstr "密碼"
+
+msgid "UDP over TCP"
+msgstr "TCP 封裝 UDP"
+
+msgid "Connection Timeout"
+msgstr "連線逾時時間"
+
+msgid "Fast Open"
+msgstr "快速開啟"
+
+msgid "Need node support required"
+msgstr "需要節點支援"
+
+msgid "plugin"
+msgstr "外掛"
+
+msgid "Supports custom SIP003 plugins, Make sure the plugin is installed."
+msgstr "支援自訂 SIP003 外掛，請確保外掛已安裝。"
+
+msgid "opts"
+msgstr "外掛選項"
+
+msgid "Protocol"
+msgstr "協定名稱"
+
+msgid "Protocol_param"
+msgstr "協定參數"
+
+msgid "Obfs"
+msgstr "混淆"
+
+msgid "Obfs_param"
+msgstr "混淆參數"
+
+msgid "Transport"
+msgstr "傳輸方式"
+
+msgid "Public Key"
+msgstr "公鑰"
+
+msgid "Private Key"
+msgstr "私鑰"
+
+msgid "Pre shared key"
+msgstr "預共享金鑰"
+
+msgid "Allowed IPs"
+msgstr "允許的 IP"
+
+msgid "Generate key"
+msgstr "生成金鑰"
+
+msgid "Local Address"
+msgstr "本機位址"
+
+msgid "System interface"
+msgstr "系統介面"
+
+msgid "Decimal numbers separated by \",\" or Base64-encoded strings."
+msgstr "用 \",\" 隔開的十進位數字或 Base64 編碼字串。"
+
+msgid "Camouflage Domain"
+msgstr "偽裝網域"
+
+msgid "Camouflage Type"
+msgstr "偽裝類型"
+
+msgid "Transfer mode"
+msgstr "傳輸模式"
+
+msgid "Do not send server name in ClientHello."
+msgstr "不要在 ClientHello 中傳送伺服器名稱。"
+
+msgid "Domain"
+msgstr "網域"
+
+msgid "allowInsecure"
+msgstr "允許不安全連線"
+
+msgid "Whether unsafe connections are allowed. When checked, Certificate validation will be skipped."
+msgstr "是否允許不安全連線。當勾選時，將跳過憑證驗證。"
+
+msgid "%s Node Use Type"
+msgstr "%s 節點使用類型"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "UDP relay mode"
+msgstr "UDP 中繼模式"
+
+msgid "Congestion control algorithm"
+msgstr "壅塞控制演算法"
+
+msgid "Keep Alive"
+msgstr "KeepAlive 間隔"
+
+msgid "Heartbeat interval(second)"
+msgstr "KeepAlive 心跳封包傳送間隔（單位：秒）"
+
+msgid "Disable SNI"
+msgstr "關閉 SNI 伺服器名稱指示"
+
+msgid "Enable 0-RTT QUIC handshake"
+msgstr "用戶端啟用 0-RTT QUIC 連線握手"
+
+msgid "<br />none: default, no masquerade, data sent is packets with no characteristics.<br />srtp: disguised as an SRTP packet, it will be recognized as video call data (such as FaceTime).<br />utp: packets disguised as uTP will be recognized as bittorrent downloaded data.<br />wechat-video: packets disguised as WeChat video calls.<br />dtls: disguised as DTLS 1.2 packet.<br />wireguard: disguised as a WireGuard packet. (not really WireGuard protocol)<br />dns: Disguising traffic as DNS requests."
+msgstr ""
+"<br />none：預設值，不進行偽裝，傳送的資料是沒有特徵的封包。<br />srtp：偽裝成 SRTP 封包，會被識別為視訊通話資料（如 "
+"FaceTime）。<br />utp：偽裝成 uTP 封包，會被識別為 BT 下載資料。<br />wechat-"
+"video：偽裝成微信視訊通話的封包。<br />dtls：偽裝成 DTLS 1.2 封包。<br />wireguard：偽裝成 WireGuard "
+"封包。（並不是真正的 WireGuard 協定）<br />dns：把流量偽裝成 DNS 請求。"
+
+msgid "Use it together with the DNS disguised type. You can fill in any domain."
+msgstr "配合偽裝類型 DNS 使用，可隨便填一個網域。"
+
+msgid "Auth"
+msgstr "身份認證"
+
+msgid "This username already exists."
+msgstr "該使用者名稱已存在。"
+
+msgid "Prefer firewall tools"
+msgstr "首選防火牆工具"
+
+msgid "IPv6 TProxy"
+msgstr "IPv6 透明代理（TProxy）"
+
+msgid "Experimental feature. Make sure that your node supports IPv6."
+msgstr "實驗性功能，請確保你的節點支援 IPv6。"
+
+msgid "Destination protocol"
+msgstr "目標協定"
+
+msgid "Destination address"
+msgstr "目標位址"
+
+msgid "Destination port"
+msgstr "目標連接埠"
+
+msgid "Whether to receive PROXY protocol, when this node want to be fallback or forwarded by proxy, it must be enable, otherwise it cannot be used."
+msgstr "是否接收 PROXY protocol，當該節點要被回落或被代理轉發時，必須啟用，否則不能使用。"
+
+msgid "outbound node"
+msgstr "出站節點"
+
+msgid "Custom Socks"
+msgstr "自訂 Socks"
+
+msgid "Custom HTTP"
+msgstr "自訂 HTTP"
+
+msgid "Custom Interface"
+msgstr "自訂介面"
+
+msgid "Interface"
+msgstr "介面"
+
+msgid "Bind Local"
+msgstr "本機監聽"
+
+msgid "When selected, it can only be accessed localhost."
+msgstr "當勾選時，只能本機存取。"
+
+msgid "Firewall Allow"
+msgstr "允許透過防火牆"
+
+msgid "Source zone"
+msgstr "來源區域"
+
+msgid "Accept LAN Access"
+msgstr "接受區域網路存取"
+
+msgid "When selected, it can accessed lan , this will not be safe!"
+msgstr "當勾選時，可以直接存取區域網路，這將不安全！（非特殊情況不建議開啟）"
+
+msgid "as:"
+msgstr "如："
+
+msgid "Path to the certificate file"
+msgstr "憑證檔案路徑"
+
+msgid "Path to the private key file"
+msgstr "私鑰檔案路徑"
+
+msgid "Path to the ECH key file"
+msgstr "ECH 金鑰路徑"
+
+msgid "Can't find this file!"
+msgstr "找不到這個檔案！"
+
+msgid "Certificate and Private key path can not be empty!"
+msgstr "憑證和私鑰檔案路徑不能為空！"
+
+msgid "Certificate and Private key PEM can not be empty!"
+msgstr "憑證和私鑰 PEM 不能為空！"
+
+msgid "Use PEM"
+msgstr "使用 PEM"
+
+msgid "Use certificate and private key PEM content."
+msgstr "使用憑證和私鑰的 PEM 內容。"
+
+msgid "Server-Side"
+msgstr "伺服器端"
+
+msgid "Server Config"
+msgstr "伺服器設定"
+
+msgid "Servers Manager"
+msgstr "伺服器管理"
+
+msgid "Users Manager"
+msgstr "使用者管理"
+
+msgid "User Config"
+msgstr "使用者設定"
+
+msgid "Logs"
+msgstr "記錄"
+
+msgid "Log"
+msgstr "記錄"
+
+msgid "Enable Node Log"
+msgstr "啟用節點記錄"
+
+msgid "Log Level"
+msgstr "記錄層級"
+
+msgid "Log Size"
+msgstr "記錄大小"
+
+msgid "Enable WebUI"
+msgstr "啟用 WebUI"
+
+msgid "Open WebUI"
+msgstr "開啟 WebUI"
+
+msgid "WebUI Port"
+msgstr "WebUI 連接埠"
+
+msgid "WebUI Database Directory"
+msgstr "WebUI 資料庫目錄"
+
+msgid "WebUI Log Retention Days"
+msgstr "WebUI 記錄保留天數"
+
+msgid "An absolute path without spaces is required."
+msgstr "請輸入不含空格的絕對路徑。"
+
+msgid "Not enabled log"
+msgstr "未啟用記錄"
+
+msgid "The access control node is the same as the global node. Please enable global logging."
+msgstr "存取控制節點與全域節點相同，請啟用全域記錄。"
+
+msgid "It is recommended to disable logging during regular use to reduce system overhead."
+msgstr "正常使用時建議關閉記錄，以減少系統負擔。"
+
+msgid "UDP Forward"
+msgstr "UDP 轉發"
+
+msgid "Null"
+msgstr "無"
+
+msgid "You did not fill in the %s path. Please save and apply then update manually."
+msgstr "你沒有填寫 %s 路徑。請儲存並套用後再手動更新。"
+
+msgid "Not installed %s, Can't unzip!"
+msgstr "未安裝 %s，無法解壓縮！"
+
+msgid "Can't determine ARCH, or ARCH not supported."
+msgstr "無法判斷架構（ARCH），或不支援此架構。"
+
+msgid "Get remote version info failed."
+msgstr "取得遠端版本資訊失敗。"
+
+msgid "New version found, but failed to get new version download url."
+msgstr "發現新版本，但未能獲得新版本的下載位址。"
+
+msgid "Download url is required."
+msgstr "請指定下載位址。"
+
+msgid "File download failed or timed out: %s"
+msgstr "檔案下載失敗或逾時：%s"
+
+msgid "File verification failed."
+msgstr "檔案驗證失敗。"
+
+msgid "File path required."
+msgstr "請指定檔案路徑。"
+
+msgid "%s not enough space."
+msgstr "%s 空間不足。"
+
+msgid "Client file is required."
+msgstr "請指定用戶端檔案。"
+
+msgid "The client file is not suitable for current device."
+msgstr "用戶端檔案不適合當前裝置。"
+
+msgid "Can't move new file to path: %s"
+msgstr "無法將新檔案移動至 %s"
+
+msgid "An XHttpObject in JSON format, used for sharing."
+msgstr "JSON 格式的 XHttpObject，用於分享。"
+
+msgid "Multiplex"
+msgstr "多路複用"
+
+msgid "Mux protocol"
+msgstr "多路複用協定"
+
+msgid "Mux concurrency"
+msgstr "最大併發連線數"
+
+msgid "XUDP Mux concurrency"
+msgstr "XUDP 最大併發連線數"
+
+msgid "XUDP UDP/443 policy"
+msgstr "XUDP 的 UDP/443 策略"
+
+msgid "Reject"
+msgstr "拒絕"
+
+msgid "Allow multiplexing"
+msgstr "允許複用"
+
+msgid "Skip multiplexing"
+msgstr "跳過複用"
+
+msgid "Padding"
+msgstr "填充"
+
+msgid "Early data header name"
+msgstr "前置資料 HTTP 標頭名稱"
+
+msgid "Recommended value: Sec-WebSocket-Protocol"
+msgstr "推薦值：Sec-WebSocket-Protocol"
+
+msgid "Health check"
+msgstr "健康檢查"
+
+msgid "Health check timeout"
+msgstr "檢查逾時時間"
+
+msgid "Permit without stream"
+msgstr "無子連線時的健康檢查"
+
+msgid "Initial Windows Size"
+msgstr "初始視窗大小"
+
+msgid "Excluded Domains"
+msgstr "排除網域"
+
+msgid "If the traffic sniffing result is in this list, the destination address will not be overridden."
+msgstr "如果流量嗅探結果在此清單中，則不會覆蓋目標位址。"
+
+msgid "Buffer Size"
+msgstr "緩衝區大小"
+
+msgid "Buffer size for every connection (kB)"
+msgstr "每一個連線的緩衝區大小（kB）"
+
+msgid "Idle Timeout"
+msgstr "閒置逾時"
+
+msgid "Hop Interval(second)"
+msgstr "連接埠跳躍間隔（秒）"
+
+msgid "Supports a fixed value or a random range (e.g., 30, 5-30), minimum 5."
+msgstr "支援固定值或隨機範圍（如 30 或 5-30），最小 5 秒。"
+
+msgid "HeartbeatPeriod(second)"
+msgstr "心跳週期（單位：秒）"
+
+msgid "Override the connection destination address"
+msgstr "覆蓋連線目標位址"
+
+msgid "Handshake Server"
+msgstr "握手伺服器"
+
+msgid "Handshake Server Port"
+msgstr "握手伺服器連接埠"
+
+msgid "Override the connection destination address with the sniffed domain.<br />Otherwise use sniffed domain for routing only.<br />If using shunt nodes, configure the domain shunt rules correctly."
+msgstr "用嗅探出的網域覆蓋連線目標位址。<br />否則僅將嗅探得到的網域用於路由。<br />如使用分流節點，請正確設定網域分流規則。"
+
+msgid "Protocol parameter. Will waste traffic randomly if enabled."
+msgstr "協定參數。如果啟用會隨機浪費流量。"
+
+msgid "Protocol parameter. Enable length block encryption."
+msgstr "協定參數。啟用長度區塊加密。"
+
+msgid "TLS Chain Fingerprint (SHA256)"
+msgstr "TLS 憑證鏈指紋（SHA256）"
+
+msgid "Once set, connects only when the server’s chain fingerprint matches."
+msgstr "設定後，僅在伺服器憑證鏈指紋匹配時連線。"
+
+msgid "TLS Certificate Name (CertName)"
+msgstr "TLS 憑證名稱（CertName）"
+
+msgid "TLS is used to verify the leaf certificate name."
+msgstr "TLS 用於驗證葉憑證（leaf certificate）的名稱。"
+
+msgid "Fetch Manually"
+msgstr "手動取得"
+
+msgid "Fetch Failed!"
+msgstr "取得失敗！"
+
+msgid "Requires OpenSSL to retrieve the TLS certificate chain fingerprint."
+msgstr "取得 TLS 憑證鏈指紋需要 OpenSSL 支援。"
+
+msgid "QUIC protocols such as HY2 also require curl with http3 support."
+msgstr "HY2 等 QUIC 協定另需 curl 支援 HTTP/3。"
+
+msgid "TLS Certificate (PEM)"
+msgstr "TLS 憑證（PEM）"
+
+msgid "Full certificate (chain), PEM format."
+msgstr "完整憑證（鏈），PEM 格式。"
+
+msgid "TLS Private Key (PEM)"
+msgstr "TLS 私鑰（PEM）"
+
+msgid "Private key in PEM format."
+msgstr "PEM 格式的私鑰。"
+
+msgid "ECH Config"
+msgstr "ECH 設定"
+
+msgid "ECH Key"
+msgstr "ECH 金鑰"
+
+msgid "ECH Query Domain"
+msgstr "ECH 查詢網域"
+
+msgid "Overrides the domain name used for ECH HTTPS record queries."
+msgstr "覆蓋用於 ECH HTTPS 記錄查詢的網域。"
+
+msgid "Enable Multipath TCP, need to be enabled in both server and client configuration."
+msgstr "啟用 Multipath TCP，需在伺服器端和用戶端設定中同時啟用。"
+
+msgid "An FinalMaskObject in JSON format, used for sharing."
+msgstr "JSON 格式的 FinalMaskObject，用於分享。"
+
+msgid "Custom finalmask overrides mkcp, hysteria2, fragment, noise, and related settings."
+msgstr "自訂 finalmask 將覆蓋 mkcp、hysteria2、fragment、noise 等相關設定。"
+
+msgid "Fragment"
+msgstr "分片"
+
+msgid "TCP fragments, which can deceive the censorship system in some cases, such as bypassing SNI blacklists."
+msgstr "TCP 分片，在某些情況下可以欺騙審查系統，例如繞過 SNI 黑名單。"
+
+msgid "Fragment Packets"
+msgstr "分片方式"
+
+msgid "\"1-3\" is for segmentation at TCP layer, applying to the beginning 1 to 3 data writes by the client. \"tlshello\" is for TLS client hello packet fragmentation."
+msgstr ""
+"「1-3」是 TCP 層分段，應用於用戶端第 1 至第 3 次寫入的資料。「tlshello」是 TLS ClientHello 封包分段。"
+
+msgid "Fragment Length"
+msgstr "分片封包長度"
+
+msgid "Fragmented packet length (byte)"
+msgstr "分片封包長度（byte）"
+
+msgid "Fragment Delay"
+msgstr "分片延遲"
+
+msgid "Fragmentation interval (ms)"
+msgstr "分片間隔（ms）"
+
+msgid "Max Split"
+msgstr "最大分片數"
+
+msgid "Limit the maximum number of splits."
+msgstr "限制分片的最大數量。"
+
+msgid "Split handshake data into multiple TLS records for better censorship evasion. Low overhead. Recommended to enable first."
+msgstr "將握手資料拆分為多個 TLS 記錄，提升抗封鎖能力，額外負擔低，建議優先啟用。"
+
+msgid "Split handshake into multiple TCP segments. Enhances obfuscation. May increase delay. Use only if needed."
+msgstr "將握手資料拆分為多個 TCP 分段傳送，提高偽裝性，可能增加延遲，僅在需要時使用。"
+
+msgid "Noise"
+msgstr "雜訊"
+
+msgid "UDP noise, Under some circumstances it can bypass some UDP based protocol restrictions."
+msgstr "UDP 雜訊，在某些情況下可以繞過一些針對 UDP 協定的限制。"
+
+msgid "To send noise packets, select \"Noise\" in Xray Settings."
+msgstr "在 Xray 設定中勾選「雜訊」以傳送雜訊封包。"
+
+msgid "Xray Noise Packets"
+msgstr "Xray 雜訊封包"
+
+msgid "Packet | Rand Length"
+msgstr "封包 | Rand 長度"
+
+msgid "Delay (ms)"
+msgstr "延遲（ms）"
+
+msgid "If is domain name, The requested domain name will be resolved to IP before connect."
+msgstr "若為網域名稱，將在連線前解析為 IP。"
+
+msgid "Domain DNS Resolve"
+msgstr "網域 DNS 解析"
+
+msgid "If the node address is a domain name, this DNS will be used for resolution."
+msgstr "如果節點位址是網域，則將使用此 DNS 進行解析。"
+
+msgid "Note: For node-specific DNS only. Keep Auto to avoid extra overhead."
+msgstr "注意：僅用於節點專用 DNS，通常請保持自動，以免增加負擔。"
+
+msgid "Note: Auto tries to extract node DNS from Clash subscriptions. Disable skips extraction."
+msgstr "注意：自動嘗試擷取 Clash 訂閱中的節點 DNS，停用則不擷取。"
+
+msgid "Enable Happy Eyeballs"
+msgstr "啟用 Happy Eyeballs"
+
+msgid "Attempts IPv4 and IPv6 simultaneously; automatically uses the faster connection."
+msgstr "同時嘗試 IPv4 和 IPv6 連線，自動使用更快的連線。"
+
+msgid "Supports only Xray or Sing-box node types."
+msgstr "僅支援 Xray 或 Sing-Box 類型節點。"
+
+msgid "Chain Proxy"
+msgstr "鏈式代理"
+
+msgid "Outbound Interface"
+msgstr "出站介面"
+
+msgid "Landing Node"
+msgstr "落地節點"
+
+msgid "Only support a layer of proxy."
+msgstr "僅支援一層代理。"
+
+msgid ""
+"Chained proxy works only with Xray or Sing-box nodes.<br>"
+"You can only use manual or imported nodes as chained nodes."
+
+msgstr "鏈式代理僅支援 Xray 或 Sing-Box 節點。<br>僅支援手動新增或匯入的節點用作鏈式節點。"
+
+msgid "Only work with using the %s node."
+msgstr "僅在使用 %s 節點時生效。"
+
+msgid "Total Lines"
+msgstr "總行數："
+
+msgid "Read List"
+msgstr "讀取清單"
+
+msgid "Maintain"
+msgstr "維護"
+
+msgid "Backup and Restore"
+msgstr "備份還原"
+
+msgid "Backup or Restore Client and Server Configurations."
+msgstr "備份或還原用戶端及伺服器端設定。"
+
+msgid "Note: Restoring configurations across different versions may cause compatibility issues."
+msgstr "注意：不同版本間的設定還原可能會導致相容性問題。"
+
+msgid "Create Backup File"
+msgstr "建立備份檔"
+
+msgid "Restore Backup File"
+msgstr "還原備份檔"
+
+msgid "DL Backup"
+msgstr "下載備份"
+
+msgid "RST Backup"
+msgstr "還原備份"
+
+msgid "UL Restore"
+msgstr "上傳還原"
+
+msgid "CLOSE WIN"
+msgstr "關閉視窗"
+
+msgid "Reset %s Configuration"
+msgstr "重設 %s 設定"
+
+msgid "Client"
+msgstr "用戶端"
+
+msgid "Server"
+msgstr "伺服器端"
+
+msgid "Do Reset"
+msgstr "執行重設"
+
+msgid "Please select a file first."
+msgstr "請先選擇一個檔案。"
+
+msgid "Invalid file type. Please upload a .tar.gz file."
+msgstr "檔案類型無效，請上傳一個 .tar.gz 檔案。"
+
+msgid "File size exceeds 10MB limit."
+msgstr "檔案大小超過 10MB 限制。"
+
+msgid "Do you want to restore the %s to default settings?"
+msgstr "是否要將 %s 還原為預設設定？"
+
+msgid "Are you sure you want to restore the %s to default settings?"
+msgstr "是否真的要將 %s 還原為預設設定？"
+
+msgid "_urltest"
+msgstr "URLTest"
+
+msgid "URLTest node list"
+msgstr "URLTest 節點清單"
+
+msgid "List of nodes to test, <a target='_blank' href='https://sing-box.sagernet.org/configuration/outbound/urltest'>document</a>"
+msgstr ""
+"要測試的節點清單，<a target='_blank' href='https://sing-"
+"box.sagernet.org/zh/configuration/outbound/urltest'>文件說明</a>"
+
+msgid "Test interval"
+msgstr "測試間隔"
+
+msgid "Test interval must be less or equal than idle timeout."
+msgstr "測試間隔時間必須小於或等於閒置逾時時間。"
+
+msgid "Test tolerance"
+msgstr "測試容差"
+
+msgid "The test tolerance in milliseconds."
+msgstr "測試容差時間（單位：毫秒）。"
+
+msgid "Idle timeout"
+msgstr "閒置逾時"
+
+msgid "The idle timeout."
+msgstr "閒置逾時時間。"
+
+msgid "Interrupt existing connections"
+msgstr "中斷現有連線"
+
+msgid "Interrupt existing connections when the selected outbound has changed."
+msgstr "當選擇的出站發生變化時中斷現有連線。"
+
+msgid "Port hopping range"
+msgstr "連接埠跳躍範圍"
+
+msgid "Format as 1000:2000 or 1000-2000 Multiple groups are separated by commas (,)."
+msgstr "格式為 1000:2000 或 1000-2000；多組時以逗號（,）分隔。"
+
+msgid "Use Custom Config"
+msgstr "使用自訂設定"
+
+msgid "Custom Config"
+msgstr "自訂設定"
+
+msgid "Must be Base64 text!"
+msgstr "必須是 Base64 內容！"
+
+msgid "Must be JSON text!"
+msgstr "必須是 JSON 文字內容！"
+
+msgid "Must be UUID format!"
+msgstr "必須是 UUID 格式！"
+
+msgid "Geo View"
+msgstr "Geo 查詢"
+
+msgid "Query"
+msgstr "查詢"
+
+msgid "Querying"
+msgstr "查詢中"
+
+msgid "Please enter query content!"
+msgstr "請輸入查詢內容！"
+
+msgid "No results were found!"
+msgstr "未找到任何結果！"
+
+msgid "Rules containing this value:"
+msgstr "包含此值的規則："
+
+msgid "Domain/IP Query"
+msgstr "網域/IP 查詢"
+
+msgid "GeoIP/Geosite Query"
+msgstr "GeoIP/GeoSite 查詢"
+
+msgid "Enter a domain or IP to query the Geo rule list they belong to."
+msgstr "輸入網域/IP，查詢它們所在的 Geo 規則清單。"
+
+msgid "Enter a GeoIP or Geosite to extract the domains/IPs they contain. Format: geoip:cn or geosite:gfw"
+msgstr "輸入 GeoIP/GeoSite，擷取它們所包含的網域/IP。格式：geoip:cn 或 geosite:gfw"
+
+msgid "Tips:"
+msgstr "小提示："
+
+msgid "By entering a domain or IP, you can query the Geo rule list they belong to."
+msgstr "可以透過輸入網域/IP，查詢它們所在的 Geo 規則清單。"
+
+msgid "By entering a GeoIP or Geosite, you can extract the domains/IPs they contain."
+msgstr "可以透過輸入 GeoIP/GeoSite，擷取它們所包含的網域/IP。"
+
+msgid "Use the GeoIP/Geosite query function to verify if the entered Geo rules are correct."
+msgstr "利用 GeoIP/GeoSite 查詢功能，可以驗證輸入的 Geo 規則是否正確。"
+
+msgid "Private Key Passphrase"
+msgstr "私鑰密碼"
+
+msgid "Host Key"
+msgstr "主機金鑰"
+
+msgid "Accept any if empty."
+msgstr "留空則不驗證。"
+
+msgid "Host Key Algorithms"
+msgstr "主機金鑰演算法"
+
+msgid "Client Version"
+msgstr "用戶端版本"
+
+msgid "Random version will be used if empty."
+msgstr "如留空，則使用隨機版本。"
+
+msgid "The configured type also applies to the core specified when manually importing nodes."
+msgstr "設定的類型同樣適用於手動匯入節點時所指定的核心程式。"
+
+msgid "Group Name"
+msgstr "群組名稱"
+
+msgid "Reassign Group"
+msgstr "調整群組"
+
+msgid "Reassign Node Group"
+msgstr "調整節點群組"
+
+msgid "Currently using node"
+msgstr "當前使用的節點"
+
+msgid "Search nodes..."
+msgstr "搜尋節點…"
+
+msgid "Concurrent Tunnels"
+msgstr "併發隧道連線數"
+
+msgid "Processing, please wait…"
+msgstr "正在處理，請稍候…"
+
+msgid "Invalid Realm URL."
+msgstr "Realm URL 不正確。"
+
+msgid "Gecko Packet Size (min)"
+msgstr "Gecko 封包大小（最小）"
+
+msgid "Gecko Packet Size (max)"
+msgstr "Gecko 封包大小（最大）"
+
+msgid "Enable UPnP/NAT-PMP port mapping on your gateway to improve hole punching success."
+msgstr "在閘道上啟用 UPnP/NAT-PMP 連接埠對應以提升 NAT 穿透成功率。"
+
+msgid "valid time (hh:mm)"
+msgstr "有效時間（hh:mm）"
+
+msgid "Not Set"
+msgstr "未設定"
+
+msgid "Cipher Suites"
+msgstr "密碼套件"
+
+msgid "Configures the list of supported cipher suites, separated by :"
+msgstr "設定支援的密碼套件清單，以冒號（:）分隔。"
+
+msgid "Connection Reuse"
+msgstr "連線複用"
+
+msgid "Installing..."
+msgstr "安裝中…"
+
+msgid "Do not refresh or switch pages during installation."
+msgstr "安裝時請勿重新整理或切換頁面。"
+
+msgid "Update failed"
+msgstr "更新失敗"
+
+msgid "Unknown error"
+msgstr "未知錯誤"
+
+msgid "MASQUE Path"
+msgstr "MASQUE 路徑"
+
+msgid "MASQUE XMUX connections"
+msgstr "MASQUE XMUX 連線數"
+
+msgid "Custom HTTP Headers"
+msgstr "自訂 HTTP 請求標頭"
+
+msgid "MASQUE Address"
+msgstr "MASQUE 隧道位址"
+
+msgid "WARP Device Private Key"
+msgstr "WARP 裝置私鑰"
+
+msgid "WARP Endpoint Public Key"
+msgstr "WARP 伺服器端公鑰"
+
+msgid "Click to sort; click again to reverse. Press Save & Apply to keep the order."
+msgstr "點選欄位標題排序，再次點選切換方向。按儲存並套用可保留順序。"
+
+msgid "Sort by type or protocol, then by name"
+msgstr "先按類型或協定排序，再按名稱排序"
+
+msgid "Sort by server address and port"
+msgstr "按伺服器位址和連接埠排序"
+
+msgid "Restore the saved order"
+msgstr "還原已儲存的順序"
+
+msgid "The order changed on this page only. Press Save & Apply to store it on the router."
+msgstr "順序僅在本頁改變。按儲存並套用才會寫入路由器。"
+
+msgid "Saved order restored."
+msgstr "已還原儲存的順序。"
+
+msgid "Automatic ping is still running (%d left). Sorting will run when it finishes."
+msgstr "自動探測仍在進行（剩餘 %d）。結束後會立即排序。"
+
+msgid "Automatic ping did not finish within 2 minutes. Sorting was cancelled. Reload the page and try again."
+msgstr "自動探測在 2 分鐘內未結束，已取消排序。請重新整理頁面後重試。"
+
+msgid "Filter:"
+msgstr "篩選："
+
+msgid "(empty)"
+msgstr "（空）"
+
+msgid "Word in remarks"
+msgstr "備註關鍵字"
+
+msgid "Address"
+msgstr "位址"
+
+msgid "search..."
+msgstr "搜尋…"
+
+msgid "Show only rows that contain this text"
+msgstr "只顯示包含此文字的列"
+
+msgid "Shown %s of %t"
+msgstr "顯示 %s / %t"
+
+msgid "Reset"
+msgstr "重設"
+
+msgid "Show all rows"
+msgstr "顯示全部列"
+
+msgid "The filter only hides rows on this page and changes nothing on the router. Select all skips hidden rows."
+msgstr "篩選只在本頁隱藏列，不會改動路由器上的設定。全選會跳過隱藏列。"
+
+msgid "Note: Dnsmasq (%s) is below 2.92. Upgrading is recommended to improve stability."
+msgstr "提示：Dnsmasq (%s) 低於 2.92，建議升級以提升穩定性。"
+
+msgid "Warning: %s was not found. Temporarily bypassing node IPs to prevent proxy loops."
+msgstr "警告：未檢測到 %s，已臨時啟用節點 IP 繞過，避免代理迴圈。"
+
+msgid "%s failed to start because configuration file %s failed validation. Error details:"
+msgstr "%s 設定檔 %s 驗證有誤，程式啟動失敗，錯誤資訊："
+
+msgid "Socks configuration (port %s)"
+msgstr "Socks 設定（%s 連接埠）"
+
+msgid "Global node [%s] cannot start. Invalid server address: %s"
+msgstr "全域節點 [%s] 的伺服器位址無效（%s），無法啟動！"
+
+msgid "Global node [%s] listening on port %s"
+msgstr "全域節點：[%s]，監聽連接埠：%s"
+
+msgid "Missing Geo rule files. The TCP %s shunt node may not work correctly."
+msgstr "缺少 Geo 規則檔案，TCP %s 分流節點可能無法正常運作。"
+
+msgid "NaiveProxy does not support UDP forwarding."
+msgstr "注意：NaiveProxy 不支援 UDP 轉發！"
+
+msgid "DNS resolution:"
+msgstr "DNS 網域解析："
+
+msgid "Make sure the upstream DNS server for direct connections supports TCP queries."
+msgstr "請確保上游直連 DNS 支援 TCP 查詢。"
+
+msgid "Check that the upstream DNS server supports TCP queries. If it is not reached directly, enable the TCP proxy and verify forwarding."
+msgstr "請確認上游 DNS 支援 TCP 查詢，如非直連位址，確保 TCP 代理開啟，並且已經正確轉發！"
+
+msgid "Check that the upstream DNS server supports UDP queries and a UDP node is in use. If the server is not reached directly, enable the UDP proxy and verify forwarding."
+msgstr "請確認上游 DNS 支援 UDP 查詢並已使用 UDP 節點，如上游 DNS 非直連位址，確保 UDP 代理開啟，並且已經正確轉發！"
+
+msgid "SmartDNS could not find an available DNS listening port."
+msgstr "SmartDNS 無法取得可用的 DNS 監聽連接埠！"
+
+msgid "SmartDNS (127.0.0.1#%s), direct DNS: %s -> group (direct)"
+msgstr "SmartDNS（127.0.0.1#%s），直連 DNS：%s -> 群組（direct）"
+
+msgid "SmartDNS direct listener: %s -> group (direct)"
+msgstr "SmartDNS 直連入口：%s -> 群組（direct）"
+
+msgid "Failed to generate the SmartDNS configuration."
+msgstr "SmartDNS 設定生成失敗！"
+
+msgid "SmartDNS is not installed. Using Dnsmasq for DNS resolution."
+msgstr "未安裝 SmartDNS，預設使用 Dnsmasq 進行網域解析！"
+
+msgid "Warning: ChinaDNS-NG version %s is installed. Upgrade to %s or later to avoid DNS issues."
+msgstr "警告：當前 ChinaDNS-NG 版本為 [%s]，請升級至 [%s] 或以上版本，否則 DNS 可能無法正常運作！"
+
+msgid "ChinaDNS-NG (%s), direct DNS: %s, trusted DNS: %s"
+msgstr "ChinaDNS-NG（%s）：直連 DNS：%s，可信 DNS：%s"
+
+msgid "Dnsmasq versions earlier than 2.87 may not work correctly."
+msgstr "Dnsmasq 版本低於 2.87，有可能無法正常使用！"
+
+msgid "HAProxy %s is too old to start load balancing. Upgrade to version 3.0 or later."
+msgstr "警告：HAProxy（%s）程式版本過低，HAProxy 負載平衡啟動失敗，請升級至 3.0 或以上版本。"
+
+msgid "The global node failed to start. Stopping the service."
+msgstr "全域節點啟動失敗，停止服務。"
+
+msgid "DNS failed to start. Stopping the service."
+msgstr "DNS 啟動失敗，停止服務。"
+
+msgid "Node domains (vpslist): %s"
+msgstr "節點清單中的網域（vpslist）：%s"
+
+msgid "Direct domains (whitelist): %s"
+msgstr "網域白名單（whitelist）：%s"
+
+msgid "Proxy domains (blacklist): %s"
+msgstr "代理網域表（blacklist）：%s"
+
+msgid "Blocked domains (gfwlist): %s"
+msgstr "防火牆網域表（gfwlist）：%s"
+
+msgid "China domains (chnlist): %s"
+msgstr "中國網域表（chnlist）：%s"
+
+msgid "Sing-Box/Xray shunt rule (%s): %s"
+msgstr "Sing-Box/Xray 分流規則（%s）：%s"
+
+msgid "Parsed Geosite entries for the shunt node."
+msgstr "解析[分流節點] GeoSite 完成"
+
+msgid "Failed to parse Geosite entries for the shunt node: %s"
+msgstr "解析[分流節點] GeoSite 失敗！[%s]"
+
+msgid "Default DNS: %s"
+msgstr "預設 DNS：%s"
+
+msgid "%s is the upstream resolver for Dnsmasq. Incorrect DNS settings can break domain routing for direct and proxied traffic."
+msgstr "%s 已作為 Dnsmasq 的上游解析器。如果你自行設定了錯誤的 DNS，將會導致網域（直連／代理）分流失效！"
+
+msgid "Loading Dnsmasq domain routing rules from cache."
+msgstr "從快取載入 Dnsmasq 網域分流規則。"
+
+msgid "Default: %s"
+msgstr "預設：%s"
+
+msgid "PassWall requires Dnsmasq. Incorrect DNS settings can break domain routing for direct and proxied traffic."
+msgstr "PassWall 必須搭配 Dnsmasq。如果你自行設定了錯誤的 DNS，將會導致網域（直連／代理）分流失效！"
+
+msgid "Warning: SmartDNS has no available direct DNS servers. DNS resolution will fail."
+msgstr "警告：SmartDNS 沒有可用的直連 DNS 伺服器，DNS 將無法正常運作！"
+
+msgid "%s %s -> group (proxy)"
+msgstr "%s %s -> 群組（proxy）"
+
+msgid "Warning: The mainland China IP list for SmartDNS automatic mode is missing or empty: %s"
+msgstr "警告：SmartDNS 自動模式大陸 IP 清單不存在或為空：%s"
+
+msgid "Node domains (vpslist) use the direct group."
+msgstr "節點清單中的網域（vpslist）使用群組：direct"
+
+msgid "Direct domains (whitelist) use the direct group."
+msgstr "網域白名單（whitelist）使用群組：direct"
+
+msgid "Proxy domains (blacklist) use the proxy group."
+msgstr "代理網域表（blacklist）使用群組：proxy"
+
+msgid "Blocked domains (gfwlist) use the proxy group."
+msgstr "防火牆網域表（gfwlist）使用群組：proxy"
+
+msgid "China domains (chnlist) use the direct group."
+msgstr "中國網域表（chnlist）使用群組：direct"
+
+msgid "China domains (chnlist) use the proxy group."
+msgstr "中國網域表（chnlist）使用群組：proxy"
+
+msgid "Sing-Box/Xray shunt rule (%s) uses the proxy group."
+msgstr "Sing-Box/Xray 分流規則（%s）使用群組：proxy"
+
+msgid "Default DNS group: %s"
+msgstr "預設 DNS 群組：%s"
+
+msgid "DNS requests are redirected directly to SmartDNS. SmartDNS loads DHCP leases automatically."
+msgstr "DNS 請求直接重新導向至 SmartDNS，DHCP 租約由 SmartDNS 自動載入。"
+
+msgid "%sBlock proxied %s ports [%s]"
+msgstr "%s封鎖經代理的 %s 連接埠 [%s]"
+
+msgid "%sBypass the proxy for %s"
+msgstr "%s 不代理 %s"
+
+msgid "[%s] Added WAN %s to %s [%s]: %s"
+msgstr "[%s]加入 WAN %s 到 %s[%s]：%s"
+
+msgid "[%s] Parsed and added direct list GeoIP entries to %s."
+msgstr "[%s]解析並加入[直連清單] GeoIP 到 %s 完成"
+
+msgid "[%s] Parsed and added proxy list GeoIP entries to %s."
+msgstr "[%s]解析並加入[代理清單] GeoIP 到 %s 完成"
+
+msgid "[%s] Parsed and added block list GeoIP entries to %s."
+msgstr "[%s]解析並加入[封鎖清單] GeoIP 到 %s 完成"
+
+msgid "[%s] Parsed and added shunt node GeoIP entries to %s."
+msgstr "[%s]解析並加入[分流節點] GeoIP 到 %s 完成"
+
+msgid "Upstream DNS server %s is on the direct list. Skipping forced %s proxy forwarding for %s/%s."
+msgstr "上游 DNS 伺服器 %s 已在直連清單中，略過強制向 %s 代理轉發該伺服器 %s/%s 連接埠的存取。"
+
+msgid "[%s] Added upstream DNS server %s:%s to the router's %s proxy forwarding chain."
+msgstr "[%s]將上游 DNS 伺服器 %s:%s 加入到路由器自身代理的 %s 轉發鏈"
+
+msgid "[%s] Added upstream DNS server [%s]:%s to the router's %s proxy forwarding chain. Verify that the node supports IPv6 and enable IPv6 transparent proxying."
+msgstr ""
+"[%s]將上游 DNS 伺服器 [%s]:%s 加入到路由器自身代理的 %s 轉發鏈，請確保你的節點支援 IPv6，並開啟 IPv6 透明代理！"
+
+msgid "Warning: Geoview is missing or outdated. Skipping rule generation."
+msgstr "警告：缺少 Geoview 元件或版本過低，已跳過規則生成流程。"
+
+msgid "Failed to generate %s because %s.dat lacks the %s tag."
+msgstr "%s 生成失敗：%s.dat 中缺少 %s 標籤。"
+
+msgid "Failed to generate %s: %s"
+msgstr "%s 生成失敗，原因：%s"
+
+msgid "Generating %s..."
+msgstr "%s 開始生成…"
+
+msgid "%s rule %d failed to download (HTTP %s). Starting attempt %d..."
+msgstr "%s 第 %d 條規則下載失敗（HTTP %s），正在進行第 %d 次嘗試…"
+
+msgid "%s rule %d failed to download: %s"
+msgstr "%s 第 %d 條規則下載失敗：%s"
+
+msgid "Updated %s successfully with %d rules."
+msgstr "%s 更新成功，總規則數 %d 條。"
+
+msgid "Failed to update %s because one or more resources could not be downloaded."
+msgstr "%s 更新失敗（部分或全部資源無法下載）。"
+
+msgid "Error generating %s."
+msgstr "生成 %s 發生錯誤。"
+
+msgid "%s.dat is missing. Skipping rule generation."
+msgstr "%s.dat 檔案不存在，跳過規則生成。"
+
+msgid "Failed to add [%s] to the routing table for interface [%s]."
+msgstr "[%s]新增到介面[%s]路由表失敗！"
+
+msgid "Backup created by PassWall %s."
+msgstr "備份檔由 PassWall %s 生成。"
+
+msgid "Restored the default configuration."
+msgstr "還原預設設定成功。"
+
+msgid "Default configuration file not found. Reset failed."
+msgstr "找不到預設設定檔，重設失敗！"
+
+msgid "Loading Xray load balancing node [%s] with %s child nodes."
+msgstr "載入 Xray 負載平衡節點【%s】，子節點數量：%s"
+
+msgid "!!! Note: Geo rules cannot be used if the Geoview component is missing or the version is too low."
+msgstr "！！！注意：缺少 Geoview 元件或版本過低，無法使用 Geo 規則。"
+
+msgid "Loading Sing-Box URLTest node [%s] with %s child nodes."
+msgstr "載入 Sing-Box URLTest 節點【%s】，子節點數量：%s"
+
+msgid "Smart match"
+msgstr "智慧匹配"
+
+msgid "%s:%s convert to srs failed! [%s]"
+msgstr "%s:%s 轉換為 SRS 格式失敗！[%s]"
+
+msgid "Using cached Geosite results for [%s]."
+msgstr "[%s] GeoSite 使用快取結果，跳過重複解析。"
+
+msgid "Parsed Geosite entries from [%s] into %s."
+msgstr "已將 [%s] 的 GeoSite 條目解析到 %s。"
+
+msgid "Failed to parse Geosite entries from [%s] into %s: %s"
+msgstr "將 [%s] 的 GeoSite 條目解析到 %s 失敗：%s"
+
+msgid "Shunt node"
+msgstr "分流節點"
+
+msgid "[Default],"
+msgstr "【預設】，"
+
+msgid "Direct"
+msgstr "直連"
+
+msgid "Configuration file uploaded successfully…"
+msgstr "設定檔上傳成功…"
+
+msgid "Configuration restored successfully…"
+msgstr "設定還原成功…"
+
+msgid "Service restarting…"
+msgstr "服務重新啟動中…"
+
+msgid "Configuration file decompression failed, please try again!"
+msgstr "設定檔解壓縮失敗，請重試！"
+
+msgid "Generate configuration file and run"
+msgstr "產生設定檔並執行"
+
+msgid "Start after a delay of %s seconds!"
+msgstr "延遲 %s 秒後再啟動！"
+
+msgid "The script is already running, do not run it again. Exit."
+msgstr "指令碼已經在執行，不重複執行，退出。"
+
+msgid "Warning: The %s application environment is incomplete. Switch to %s. (%s)"
+msgstr "警告：%s 應用環境不完整，切換至 %s。(%s)"
+
+msgid "Warning: %s transparent proxy is missing basic dependency %s!"
+msgstr "警告：%s 透明代理缺少基礎相依套件 %s！"
+
+msgid "Warning: Not compatible with any transparent proxy system environment."
+msgstr "警告：不支援任何透明代理系統環境。"
+
+msgid "%s does not have execute permissions and cannot be started: %s %s"
+msgstr "%s 沒有執行權限，無法啟動：%s %s"
+
+msgid "%s not found, unable to start..."
+msgstr "找不到 %s，無法啟動…"
+
+msgid "Socks node: [%s]%s is an invalid server address and cannot be started!"
+msgstr "Socks 節點：[%s] %s 是無效的伺服器位址，無法啟動！"
+
+msgid "For some reason, the configuration for this Socks service has been lost, and its startup has been aborted!"
+msgstr "因故此 Socks 服務的相關設定已遺失，啟動中止！"
+
+msgid "Socks node: [%s]%s, start failed %s:%s %s"
+msgstr "Socks 節點：[%s] %s，啟動失敗 %s:%s %s"
+
+msgid "Socks node: [%s]%s, starting %s:%s"
+msgstr "Socks 節點：[%s] %s，啟動 %s:%s"
+
+msgid "To enable experimental IPv6 transparent proxy (TProxy), please ensure your node and type support IPv6!"
+msgstr "啟用實驗性 IPv6 透明代理 (TProxy)，請確認你的節點及類型支援 IPv6！"
+
+msgid "Analyzing the node configuration of the Socks service..."
+msgstr "分析 Socks 服務的節點設定…"
+
+msgid "The task is currently running automatically as a scheduled task; no reconfiguration of the scheduled task is required."
+msgstr "目前由排程任務自動執行，不重新設定排程任務。"
+
+msgid "Scheduled tasks: Auto stop service."
+msgstr "設定排程任務：自動停止服務。"
+
+msgid "Scheduled tasks: Auto start service."
+msgstr "設定排程任務：自動啟動服務。"
+
+msgid "Scheduled tasks: Auto restart service."
+msgstr "設定排程任務：自動重新啟動服務。"
+
+msgid "Scheduled tasks: Auto update rules."
+msgstr "設定排程任務：自動更新規則。"
+
+msgid "Scheduled tasks: Auto update [%s] subscription."
+msgstr "設定排程任務：自動更新【%s】訂閱。"
+
+msgid "Auto updates: Starts a cyclical update process."
+msgstr "自動更新：啟動定期更新程序。"
+
+msgid "Running in no proxy mode, it only allows scheduled tasks for starting and stopping services."
+msgstr "執行於非代理模式，僅允許服務啟停的排程任務。"
+
+msgid "Unable to resolve [%s], route table addition failed!"
+msgstr "無法解析 [%s]，加入路由表失敗！"
+
+msgid "[%s] was successfully added to the routing table of interface [%s]!"
+msgstr "[%s] 已成功加入介面 [%s] 的路由表！"
+
+msgid "Adding [%s] to the [%s] routing table failed! The reason is that the [%s] gateway cannot be found."
+msgstr "將 [%s] 加入介面 [%s] 的路由表失敗！原因是找不到 [%s] 閘道。"
+
+msgid "Global nodes are not enabled, skip [%s]."
+msgstr "全域節點未啟用，跳過【%s】。"
+
+msgid "Running complete!"
+msgstr "執行完成！"
+
+msgid "Clearing and closing related programs and cache complete."
+msgstr "清除並關閉相關程式和快取完成。"
+
+msgid "Incorrect index listing method (%s), execution terminated!"
+msgstr "索引列舉方式不正確（%s），終止執行！"
+
+msgid "Access Control:"
+msgstr "存取控制："
+
+msgid "Add node to the load balancer is directly connected to %s[%s]."
+msgstr "將負載平衡節點 IP 加入 %s[%s] 直連豁免（防代理迴圈）完成。"
+
+msgid "Add all %s nodes to %s[%s] direct connection complete."
+msgstr "將所有 %s 節點伺服器 IP 加入 %s[%s] 直連豁免（防代理迴圈）完成。"
+
+msgid "Starting to load %s firewall rules..."
+msgstr "開始載入 %s 防火牆規則…"
+
+msgid "Add ISP %s DNS to the whitelist: %s"
+msgstr "加入 ISP %s DNS 到白名單：%s"
+
+msgid "[%s],"
+msgstr "【%s】，"
+
+msgid "Source iface [%s],"
+msgstr "來源介面【%s】，"
+
+msgid "IP range [%s],"
+msgstr "IP 範圍【%s】，"
+
+msgid "All device,"
+msgstr "所有裝置，"
+
+msgid "Does not exist, ignore."
+msgstr "不存在，忽略。"
+
+msgid "not proxy %s port [%s]"
+msgstr "不代理 %s 連接埠 [%s]"
+
+msgid "not proxy all %s"
+msgstr "不代理所有 %s"
+
+msgid "Use the %s node [%s]"
+msgstr "使用 %s 節點 [%s]"
+
+msgid "DNS will redirected to the dedicated DNS server [%s]."
+msgstr "DNS 將重新導向到專用 DNS 伺服器 [%s]。"
+
+msgid "Add direct DNS to %s: %s"
+msgstr "加入直連 DNS 到 %s：%s"
+
+msgid "[Local],"
+msgstr "【本機】，"
+
+msgid "Clear %s."
+msgstr "清除 %s。"
+
+msgid "Delete %s rules is complete."
+msgstr "刪除 %s 規則完成。"
+
+msgid "%s firewall rules load complete!"
+msgstr "%s 防火牆規則載入完成！"
+
+msgid "main node"
+msgstr "主節點"
+
+msgid "next backup node"
+msgstr "下一個備用節點"
+
+msgid "Socks switch detection: Port [%s] try %s [%s:%s]."
+msgstr "Socks 切換檢測：連接埠 [%s] 嘗試 %s【%s：%s】。"
+
+msgid "Socks switch detection: Port [%s] [%s:[%s]] normal, switch to this node!"
+msgstr "Socks 切換檢測：連接埠 [%s]【%s:[%s]】正常，切換到此節點！"
+
+msgid "Socks switch detection: Port [%s] node switch complete!"
+msgstr "Socks 切換檢測：連接埠 [%s] 節點切換完成！"
+
+msgid "Socks switch detection: Port [%s] [%s:[%s]] abnormal."
+msgstr "Socks 切換檢測：連接埠 [%s]【%s:[%s]】異常。"
+
+msgid "Socks switch detection: Port [%s] all nodes are unavailable or switching failed!"
+msgstr "Socks 切換檢測：連接埠 [%s] 所有節點均不可用或切換失敗！"
+
+msgid "Socks switch detection: Port [%s] node switch failed, continue trying other nodes!"
+msgstr "Socks 切換檢測：連接埠 [%s] 節點切換失敗，繼續嘗試其他節點！"
+
+msgid "Socks switch detection: Port [%s] failed to restore the primary node!"
+msgstr "Socks 切換檢測：連接埠 [%s] 還原主節點失敗！"
+
+msgid "Socks switch detection: Port [%s] Unable to connect to the network. Please check if the network is working properly!"
+msgstr "Socks 切換檢測：連接埠 [%s] 無法連接到網路，請檢查網路是否正常！"
+
+msgid "Socks switch detection: Port [%s] Primary node [%s: [%s]] is normal. Switch to the primary node!"
+msgstr "Socks 切換檢測：連接埠 [%s] 主節點【%s：[%s]】正常，切換到主節點！"
+
+msgid "Socks switch detection: Port [%s] Number of backup nodes: %s"
+msgstr "Socks 切換檢測：連接埠 [%s] 後備節點數量：%s"
+
+msgid "Restart dnsmasq service."
+msgstr "重新啟動 dnsmasq 服務。"
+
+msgid "Console Port: %s"
+msgstr "主控台連接埠：%s"
+
+msgid "Discard one obviously invalid node."
+msgstr "捨棄 1 個明顯無效的節點。"
+
+msgid "Entrance %s:%s"
+msgstr "入口 %s:%s"
+
+msgid "Node: %s:%s, Weight: %s"
+msgstr "節點：%s:%s，權重：%s"
+
+msgid "Unable to open the subscription/rule update lock. Exiting."
+msgstr "無法開啟訂閱／規則更新鎖，退出。"
+
+msgid "A subscription or rule update is already running. Skipping this request."
+msgstr "訂閱或規則更新正在執行，本次請求跳過。"
+
+msgid "Unable to acquire the update lock. Scheduled task failed."
+msgstr "無法取得更新鎖，排程任務失敗。"
+
+msgid "Subscription"
+msgstr "訂閱"
+
+msgid "Rule Update"
+msgstr "規則更新"
+
+msgid "Subscription/Rule Update"
+msgstr "訂閱／規則更新"
+
+msgid "[%s] is running; [%s] is queued and waiting..."
+msgstr "[%s] 正在執行，[%s] 已進入佇列等待…"
+
+msgid "Start updating the rules..."
+msgstr "開始更新規則…"
+
+msgid "Download file size verification error. Original file size: %sB. Downloaded file size: %sB."
+msgstr "下載檔案大小驗證錯誤。原始檔案大小：%sB。下載檔案大小：%sB。"
+
+msgid "%s SHA256 verification information is invalid. Update failed."
+msgstr "%s SHA256 驗證資訊無效，更新失敗。"
+
+msgid "%s file format verification failed. Update failed."
+msgstr "%s 檔案格式驗證失敗，更新失敗。"
+
+msgid "Downloaded file is empty or an error occurred while reading it."
+msgstr "下載的檔案為空或讀取檔案時發生錯誤。"
+
+msgid "%s Start updating..."
+msgstr "%s 開始更新…"
+
+msgid "%s version is the same and does not need to be updated."
+msgstr "%s 版本一致，無需更新。"
+
+msgid "%s an error occurred during the file download process. Please try downloading again."
+msgstr "%s 下載檔案過程出錯，嘗試重新下載。"
+
+msgid "%s an error occurred while downloading the file. Please check your network or the download link and try again!"
+msgstr "%s 下載檔案過程出錯，請檢查網路或下載連結後重試！"
+
+msgid "%s update success."
+msgstr "%s 更新成功。"
+
+msgid "%s update failed, please try again later or change URL."
+msgstr "%s 更新失敗，請稍後再試或更換 URL。"
+
+msgid "%s update error!"
+msgstr "%s 更新發生錯誤！"
+
+msgid "Restart the service and apply the new rules."
+msgstr "重新啟動服務，套用新的規則。"
+
+msgid "The rules have been updated..."
+msgstr "規則更新完成…"
+
+msgid "Socks node list [%s]"
+msgstr "Socks 節點清單 [%s]"
+
+msgid "Backup node list"
+msgstr "備用節點清單"
+
+msgid "HAProxy node list [%s]"
+msgstr "HAProxy 節點清單 [%s]"
+
+msgid "ACL list [%s]"
+msgstr "存取控制清單 [%s]"
+
+msgid "Shunt [%s] node"
+msgstr "分流 [%s] 節點"
+
+msgid "Xray Load Balancing node [%s] list"
+msgstr "Xray 負載平衡節點 [%s] 清單"
+
+msgid "Xray Load Balancing node [%s] backup node"
+msgstr "Xray 負載平衡節點 [%s] 後備節點"
+
+msgid "Sing-Box URLTest node [%s] list"
+msgstr "Sing-Box URLTest 節點 [%s] 清單"
+
+msgid "Node [%s] preproxy node"
+msgstr "節點 [%s] 前置代理節點"
+
+msgid "Node [%s] landing node"
+msgstr "節點 [%s] 落地節點"
+
+msgid "Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings."
+msgstr "跳過 %s 節點，因未適配 %s 核心程式，或節點使用類型設定不正確。"
+
+msgid "Skip node: %s. Because Sing-Box does not support the %s protocol's %s transmission method, Xray needs to be used instead."
+msgstr "跳過節點：%s，因 Sing-Box 不支援 %s 協定的 %s 傳輸方式，需更換為 Xray。"
+
+msgid "%s unsupport SS %s plugin."
+msgstr "%s 不支援 SS %s 外掛程式。"
+
+msgid "Plugin options Incomplete."
+msgstr "外掛程式選項不完整。"
+
+msgid "Please replace %s to support %s transmission method."
+msgstr "請更換 %s 以支援 %s 傳輸方式。"
+
+msgid "Please replace Xray or Sing-Box to support more transmission methods in Shadowsocks."
+msgstr "請更換 Xray 或 Sing-Box，以支援 Shadowsocks 更多傳輸方式。"
+
+msgid "unsupport %s plugin."
+msgstr "不支援 %s 外掛程式。"
+
+msgid "Skip the %s node because the %s core program is not installed."
+msgstr "跳過 %s 節點，因未安裝 %s 核心程式。"
+
+msgid "%s type node subscriptions are not currently supported, skip this node."
+msgstr "暫時不支援 %s 類型的節點訂閱，跳過此節點。"
+
+msgid "Skipping %s node. This node URI format cannot be parsed."
+msgstr "跳過 %s 節點，該節點 URI 格式無法解析。"
+
+msgid "Update [%s]"
+msgstr "更新【%s】"
+
+msgid "Matching node:"
+msgstr "匹配節點："
+
+msgid "Matching node (priority %d):"
+msgstr "第 %d 匹配節點："
+
+msgid "Unable to find the best matching node, now replaced with:"
+msgstr "無法找到最匹配的節點，目前已更換為："
+
+msgid "No node information updates are available."
+msgstr "沒有可用的節點資訊更新。"
+
+msgid "Skip unknown types:"
+msgstr "跳過未知類型："
+
+msgid "Discard node: %s, Reason:"
+msgstr "捨棄節點：%s，原因："
+
+msgid "No usable binary was found."
+msgstr "找不到可使用的執行檔。"
+
+msgid "Discard filter nodes: %s type node %s"
+msgstr "捨棄篩選節點：%s 類型節點 %s"
+
+msgid "Parsing error, skip this node."
+msgstr "解析錯誤，跳過此節點。"
+
+msgid "Successfully resolved the [%s] node, number: %s"
+msgstr "成功解析【%s】節點，數量：%s"
+
+msgid "Get subscription content for [%s] is empty. This may be due to an invalid subscription address or a network problem. Please diagnose the issue!"
+msgstr "取得的【%s】訂閱內容為空，可能是訂閱位址無效，或是網路問題，請診斷！"
+
+msgid "Unable to acquire the stop lock. Exiting."
+msgstr "無法取得停止鎖，退出。"
+
+msgid "Failed or timed out waiting for subscription/rule updates. Restart cancelled."
+msgstr "等待訂閱／規則更新失敗或逾時，已取消重新啟動。"
+
+msgid "Start subscribing..."
+msgstr "開始訂閱…"
+
+msgid "Start subscribing: %s"
+msgstr "開始訂閱：%s"
+
+msgid "Subscription: [%s] No changes, no update required."
+msgstr "訂閱：【%s】沒有變化，無需更新。"
+
+msgid "Refresh subscription [%s] account usage and expiration information."
+msgstr "重新整理訂閱【%s】帳戶用量與到期時間資訊。"
+
+msgid "[%s] Subscription failed. This could be due to an invalid subscription address or a network issue. Please diagnose the problem! [%s]"
+msgstr "【%s】訂閱失敗，可能是訂閱位址無效，或是網路問題，請診斷！[%s]"
+
+msgid "An error occurred during subscription."
+msgstr "訂閱過程中發生錯誤。"
+
+msgid "Subscription complete..."
+msgstr "訂閱完成…"
+
+msgid "Subscription conversion: discard SS node %s, unsupported cipher: %s"
+msgstr "訂閱轉換：捨棄 SS 節點 %s，不支援的加密方式：%s"
+
+msgid "Subscription conversion: discard SS node %s, unsupported plugin: %s"
+msgstr "訂閱轉換：捨棄 SS 節點 %s，不支援的外掛程式：%s"
+
+msgid "Subscription conversion: discard Hysteria node %s, unsupported transport: %s"
+msgstr "訂閱轉換：捨棄 Hysteria 節點 %s，不支援的傳輸方式：%s"
+
+msgid "Subscription conversion: discard TUIC node %s, TUIC v4 is not supported."
+msgstr "訂閱轉換：捨棄 TUIC 節點 %s，不支援 TUIC v4。"
+
+msgid "Subscription conversion: discard TUIC node %s, authentication information is incomplete."
+msgstr "訂閱轉換：捨棄 TUIC 節點 %s，認證資訊不完整。"
+
+msgid "Subscription conversion: discard AnyTLS node %s, Sing-Box does not support AnyTLS + %s"
+msgstr "訂閱轉換：捨棄 AnyTLS 節點 %s，Sing-Box 不支援 AnyTLS + %s"
+
+msgid "Subscription conversion: discard Snell node %s, Sing-Box does not support Snell + %s"
+msgstr "訂閱轉換：捨棄 Snell 節點 %s，Sing-Box 不支援 Snell + %s"
+
+msgid "Subscription conversion: discard Snell node %s, Sing-Box does not support Snell versions below 4."
+msgstr "訂閱轉換：捨棄 Snell 節點 %s，Sing-Box 不支援低於 4 的 Snell 版本。"
+
+msgid "Subscription conversion: discard WireGuard node %s, the current core does not support AmneziaWG."
+msgstr "訂閱轉換：捨棄 WireGuard 節點 %s，目前核心不支援 AmneziaWG。"
+
+msgid "Subscription conversion: discard MASQUE node %s, the current core does not support h3-l4proxy transport."
+msgstr "訂閱轉換：捨棄 MASQUE 節點 %s，目前核心不支援 h3-l4proxy 傳輸。"
+
+msgid "Subscription conversion: skip a malformed node."
+msgstr "訂閱轉換：跳過格式錯誤的節點。"
+
+msgid "Subscription conversion: discard node %s, node information is incomplete."
+msgstr "訂閱轉換：捨棄節點 %s，節點資訊不完整。"
+
+msgid "Subscription conversion: discard node %s, invalid bandwidth format."
+msgstr "訂閱轉換：捨棄節點 %s，頻寬格式不正確。"
+
+msgid "Subscription conversion: discard unsupported node %s, node type: %s"
+msgstr "訂閱轉換：捨棄不支援的節點 %s，節點類型：%s"
+
+msgid "Subscription conversion: extracted node domain DNS: %s"
+msgstr "訂閱轉換：已擷取節點網域 DNS：%s"
+
+msgid "Subscription conversion: YAML parsing failed: %s"
+msgstr "訂閱轉換：YAML 解析失敗：%s"
+
+msgid "Subscription conversion: Clash subscription detected, converting..."
+msgstr "訂閱轉換：檢測到 Clash 訂閱，正在轉換…"
+
+msgid "Subscription conversion: discard node %s, conversion failed."
+msgstr "訂閱轉換：捨棄節點 %s，轉換失敗。"
