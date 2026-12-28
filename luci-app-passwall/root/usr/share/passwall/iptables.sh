@@ -1560,15 +1560,16 @@ gen_include() {
 			${MY_PATH} update_lan_sets
 			${MY_PATH} update_wan_sets
 
-			mangle_output_psw=\$(${ipt}-save -t mangle | grep "PSW" | grep "mangle\-OUTPUT\-PSW" | sed "s#-A OUTPUT ##g")
-			$ipt-save -c | grep -v "PSW" | $ipt-restore -c
-			$ipt-restore -n <<-EOT
+			mangle_output_psw='$(${ipt}-save -t mangle | grep "PSW" | grep "mangle\-OUTPUT\-PSW" | sed "s#-A OUTPUT ##g")'
+			$ipt-save -c | grep -v "PSW" | $ipt-restore -w -c || return 1
+			$ipt-restore -w -n <<-EOT || return 1
 			$(extract_rules 4 nat)
 			$(extract_rules 4 mangle)
 			$(extract_rules 4 filter)
 			EOT
 
-			echo "\${mangle_output_psw}" | while read line; do
+			printf '%s\n' "\${mangle_output_psw}" | while read -r line; do
+				[ -n "\${line}" ] || continue
 				\$(${MY_PATH} insert_rule_before "$ipt_m" "OUTPUT" "mwan3" "\${line}")
 			done
 			$ipt_n -I OUTPUT $(comment "PSW_DIRECT") -m owner --gid-owner $DIRECT_GID -j RETURN
@@ -1585,15 +1586,16 @@ gen_include() {
 	local __ip6t=""
 	[ -n "${ip6t}" ] && {
 		__ip6t=$(cat <<- EOF
-			mangle_output_psw=\$(${ip6t}-save -t mangle | grep "PSW" | grep "mangle\-OUTPUT\-PSW" | sed "s#-A OUTPUT ##g")
-			$ip6t-save -c | grep -v "PSW" | $ip6t-restore -c
-			$ip6t-restore -n <<-EOT
+			mangle_output_psw='$(${ip6t}-save -t mangle | grep "PSW" | grep "mangle\-OUTPUT\-PSW" | sed "s#-A OUTPUT ##g")'
+			$ip6t-save -c | grep -v "PSW" | $ip6t-restore -w -c || return 1
+			$ip6t-restore -w -n <<-EOT || return 1
 			$(extract_rules 6 nat)
 			$(extract_rules 6 mangle)
 			$(extract_rules 6 filter)
 			EOT
 
-			echo "\${mangle_output_psw}" | while read line; do
+			printf '%s\n' "\${mangle_output_psw}" | while read -r line; do
+				[ -n "\${line}" ] || continue
 				\$(${MY_PATH} insert_rule_before "$ip6t_m" "OUTPUT" "mwan3" "\${line}")
 			done
 			$ip6t_n -I OUTPUT $(comment "PSW_DIRECT") -m owner --gid-owner $DIRECT_GID -j RETURN
