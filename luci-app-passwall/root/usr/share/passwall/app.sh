@@ -1113,7 +1113,7 @@ start_dns() {
 			{ [ "$TCP_PROXY_MODE" = "disable" ] || [ "$UDP_PROXY_MODE" = "disable" ]; }; then
 			[ "$(config_n_get "$acl_section" mode 1)" = "0" ] && continue
 			acl_node=$(config_n_get "$acl_section" node)
-			[ "$acl_node" = "default" ] || [ "$acl_node" = "$NODE" ] || [ "$(config_n_get "$acl_section" use_global_config 0)" = "1" ] || continue
+			[ "$acl_node" = "default" ] || [ "$(config_n_get "$acl_section" use_global_config 0)" = "1" ] || continue
 			tcp_ports=$(config_n_get "$acl_section" tcp_no_redir_ports "$TCP_NO_REDIR_PORTS")
 			udp_ports=$(config_n_get "$acl_section" udp_no_redir_ports "$UDP_NO_REDIR_PORTS")
 			need_shunt_rules "$TCP_PROXY_MODE" "$UDP_PROXY_MODE" "$tcp_ports" "$udp_ports" && use_shunt_rules=1
@@ -1517,12 +1517,9 @@ acl_app() {
 
 			[ -n "$node" ] && {
 				local GLOBAL_NODE=$(get_cache_var "ACL_GLOBAL_node")
-				[ -n "${GLOBAL_NODE}" ] && {
-					local GLOBAL_redir_port=$(get_cache_var "ACL_GLOBAL_redir_port")
-					[ "$node" = "${GLOBAL_NODE}" ] && node="default"
-				}
 				if [ "$node" = "default" ]; then
 					if [ -n "${GLOBAL_NODE}" ]; then
+						local GLOBAL_redir_port=$(get_cache_var "ACL_GLOBAL_redir_port")
 						set_cache_var "ACL_${sid}_node" "${GLOBAL_NODE}"
 						set_cache_var "ACL_${sid}_redir_port" "${GLOBAL_redir_port}"
 						set_cache_var "ACL_${sid}_dns_port" "${DNS_REDIRECT_PORT:-${GLOBAL_DNSMASQ_PORT}}"

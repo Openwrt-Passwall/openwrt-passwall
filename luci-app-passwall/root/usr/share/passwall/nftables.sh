@@ -209,17 +209,16 @@ dns_nftsets_need_interval() {
 	[ "$ENABLED_DEFAULT_ACL" = "1" ] && [ "$DNS_SHUNT" = "chinadns-ng" ] && return 0
 	[ "$ENABLED_ACLS" = "1" ] && [ -n "$(first_type chinadns-ng)" ] || return 1
 
-	local config section node global_node tcp_ports udp_ports
+	local config section node tcp_ports udp_ports
 	# Keep the interval format if we cannot read the ACL configuration.
 	config=$(uci -q show "$CONFIG") || return 0
-	global_node=$(get_cache_var "ACL_GLOBAL_node")
 	# Like acl_app(), only consider ACLs with their own DNS instance.
 	for section in $(printf '%s\n' "$config" | awk -F '[.=]' 'NF == 3 && $3 == "acl_rule" { print $2 }'); do
 		[ "$(config_n_get "$section" enabled)" = "1" ] || continue
 		[ "$(config_n_get "$section" dns_shunt)" = "chinadns-ng" ] || continue
 		[ "$(config_n_get "$section" use_global_config 0)" != "1" ] || continue
 		node=$(config_n_get "$section" node)
-		[ -n "$node" ] && [ "$node" != "default" ] && [ "$node" != "$global_node" ] || continue
+		[ -n "$node" ] && [ "$node" != "default" ] || continue
 		case "$(config_get_type "$node")" in
 			nodes|socks) ;;
 			*) continue ;;
@@ -327,6 +326,7 @@ load_acl() {
 			[ "$tcp_redir_ports" = "default" ] && tcp_redir_ports=$TCP_REDIR_PORTS
 			[ "$udp_redir_ports" = "default" ] && udp_redir_ports=$UDP_REDIR_PORTS
 
+			[ "$node" = "default" ] && use_global_config=1
 			[ -n "$(get_cache_var "ACL_${sid}_node")" ] && node=$(get_cache_var "ACL_${sid}_node")
 			[ -n "$(get_cache_var "ACL_${sid}_redir_port")" ] && {
 				tcp_port=$(get_cache_var "ACL_${sid}_redir_port")
@@ -335,10 +335,7 @@ load_acl() {
 			[ -n "$(get_cache_var "ACL_${sid}_dns_port")" ] && dns_redirect_port=$(get_cache_var "ACL_${sid}_dns_port")
 			[ -n "$(get_cache_var "ACL_${sid}_fakedns")" ] && use_fakedns=$(get_cache_var "ACL_${sid}_fakedns")
 
-			([ -n "$node" ] && ([ "$node" = "default" ] || [ "$node" = "$NODE" ])) && {
-				use_global_config=1
-				unset node
-			}
+			[ "$use_global_config" = "1" ] && unset node
 
 			[ -n "$node" ] && {
 				if [ "$(config_get_type $node)" = "socks" ]; then

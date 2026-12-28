@@ -258,11 +258,10 @@ function get_redir_log()
 
 	local name = "global"
 	if id and id ~= "default" then
-		local global_node = api.get_cache_var("ACL_GLOBAL_node") or uci_get("@global[0]", "node") or "nil"
 		local acl_node = uci_get(id, "node") or "nil"
 		local use_global_config = uci_get(id, "use_global_config") == "1"
 		local global_enabled = uci_get("@global[0]", "enabled") == "1"
-		if (use_global_config or acl_node == global_node) and global_enabled then
+		if (use_global_config or acl_node == "default") and global_enabled then
 			path = api.TMP_PATH .. "/acl/default"
 			if uci_get("@global[0]", "log_node") ~= "1" then
 				alert("The access control node is the same as the global node. Please enable global logging.")
@@ -298,10 +297,9 @@ function get_chinadns_log()
 	local flag = http.formvalue("flag")
 	local path = api.TMP_PATH .. "/acl/" .. flag .. "/chinadns_ng.log"
 	if flag ~= "default" then
-		local global_node = api.get_cache_var("ACL_GLOBAL_node") or uci_get("@global[0]", "node") or "nil"
 		local acl_node = uci_get(flag, "node") or "nil"
 		local use_global_config = uci_get(flag, "use_global_config") == "1"
-		if (use_global_config or acl_node == global_node) and uci_get("@global[0]", "enabled") == "1" then
+		if (use_global_config or acl_node == "default") and uci_get("@global[0]", "enabled") == "1" then
 			path = api.TMP_PATH .. "/acl/default/chinadns_ng.log"
 			if uci_get("@global[0]", "log_chinadns_ng") ~= "1" then
 				http.prepare_content("text/html; charset=utf-8")

@@ -197,7 +197,6 @@ o = s:taboption("Main", ListValue, "node", "<a style='color: red'>" .. translate
 o.group = {}
 o:depends({ _hide_node_option = false, use_global_config = false })
 o.template = m:template_path("/cbi/nodes_listvalue")
-o.description = translate("Use global configuration when using the global node.")
 
 current_node_id = m:get(arg[1], "node")
 local node_value = s.fields["node"]:formvalue(s.section)
@@ -214,11 +213,7 @@ o = s:taboption("Main", HideValue, "_acl_node_bool", "")
 o:depends({ node = "", ['!reverse'] = true })
 
 o = s:taboption("Main", HideValue, "_diff_global_node", "")
-if NODE ~= "" then
-	o:depends({ node = NODE, ['!reverse'] = true })
-else
-	o:depends({ _acl_node_bool = "1" })
-end
+o:depends({ _acl_node_bool = "1" })
 
 ---- TCP Proxy Drop Ports
 local TCP_PROXY_DROP_PORTS = m:get("@global_forwarding[0]", "tcp_proxy_drop_ports")

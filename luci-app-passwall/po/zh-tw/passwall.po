@@ -1142,9 +1142,6 @@ msgstr "存取控制"
 msgid "ACLs is a tools which used to designate specific IP proxy mode."
 msgstr "存取控制清單是用於指定特定 IP 代理模式的工具。"
 
-msgid "Use global configuration when using the global node."
-msgstr "與全域節點相同時，將使用全域設定。"
-
 msgid "Example:"
 msgstr "例："
 
