@@ -149,7 +149,7 @@ insert_rule_after() {
 
 RULE_LAST_INDEX() {
 	[ $# -ge 3 ] || {
-		echolog "索引列举方式不正确（iptables），终止执行！"
+		log_i18n 1 "Incorrect index listing method (%s), execution terminated!" "iptables"
 		return 1
 	}
 	local ipt_tmp="${1}"; shift
@@ -191,7 +191,7 @@ get_jump_ipt() {
 }
 
 load_acl() {
-	{ [ "$ENABLED_ACLS" = "1" ] || { [ "$ENABLED_DEFAULT_ACL" = "1" ] && [ "$CLIENT_PROXY" = "1" ]; }; } && echolog "  - 访问控制："
+	{ [ "$ENABLED_ACLS" = "1" ] || { [ "$ENABLED_DEFAULT_ACL" = "1" ] && [ "$CLIENT_PROXY" = "1" ]; }; } && log_i18n 1 "Access Control:"
 	[ "$ENABLED_ACLS" = 1 ] && {
 		acl_app
 		for sid in $(ls -F ${TMP_ACL_PATH} | grep '/$' | awk -F '/' '{print $1}' | grep -v 'default'); do
@@ -238,7 +238,7 @@ load_acl() {
 
 			[ -n "$node" ] && {
 				if [ "$(config_get_type $node)" = "socks" ]; then
-					node_remark="Socks 配置($(config_n_get $node port) 端口)"
+					node_remark="$(i18n "Socks configuration (port %s)" "$(config_n_get $node port)")"
 				else
 					node_remark=$(config_n_get $node remarks)
 				fi
@@ -249,7 +249,7 @@ load_acl() {
 
 			[ "${use_global_config}" = "1" ] && {
 				if [ "$(config_get_type $NODE)" = "socks" ]; then
-					node_remark="Socks 配置($(config_n_get "$NODE" port) 端口)"
+					node_remark="$(i18n "Socks configuration (port %s)" "$(config_n_get "$NODE" port)")"
 				else
 					node_remark=$(config_n_get $NODE remarks)
 				fi
@@ -294,45 +294,45 @@ load_acl() {
 					[ -z "${device}" ] && [ -d "/sys/class/net/${interface}" ] && device="${interface}"
 					[ -z "${device}" ] && device="${interface}"
 					_ipt_source="-i ${device} "
-					msg="源接口【${device}】，"
+					msg="$(i18n "Source iface [%s]," "${device}")"
 				else
-					msg="源接口【所有】，"
+					msg="$(i18n "Source iface [%s]," "$(i18n "All")")"
 				fi
 				if [ -n "$(echo ${i} | grep '^iprange:')" ]; then
 					_iprange=$(echo ${i} | sed 's#iprange:##g')
 					_ipt_source=$(factor ${_iprange} "${_ipt_source}-m iprange --src-range")
-					msg="${msg}IP range【${_iprange}】，"
+					msg="${msg}$(i18n "IP range [%s]," "${_iprange}")"
 					_ipv4="1"
 					unset _iprange
 				elif [ -n "$(echo ${i} | grep '^ipset:')" ]; then
 					_ipset=$(echo ${i} | sed 's#ipset:##g')
-					msg="${msg}IPset【${_ipset}】，"
+					msg="${msg}IPset$(i18n "[%s]," "${_ipset}")"
 					ipset -q list ${_ipset} >/dev/null
 					if [ $? -eq 0 ]; then
 						_ipt_source="${_ipt_source}-m set --match-set ${_ipset} src"
 						unset _ipset
 					else
-						echolog "  - 【$remarks】，${msg}不存在，忽略。"
+						log 2 "$(i18n "[%s]," "${remarks}")${msg}$(i18n "Does not exist, ignore.")"
 						unset _ipset
 						continue
 					fi
 				elif [ -n "$(echo ${i} | grep '^ip:')" ]; then
 					_ip=$(echo ${i} | sed 's#ip:##g')
 					_ipt_source=$(factor ${_ip} "${_ipt_source}-s")
-					msg="${msg}IP【${_ip}】，"
+					msg="${msg}IP$(i18n "[%s]," "${_ip}")"
 					_ipv4="1"
 					unset _ip
 				elif [ -n "$(echo ${i} | grep '^mac:')" ]; then
 					_mac=$(echo ${i} | sed 's#mac:##g')
 					_ipt_source=$(factor ${_mac} "${_ipt_source}-m mac --mac-source")
-					msg="${msg}MAC【${_mac}】，"
+					msg="${msg}MAC$(i18n "[%s]," "${_mac}")"
 					unset _mac
 				elif [ -n "$(echo ${i} | grep '^any')" ]; then
-					msg="${msg}所有设备，"
+					msg="${msg}$(i18n "All device,")"
 				else
 					continue
 				fi
-				msg="【$remarks】，${msg}"
+				msg="$(i18n "[%s]," "${remarks}")${msg}"
 
 				ipt_tmp=$ipt_n
 				[ -n "${is_tproxy}" ] && ipt_tmp=$ipt_m
@@ -341,11 +341,11 @@ load_acl() {
 					if ! has_1_65535 "$tcp_no_redir_ports"; then
 						[ "$_ipv4" != "1" ] && add_port_rules "$ip6t_m -A PSW $(comment "$remarks") ${_ipt_source} -p tcp" $tcp_no_redir_ports "-j RETURN" 2>/dev/null
 						add_port_rules "$ipt_tmp -A PSW $(comment "$remarks") ${_ipt_source} -p tcp" $tcp_no_redir_ports "-j RETURN"
-						echolog "     - ${msg}不代理 TCP 端口[${tcp_no_redir_ports}]"
+						log 2 "${msg}$(i18n "not proxy %s port [%s]" "TCP" "${tcp_no_redir_ports}")"
 					else
 						#结束时会return，无需加多余的规则。
 						unset tcp_port
-						echolog "     - ${msg}不代理所有 TCP 端口"
+						log 2 "${msg}$(i18n "not proxy all %s" "TCP")"
 					fi
 				}
 
@@ -353,11 +353,11 @@ load_acl() {
 					if ! has_1_65535 "$udp_no_redir_ports"; then
 						[ "$_ipv4" != "1" ] && add_port_rules "$ip6t_m -A PSW $(comment "$remarks") ${_ipt_source} -p udp" $udp_no_redir_ports "-j RETURN" 2>/dev/null
 						add_port_rules "$ipt_m -A PSW $(comment "$remarks") ${_ipt_source} -p udp" $udp_no_redir_ports "-j RETURN"
-						echolog "     - ${msg}不代理 UDP 端口[${udp_no_redir_ports}]"
+						log 2 "${msg}$(i18n "not proxy %s port [%s]" "UDP" "${udp_no_redir_ports}")"
 					else
 						#结束时会return，无需加多余的规则。
 						unset udp_port
-						echolog "     - ${msg}不代理所有 UDP 端口"
+						log 2 "${msg}$(i18n "not proxy all %s" "UDP")"
 					fi
 				}
 
@@ -421,7 +421,7 @@ load_acl() {
 					$ip6t_n -A PSW_DNS $(comment "$remarks") -p udp ${_ipt_source} --dport 53 -j REDIRECT --to-ports ${dns_redirect} 2>/dev/null
 					$ipt_n -A PSW_DNS $(comment "$remarks") -p tcp ${_ipt_source} --dport 53 -j REDIRECT --to-ports ${dns_redirect}
 					$ip6t_n -A PSW_DNS $(comment "$remarks") -p tcp ${_ipt_source} --dport 53 -j REDIRECT --to-ports ${dns_redirect} 2>/dev/null
-					[ -z "$(get_cache_var "ACL_${sid}_default")" ] && echolog "     - ${msg}节点不同于全局配置，DNS 重定向到专用服务器[${dns_redirect}]"
+					[ -z "$(get_cache_var "ACL_${sid}_default")" ] && log 2 "${msg}$(i18n "DNS will redirected to the dedicated DNS server [%s]." "${dns_redirect}")"
 				fi
 
 				[ -n "$tcp_port" ] || [ -n "$udp_port" ] && {
@@ -447,7 +447,7 @@ load_acl() {
 						[ "${chn_list}" != "0" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p tcp ${_ipt_source}" $tcp_proxy_drop_ports "$(dst $IPSET_CHN) $(get_jump_ipt ${chn_list} "-j MARK --set-mark 88")"
 						[ "${use_shunt_node}" = "1" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p tcp ${_ipt_source}" $tcp_proxy_drop_ports "$(dst $shunt_set_name) -j MARK --set-mark 88"
 						[ "${tcp_proxy_mode}" != "disable" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p tcp ${_ipt_source}" $tcp_proxy_drop_ports "-j MARK --set-mark 88"
-						echolog "     - ${msg}屏蔽代理 TCP 端口[${tcp_proxy_drop_ports}]"
+						log_i18n 5 "%sBlock proxied %s ports [%s]" "${msg}" "TCP" "${tcp_proxy_drop_ports}"
 					}
 
 					[ "$udp_proxy_drop_ports" != "disable" ] && {
@@ -465,7 +465,7 @@ load_acl() {
 						[ "${chn_list}" != "0" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p udp ${_ipt_source}" $udp_proxy_drop_ports "$(dst $IPSET_CHN) $(get_jump_ipt ${chn_list} "-j MARK --set-mark 88")"
 						[ "${use_shunt_node}" = "1" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p udp ${_ipt_source}" $udp_proxy_drop_ports "$(dst $shunt_set_name) -j MARK --set-mark 88"
 						[ "${udp_proxy_mode}" != "disable" ] && add_port_rules "$ipt_m -A PSW $(comment "$remarks") -p udp ${_ipt_source}" $udp_proxy_drop_ports "-j MARK --set-mark 88"
-						echolog "     - ${msg}屏蔽代理 UDP 端口[${udp_proxy_drop_ports}]"
+						log_i18n 5 "%sBlock proxied %s ports [%s]" "${msg}" "UDP" "${udp_proxy_drop_ports}"
 					}
 
 					$ipt_m -A PSW $(comment "$remarks") ${_ipt_source} -m mark --mark 88 -j ACCEPT 2>/dev/null
@@ -476,7 +476,7 @@ load_acl() {
 
 				[ -n "$tcp_port" ] && {
 					if [ -n "${tcp_proxy_mode}" ]; then
-						msg2="${msg}代理 TCP 使用节点[$node_remark]"
+						msg2="${msg}$(i18n "Use the %s node [%s]" "TCP" "$node_remark")"
 						if [ -n "${is_tproxy}" ]; then
 							msg2="${msg2}(TPROXY:${tcp_port})"
 							ipt_tmp=$ipt_m
@@ -522,9 +522,9 @@ load_acl() {
 							$ip6t_m -A PSW $(comment "$remarks") -p tcp ${_ipt_source} $(REDIRECT $tcp_port TPROXY) 2>/dev/null
 						}
 					else
-						msg2="${msg}不代理 TCP"
+						msg2="$(i18n "%sBypass the proxy for %s" "${msg}" "TCP")"
 					fi
-					echolog "     - ${msg2}"
+					log 2 "${msg2}"
 				}
 
 				[ "$_ipv4" != "1" ] && $ip6t_m -A PSW $(comment "$remarks") ${_ipt_source} -p tcp -j RETURN 2>/dev/null
@@ -532,7 +532,7 @@ load_acl() {
 
 				[ -n "$udp_port" ] && {
 					if [ -n "${udp_proxy_mode}" ]; then
-						msg2="${msg}代理 UDP 使用节点[$node_remark]"
+						msg2="${msg}$(i18n "Use the %s node [%s]" "UDP" "$node_remark")"
 						msg2="${msg2}(TPROXY:${udp_port})"
 
 						[ "${use_fakedns}" = "1" ] && $ipt_m -A PSW $(comment "$remarks") -p udp ${_ipt_source} -d $FAKE_IP -j PSW_RULE
@@ -553,9 +553,9 @@ load_acl() {
 							$ip6t_m -A PSW $(comment "$remarks") -p udp ${_ipt_source} $(REDIRECT $udp_port TPROXY) 2>/dev/null
 						}
 					else
-						msg2="${msg}不代理 UDP"
+						msg2="$(i18n "%sBypass the proxy for %s" "${msg}" "UDP")"
 					fi
-					echolog "     - ${msg2}"
+					log 2 "${msg2}"
 				}
 				[ "$_ipv4" != "1" ] && $ip6t_m -A PSW $(comment "$remarks") ${_ipt_source} -p udp -j RETURN 2>/dev/null
 				$ipt_m -A PSW $(comment "$remarks") ${_ipt_source} -p udp -j RETURN
@@ -567,7 +567,7 @@ load_acl() {
 	}
 
 	[ "$ENABLED_DEFAULT_ACL" = 1 ] && [ "$CLIENT_PROXY" = 1 ] && {
-		msg="【默认】，"
+		msg="$(i18n "[Default],") "
 		local ipt_tmp=$ipt_n
 		[ -n "${is_tproxy}" ] && ipt_tmp=$ipt_m
 
@@ -575,10 +575,10 @@ load_acl() {
 			add_port_rules "$ip6t_m -A PSW $(comment "默认") -p tcp" $TCP_NO_REDIR_PORTS "-j RETURN"
 			add_port_rules "$ipt_tmp -A PSW $(comment "默认") -p tcp" $TCP_NO_REDIR_PORTS "-j RETURN"
 			if ! has_1_65535 "$TCP_NO_REDIR_PORTS"; then
-				echolog "     - ${msg}不代理 TCP 端口[${TCP_NO_REDIR_PORTS}]"
+				log 2 "${msg}$(i18n "not proxy %s port [%s]" "TCP" "${TCP_NO_REDIR_PORTS}")"
 			else
 				unset TCP_PROXY_MODE
-				echolog "     - ${msg}不代理所有 TCP 端口"
+				log 2 "${msg}$(i18n "not proxy all %s" "TCP")"
 			fi
 		}
 
@@ -586,10 +586,10 @@ load_acl() {
 			add_port_rules "$ip6t_m -A PSW $(comment "默认") -p udp" $UDP_NO_REDIR_PORTS "-j RETURN"
 			add_port_rules "$ipt_m -A PSW $(comment "默认") -p udp" $UDP_NO_REDIR_PORTS "-j RETURN"
 			if ! has_1_65535 "$UDP_NO_REDIR_PORTS"; then
-				echolog "     - ${msg}不代理 UDP 端口[${UDP_NO_REDIR_PORTS}]"
+				log 2 "${msg}$(i18n "not proxy %s port [%s]" "UDP" "${UDP_NO_REDIR_PORTS}")"
 			else
 				unset UDP_PROXY_MODE
-				echolog "     - ${msg}不代理所有 UDP 端口"
+				log 2 "${msg}$(i18n "not proxy all %s" "UDP")"
 			fi
 		}
 
@@ -611,7 +611,7 @@ load_acl() {
 			$ipt_n -A PSW_DNS $(comment "默认") -p tcp --dport 53 -j REDIRECT --to-ports ${DNS_REDIRECT}
 			$ip6t_n -A PSW_DNS $(comment "默认") -p tcp --dport 53 -j REDIRECT --to-ports ${DNS_REDIRECT} 2>/dev/null
 			[ "$DNS_REDIRECT" = "53" ] || {
-				echolog "     - ${msg}DNS 重定向到专用服务器[${DNS_REDIRECT}]"
+				log 2 "${msg}$(i18n "DNS will redirected to the dedicated DNS server [%s]." "${DNS_REDIRECT}")"
 			}
 		fi
 
@@ -638,7 +638,7 @@ load_acl() {
 				[ "${CHN_LIST}" != "0" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p tcp" $TCP_PROXY_DROP_PORTS "$(dst $IPSET_CHN) $(get_jump_ipt ${CHN_LIST} "-j MARK --set-mark 88")"
 				[ "${USE_SHUNT_NODE}" = "1" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p tcp" $TCP_PROXY_DROP_PORTS "$(dst $IPSET_SHUNT) -j MARK --set-mark 88"
 				[ "${TCP_PROXY_MODE}" != "disable" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p tcp" $TCP_PROXY_DROP_PORTS "-j MARK --set-mark 88"
-				echolog "     - ${msg}屏蔽代理 TCP 端口[${TCP_PROXY_DROP_PORTS}]"
+				log_i18n 5 "%sBlock proxied %s ports [%s]" "${msg}" "TCP" "${TCP_PROXY_DROP_PORTS}"
 			}
 
 			[ "$UDP_PROXY_DROP_PORTS" != "disable" ] && {
@@ -656,7 +656,7 @@ load_acl() {
 				[ "${CHN_LIST}" != "0" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p udp" $UDP_PROXY_DROP_PORTS "$(dst $IPSET_CHN) $(get_jump_ipt ${CHN_LIST} "-j MARK --set-mark 88")"
 				[ "${USE_SHUNT_NODE}" = "1" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p udp" $UDP_PROXY_DROP_PORTS "$(dst $IPSET_SHUNT) -j MARK --set-mark 88"
 				[ "${UDP_PROXY_MODE}" != "disable" ] && add_port_rules "$ipt_m -A PSW $(comment "默认") -p udp" $UDP_PROXY_DROP_PORTS "-j MARK --set-mark 88"
-				echolog "     - ${msg}屏蔽代理 UDP 端口[${UDP_PROXY_DROP_PORTS}]"
+				log_i18n 5 "%sBlock proxied %s ports [%s]" "${msg}" "UDP" "${UDP_PROXY_DROP_PORTS}"
 			}
 
 			$ipt_m -A PSW $(comment "默认") -m mark --mark 88 -j ACCEPT 2>/dev/null
@@ -669,9 +669,9 @@ load_acl() {
 		if [ -n "${TCP_PROXY_MODE}" ]; then
 			[ -n "$NODE" ] && {
 				if [ "$(config_get_type $NODE)" = "socks" ]; then
-					msg2="${msg}代理 TCP 使用节点[Socks 配置($(config_n_get $NODE port) 端口)]"
+					msg2="${msg}$(i18n "Use the %s node [%s]" "TCP" "$(i18n "Socks configuration (port %s)" "$(config_n_get $NODE port)")")"
 				else
-					msg2="${msg}代理 TCP 使用节点[$(config_n_get $NODE remarks)]"
+					msg2="${msg}$(i18n "Use the %s node [%s]" "TCP" "$(config_n_get $NODE remarks)")"
 				fi
 				if [ -n "${is_tproxy}" ]; then
 					msg2="${msg2}(TPROXY:${REDIR_PORT})"
@@ -717,7 +717,7 @@ load_acl() {
 					$ip6t_m -A PSW $(comment "默认") -p tcp $(REDIRECT $REDIR_PORT TPROXY)
 				}
 
-				echolog "     - ${msg2}"
+				log 2 "${msg2}"
 			}
 		fi
 		$ipt_n -A PSW $(comment "默认") -p tcp -j RETURN
@@ -728,9 +728,9 @@ load_acl() {
 		if [ -n "${UDP_PROXY_MODE}" ]; then
 			[ -n "$NODE" ] && {
 				if [ "$(config_get_type $NODE)" = "socks" ]; then
-					msg2="${msg}代理 UDP 使用节点[Socks 配置($(config_n_get $NODE port) 端口)](TPROXY:${REDIR_PORT})"
+					msg2="${msg}$(i18n "Use the %s node [%s]" "UDP" "$(i18n "Socks configuration (port %s)" "$(config_n_get $NODE port)")")(TPROXY:${REDIR_PORT})"
 				else
-					msg2="${msg}代理 UDP 使用节点[$(config_n_get $NODE remarks)](TPROXY:${REDIR_PORT})"
+					msg2="${msg}$(i18n "Use the %s node [%s]" "UDP" "$(config_n_get $NODE remarks)")(TPROXY:${REDIR_PORT})"
 				fi
 
 				[ "${USE_FAKEDNS}" = "1" ] && $ipt_m -A PSW $(comment "默认") -p udp -d $FAKE_IP -j PSW_RULE
@@ -751,7 +751,7 @@ load_acl() {
 					$ip6t_m -A PSW $(comment "默认") -p udp $(REDIRECT $REDIR_PORT TPROXY)
 				}
 
-				echolog "     - ${msg2}"
+				log 2 "${msg2}"
 			}
 		fi
 		$ipt_m -A PSW $(comment "默认") -p udp -j RETURN
@@ -765,7 +765,7 @@ filter_haproxy() {
 		local ip=$(get_host_ip "ipv4" "$(echo $item | awk -F ":" '{print $1}')" 1)
 		[ -n "$ip" ] && ! echo "$ip" | grep -Eq "$EXCLUDE_VPSIP" && ipset -q add $IPSET_VPS $ip
 	done
-	echolog "  - [$?]加入负载均衡节点IP到ipset[$IPSET_VPS]直连完成"
+	log_i18n 1 "Add node to the load balancer is directly connected to %s[%s]." "ipset" "$IPSET_VPS"
 }
 
 filter_vpsip() {
@@ -773,12 +773,12 @@ filter_vpsip() {
 	local ipv4_addrs=$(echo "$vps_addrs" | grep -Eo "$IPv4_REGEX")
 	[ -n "$ipv4_addrs" ] && {
 		echo "$ipv4_addrs" | sed "s/^/add $IPSET_VPS /" | awk '1; END{print "COMMIT"}' | ipset -! -R
-		echolog "  - [$?]加入所有IPv4节点服务器IP到ipset[$IPSET_VPS]直连完成"
+		log_i18n 1 "Add all %s nodes to %s[%s] direct connection complete." "IPv4" "ipset" "$IPSET_VPS"
 	}
 	local ipv6_addrs=$(echo "$vps_addrs" | grep -Eo "$IPv6_REGEX")
 	[ -n "$ipv6_addrs" ] && {
 		echo "$ipv6_addrs" | sed "s/^/add $IPSET_VPS6 /" | awk '1; END{print "COMMIT"}' | ipset -! -R
-		echolog "  - [$?]加入所有IPv6节点服务器IP到ipset[$IPSET_VPS6]直连完成"
+		log_i18n 1 "Add all %s nodes to %s[%s] direct connection complete." "IPv6" "ipset" "$IPSET_VPS6"
 	}
 }
 
@@ -854,7 +854,7 @@ update_wan_sets() {
 			[ "$log" = "log" ] && {
 				local wan_ip
 				for wan_ip in $WAN_IP; do
-					echolog "  - [$?]加入WAN IPv4到ipset[$IPSET_WAN]：${wan_ip}"
+					log_i18n 2 "[%s] Added WAN %s to %s [%s]: %s" "$?" "IPv4" "ipset" "$IPSET_WAN" "${wan_ip}"
 				done
 			}
 		}
@@ -868,7 +868,7 @@ update_wan_sets() {
 			[ "$log" = "log" ] && {
 				local wan6_ip
 				for wan6_ip in $WAN6_IP; do
-					echolog "  - [$?]加入WAN IPv6到ipset[$IPSET_WAN6]：${wan6_ip}"
+					log_i18n 2 "[%s] Added WAN %s to %s [%s]: %s" "$?" "IPv6" "ipset" "$IPSET_WAN6" "${wan6_ip}"
 				done
 			}
 		}
@@ -908,7 +908,7 @@ add_firewall_rule() {
 	if [ "$BYPASS_NODE" = "0" ]; then
 		local IPSET_VPS=psw_isp_dns IPSET_VPS6=psw_isp_dns6
 	fi
-	echolog "开始加载 iptables 防火墙规则..."
+	log_i18n 0 "Starting to load %s firewall rules..." "iptables"
 	set_tproxy_sysctl
 	ipset -! create $IPSET_LOCAL nethash maxelem 1048576
 	ipset -! create $IPSET_WAN nethash maxelem 1048576
@@ -971,7 +971,7 @@ add_firewall_rule() {
 			if [ -n "$GEOIP_CODE" ]; then
 				get_geoip $GEOIP_CODE ipv4 | sed -e "s/^/add $IPSET_WHITE &/g" -e "s/$/ timeout 0/g" | ipset -! -R
 				get_geoip $GEOIP_CODE ipv6 | sed -e "s/^/add $IPSET_WHITE6 &/g" -e "s/$/ timeout 0/g" | ipset -! -R
-				echolog "  - [$?]解析并加入[直连列表] GeoIP 到 IPSET 完成"
+				log_i18n 2 "[%s] Parsed and added direct list GeoIP entries to %s." "$?" "IPSET"
 			fi
 		}
 	}
@@ -985,7 +985,7 @@ add_firewall_rule() {
 			if [ -n "$GEOIP_CODE" ]; then
 				get_geoip $GEOIP_CODE ipv4 | sed -e "s/^/add $IPSET_BLACK &/g" -e "s/$/ timeout 0/g" | ipset -! -R
 				get_geoip $GEOIP_CODE ipv6 | sed -e "s/^/add $IPSET_BLACK6 &/g" -e "s/$/ timeout 0/g" | ipset -! -R
-				echolog "  - [$?]解析并加入[代理列表] GeoIP 到 IPSET 完成"
+				log_i18n 2 "[%s] Parsed and added proxy list GeoIP entries to %s." "$?" "IPSET"
 			fi
 		}
 	}
@@ -999,7 +999,7 @@ add_firewall_rule() {
 			if [ -n "$GEOIP_CODE" ]; then
 				get_geoip $GEOIP_CODE ipv4 | sed -e "s/^/add $IPSET_BLOCK &/g" -e "s/$/ timeout 0/g" | ipset -! -R
 				get_geoip $GEOIP_CODE ipv6 | sed -e "s/^/add $IPSET_BLOCK6 &/g" -e "s/$/ timeout 0/g" | ipset -! -R
-				echolog "  - [$?]解析并加入[屏蔽列表] GeoIP 到 IPSET 完成"
+				log_i18n 2 "[%s] Parsed and added block list GeoIP entries to %s." "$?" "IPSET"
 			fi
 		}
 	}
@@ -1022,7 +1022,7 @@ add_firewall_rule() {
 		if [ -n "$GEOIP_CODE" ]; then
 			get_geoip $GEOIP_CODE ipv4 | sed -e "s/^/add $IPSET_SHUNT &/g" -e "s/$/ timeout 0/g" | ipset -! -R
 			get_geoip $GEOIP_CODE ipv6 | sed -e "s/^/add $IPSET_SHUNT6 &/g" -e "s/$/ timeout 0/g" | ipset -! -R
-			echolog "  - [$?]解析并加入[分流节点] GeoIP 到 IPSET 完成"
+			log_i18n 2 "[%s] Parsed and added shunt node GeoIP entries to %s." "$?" "IPSET"
 		fi
 	}
 
@@ -1045,7 +1045,7 @@ add_firewall_rule() {
 		#echolog "处理 ISP DNS 例外..."
 		for ispip in $ISP_DNS; do
 			ipset -! add $IPSET_VPS $ispip
-			echolog "  - [$?]追加ISP IPv4 DNS到ipset[$IPSET_VPS]：${ispip}"
+			log_i18n 1 "Add ISP %s DNS to the whitelist: %s" "IPv4" "${ispip}"
 		done
 	}
 
@@ -1053,7 +1053,7 @@ add_firewall_rule() {
 		#echolog "处理 ISP IPv6 DNS 例外..."
 		for ispip6 in $ISP_DNS6; do
 			ipset -! add $IPSET_VPS6 $ispip6
-			echolog "  - [$?]追加ISP IPv6 DNS到ipset[$IPSET_VPS6]：${ispip6}"
+			log_i18n 1 "Add ISP %s DNS to the whitelist: %s" "IPv6" "${ispip6}"
 		done
 	}
 
@@ -1139,11 +1139,11 @@ add_firewall_rule() {
 				$ipt_m -A PSW_OUTPUT -p udp -d ${dns_address} --dport ${dns_port:-53} -j RETURN
 				$ipt_m -A PSW_OUTPUT -p tcp -d ${dns_address} --dport ${dns_port:-53} -j RETURN
 				[ -z "${is_tproxy}" ] && $ipt_n -A PSW_OUTPUT -p tcp -d ${dns_address} --dport ${dns_port:-53} -j RETURN
-				echolog "  - [$?]追加直连DNS到iptables：${dns_address}:${dns_port:-53}"
+				log_i18n 1 "Add direct DNS to %s: %s" "iptables" "${dns_address}:${dns_port:-53}"
 			else
 				$ip6t_m -A PSW_OUTPUT -p udp -d ${dns_address} --dport ${dns_port:-53} -j RETURN
 				$ip6t_m -A PSW_OUTPUT -p tcp -d ${dns_address} --dport ${dns_port:-53} -j RETURN
-				echolog "  - [$?]追加直连DNS到iptables：[${dns_address}]:${dns_port:-53}"
+				log_i18n 1 "Add direct DNS to %s: %s" "ip6tables" "[${dns_address}]:${dns_port:-53}"
 			fi
 		done
 	}
@@ -1221,15 +1221,15 @@ add_firewall_rule() {
 			ipt_j="$(REDIRECT $REDIR_PORT)"
 		fi
 
-		msg="【路由器本机】，"
+		msg="$(i18n "[Local],")"
 		[ "$TCP_NO_REDIR_PORTS" != "disable" ] && {
 			add_port_rules "$ipt_tmp -A PSW_OUTPUT -p tcp" $TCP_NO_REDIR_PORTS "-j RETURN"
 			add_port_rules "$ip6t_m -A PSW_OUTPUT -p tcp" $TCP_NO_REDIR_PORTS "-j RETURN"
 			if ! has_1_65535 "$TCP_NO_REDIR_PORTS"; then
-				echolog "  - ${msg}不代理 TCP 端口[${TCP_NO_REDIR_PORTS}]"
+				log 2 "${msg}$(i18n "not proxy %s port [%s]" "TCP" "${TCP_NO_REDIR_PORTS}")"
 			else
 				unset LOCALHOST_TCP_PROXY_MODE
-				echolog "  - ${msg}不代理所有 TCP 端口"
+				log 2 "${msg}$(i18n "not proxy all %s" "TCP")"
 			fi
 		}
 
@@ -1237,10 +1237,10 @@ add_firewall_rule() {
 			add_port_rules "$ipt_m -A PSW_OUTPUT -p udp" $UDP_NO_REDIR_PORTS "-j RETURN"
 			add_port_rules "$ip6t_m -A PSW_OUTPUT -p udp" $UDP_NO_REDIR_PORTS "-j RETURN"
 			if ! has_1_65535 "$UDP_NO_REDIR_PORTS"; then
-				echolog "  - ${msg}不代理 UDP 端口[${UDP_NO_REDIR_PORTS}]"
+				log 2 "${msg}$(i18n "not proxy %s port [%s]" "UDP" "${UDP_NO_REDIR_PORTS}")"
 			else
 				unset LOCALHOST_UDP_PROXY_MODE
-				echolog "  - ${msg}不代理所有 UDP 端口"
+				log 2 "${msg}$(i18n "not proxy all %s" "UDP")"
 			fi
 		}
 
@@ -1269,7 +1269,7 @@ add_firewall_rule() {
 				[ "${CHN_LIST}" != "0" ] && add_port_rules "$ipt_m -A PSW_OUTPUT -p tcp" $TCP_PROXY_DROP_PORTS "$(dst $IPSET_CHN) $(get_jump_ipt ${CHN_LIST} "-j MARK --set-mark 88")"
 				[ "${USE_SHUNT_NODE}" = "1" ] && add_port_rules "$ipt_m -A PSW_OUTPUT -p tcp" $TCP_PROXY_DROP_PORTS "$(dst $IPSET_SHUNT) -j MARK --set-mark 88"
 				[ "${LOCALHOST_TCP_PROXY_MODE}" != "disable" ] && add_port_rules "$ipt_m -A PSW_OUTPUT -p tcp" $TCP_PROXY_DROP_PORTS "-j MARK --set-mark 88"
-				echolog "  - ${msg}屏蔽代理 TCP 端口[${TCP_PROXY_DROP_PORTS}]"
+				log_i18n 2 "%sBlock proxied %s ports [%s]" "${msg}" "TCP" "${TCP_PROXY_DROP_PORTS}"
 			}
 
 			[ "$UDP_PROXY_DROP_PORTS" != "disable" ] && {
@@ -1287,7 +1287,7 @@ add_firewall_rule() {
 				[ "${CHN_LIST}" != "0" ] && add_port_rules "$ipt_m -A PSW_OUTPUT -p udp" $UDP_PROXY_DROP_PORTS "$(dst $IPSET_CHN) $(get_jump_ipt ${CHN_LIST} "-j MARK --set-mark 88")"
 				[ "${USE_SHUNT_NODE}" = "1" ] && add_port_rules "$ipt_m -A PSW_OUTPUT -p udp" $UDP_PROXY_DROP_PORTS "$(dst $IPSET_SHUNT) -j MARK --set-mark 88"
 				[ "${LOCALHOST_UDP_PROXY_MODE}" != "disable" ] && add_port_rules "$ipt_m -A PSW_OUTPUT -p udp" $UDP_PROXY_DROP_PORTS "-j MARK --set-mark 88"
-				echolog "  - ${msg}屏蔽代理 UDP 端口[${UDP_PROXY_DROP_PORTS}]"
+				log_i18n 2 "%sBlock proxied %s ports [%s]" "${msg}" "UDP" "${UDP_PROXY_DROP_PORTS}"
 			}
 		}
 
@@ -1298,7 +1298,7 @@ add_firewall_rule() {
 				if echo "${2}" | grep -q -v ':'; then
 					ipset -q test $IPSET_LAN ${2}
 					[ $? -eq 0 ] && {
-						echolog "  - 上游 DNS 服务器 ${2} 已在直接访问的列表中，不强制向 TCP 代理转发对该服务器 TCP/${3} 端口的访问"
+						log_i18n 2 "Upstream DNS server %s is on the direct list. Skipping forced %s proxy forwarding for %s/%s." "${2}" "TCP" "TCP" "${3}"
 						return 0
 					}
 					if [ -z "${is_tproxy}" ]; then
@@ -1307,16 +1307,16 @@ add_firewall_rule() {
 						$ipt_m -I PSW_OUTPUT -p tcp -d ${2} --dport ${3} -j PSW_RULE
 						$ipt_m -I PSW $(comment "本机") -p tcp -i lo -d ${2} --dport ${3} $(REDIRECT $REDIR_PORT TPROXY)
 					fi
-					echolog "  - [$?]将上游 DNS 服务器 ${2}:${3} 加入到路由器自身代理的 TCP 转发链"
+					log_i18n 2 "[%s] Added upstream DNS server %s:%s to the router's %s proxy forwarding chain." "$?" "${2}" "${3}" "TCP"
 				else
 					ipset -q test $IPSET_LAN6 ${2}
 					[ $? -eq 0 ] && {
-						echolog "  - 上游 DNS 服务器 ${2} 已在直接访问的列表中，不强制向 TCP 代理转发对该服务器 TCP/${3} 端口的访问"
+						log_i18n 2 "Upstream DNS server %s is on the direct list. Skipping forced %s proxy forwarding for %s/%s." "${2}" "TCP" "TCP" "${3}"
 						return 0
 					}
 					$ip6t_m -I PSW_OUTPUT -p tcp -d ${2} --dport ${3} -j PSW_RULE
 					$ip6t_m -I PSW $(comment "本机") -p tcp -i lo -d ${2} --dport ${3} $(REDIRECT $REDIR_PORT TPROXY)
-					echolog "  - [$?]将上游 DNS 服务器 [${2}]:${3} 加入到路由器自身代理的 TCP 转发链，请确保您的节点支持IPv6，并开启IPv6透明代理！"
+					log_i18n 2 "[%s] Added upstream DNS server [%s]:%s to the router's %s proxy forwarding chain. Verify that the node supports IPv6 and enable IPv6 transparent proxying." "$?" "${2}" "${3}" "TCP"
 				fi
 			}
 			[ -n "${TCP_PROXY_DNS}" ] && hosts_foreach REMOTE_DNS _proxy_tcp_access 53
@@ -1378,21 +1378,21 @@ add_firewall_rule() {
 				if echo "${2}" | grep -q -v ':'; then
 					ipset -q test $IPSET_LAN ${2}
 					[ $? = 0 ] && {
-						echolog "  - 上游 DNS 服务器 ${2} 已在直接访问的列表中，不强制向 UDP 代理转发对该服务器 UDP/${3} 端口的访问"
+						log_i18n 2 "Upstream DNS server %s is on the direct list. Skipping forced %s proxy forwarding for %s/%s." "${2}" "UDP" "UDP" "${3}"
 						return 0
 					}
 					$ipt_m -I PSW_OUTPUT -p udp -d ${2} --dport ${3} -j PSW_RULE
 					$ipt_m -I PSW $(comment "本机") -p udp -i lo -d ${2} --dport ${3} $(REDIRECT $REDIR_PORT TPROXY)
-					echolog "  - [$?]将上游 DNS 服务器 ${2}:${3} 加入到路由器自身代理的 UDP 转发链"
+					log_i18n 2 "[%s] Added upstream DNS server %s:%s to the router's %s proxy forwarding chain." "$?" "${2}" "${3}" "UDP"
 				else
 					ipset -q test $IPSET_LAN6 ${2}
 					[ $? = 0 ] && {
-						echolog "  - 上游 DNS 服务器 ${2} 已在直接访问的列表中，不强制向 UDP 代理转发对该服务器 UDP/${3} 端口的访问"
+						log_i18n 2 "Upstream DNS server %s is on the direct list. Skipping forced %s proxy forwarding for %s/%s." "${2}" "UDP" "UDP" "${3}"
 						return 0
 					}
 					$ip6t_m -I PSW_OUTPUT -p udp -d ${2} --dport ${3} -j PSW_RULE
 					$ip6t_m -I PSW $(comment "本机") -p udp -i lo -d ${2} --dport ${3} $(REDIRECT $REDIR_PORT TPROXY)
-					echolog "  - [$?]将上游 DNS 服务器 [${2}]:${3} 加入到路由器自身代理的 UDP 转发链，请确保您的节点支持IPv6，并开启IPv6透明代理！"
+					log_i18n 2 "[%s] Added upstream DNS server [%s]:%s to the router's %s proxy forwarding chain. Verify that the node supports IPv6 and enable IPv6 transparent proxying." "$?" "${2}" "${3}" "UDP"
 				fi
 			}
 			[ -n "${UDP_PROXY_DNS}" ] && hosts_foreach REMOTE_DNS _proxy_udp_access 53
@@ -1452,7 +1452,7 @@ add_firewall_rule() {
 		$direct_ipt -I OUTPUT $(comment "PSW_DIRECT") -m owner --gid-owner $DIRECT_GID -j RETURN
 	done
 
-	echolog "防火墙规则加载完成！"
+	log_i18n 0 "%s firewall rules load complete!" "iptables"
 }
 
 delete_iptables_batch() {
@@ -1536,7 +1536,7 @@ del_firewall_rule() {
 	if ! delete_ipset_batch "$1" 2>/dev/null && ! delete_ipset_batch "$1" 2>/dev/null; then
 		status=1
 	fi
-	[ "$status" = "0" ] && echolog "删除 iptables 规则完成。"
+	[ "$status" = "0" ] && log_i18n 0 "Delete %s rules is complete." "iptables"
 	return "$status"
 }
 
@@ -1633,13 +1633,13 @@ start() {
 }
 
 stop() {
-	[ -z "$(command -v echolog)" ] && . "$UTILS_PATH"
+	[ -z "$(command -v log_i18n)" ] && . "$UTILS_PATH"
 	local flush_sets=0
 	if [ "$(config_n_get @global[0] flush_set_on_reboot 0)" = "1" ] || [ "$(config_n_get @global[0] flush_set 0)" = "1" ]; then
 		flush_sets=1
 	fi
 	if del_firewall_rule "$flush_sets" && [ "$flush_sets" = "1" ]; then
-		echolog "清空 IPSet。"
+		log_i18n 0 "Clear %s." "IPSet"
 		uci -q delete ${CONFIG}.@global[0].flush_set
 		uci -q commit ${CONFIG}
 		rm -rf $TMP_PATH2/singbox*

@@ -29,20 +29,20 @@ if not arg[1] then os.exit(0) end
 -- Both update scripts use the same lockf lock; the kernel releases it on exit.
 local update_lock = api.nixio.open(api.LOCK_PREFIX .. "_sub_rule.lock", api.nixio.open_flags("rdwr", "creat"))
 if not update_lock then
-	api.log("无法打开订阅/规则更新锁，退出。")
+	api.log(0, api.i18n.translate("Unable to open the subscription/rule update lock. Exiting."))
 	os.exit(1)
 end
 -- Scheduled updates wait for the lock; manual requests may skip a busy lock.
 if not update_lock:lock("tlock") then
 	if arg[3] ~= "cron" then
-		api.log("订阅或规则更新正在运行，本次请求跳过。")
+		api.log(0, api.i18n.translate("A subscription or rule update is already running. Skipping this request."))
 		os.exit(0)
 	end
-	local running = ({s = "订阅", r = "规则更新"})[update_lock:read(1)] or "订阅/规则更新"
+	local running = ({s = api.i18n.translate("Subscription"), r = api.i18n.translate("Rule Update")})[update_lock:read(1)] or api.i18n.translate("Subscription/Rule Update")
 	update_lock:seek(0)
-	api.log("[" .. running .. "]实例正在运行，[订阅]进入队列等待...")
+	api.log(0, api.i18n.translatef("[%s] is running; [%s] is queued and waiting...", running, api.i18n.translate("Subscription")))
 	if not update_lock:lock("lock") then
-		api.log("无法取得更新锁，计划任务失败。")
+		api.log(0, api.i18n.translate("Unable to acquire the update lock. Scheduled task failed."))
 		os.exit(1)
 	end
 end
@@ -135,10 +135,9 @@ local log_buffer = nil
 
 local log = function(...)
 	if log_buffer then
-		local n = select("#", ...)
-		tinsert(log_buffer, n == 1 and (...) or table.concat({...}, " "))
+		tinsert(log_buffer, api.format_log(...))
 	elseif isDebug == true then
-		local result = os.date("%Y-%m-%d %H:%M:%S: ") .. table.concat({...}, " ")
+		local result = os.date("%Y-%m-%d %H:%M:%S: ") .. api.format_log(...)
 		print(result)
 	else
 		api.log(...)
@@ -149,7 +148,7 @@ local function flush_log_buffer()
 	local buffered = log_buffer
 	log_buffer = nil
 	for _, msg in ipairs(buffered or {}) do
-		log(msg)
+		log(0, msg)
 	end
 end
 
@@ -169,7 +168,7 @@ do
 		local node_id = uci_get(szType, option)
 		CONFIG[#CONFIG + 1] = {
 			log = true,
-			remarks = "全局节点",
+			remarks = api.i18n.translate("Node"),
 			currentNode = (function(id)
 				local section = id and uci_get(id) or nil
 				if not section then return nil end
@@ -195,7 +194,7 @@ do
 			CONFIG[#CONFIG + 1] = {
 				log = true,
 				id = id,
-				remarks = "Socks节点列表[" .. i .. "]",
+				remarks = api.i18n.translatef("Socks node list [%s]", i),
 				currentNode = node_id and uci_get(node_id) or nil,
 				set = function(o, server)
 					if not server or server == "" then
@@ -208,7 +207,7 @@ do
 				end
 			}
 			if t.autoswitch_backup_node and #t.autoswitch_backup_node > 0 then
-				local flag = "Socks节点列表[" .. i .. "]备用节点的列表"
+				local flag = api.i18n.translatef("Socks node list [%s]", i) .. " " .. api.i18n.translate("Backup node list")
 				local currentNodes = {}
 				local newNodes = {}
 				for k, asb_node_id in ipairs(t.autoswitch_backup_node) do
@@ -262,7 +261,7 @@ do
 				log = true,
 				id = t[".name"],
 				usedNodes = usedNodes[port],
-				remarks = "HAProxy负载均衡节点列表[" .. i .. "]",
+				remarks = api.i18n.translatef("HAProxy node list [%s]", i),
 				currentNode = node_id and uci_get(node_id) or nil,
 				set = function(o, server)
 					-- 如果当前 lbss 值不是 ip:port 格式，才进行修改
@@ -290,7 +289,7 @@ do
 			CONFIG[#CONFIG + 1] = {
 				log = true,
 				id = t[".name"],
-				remarks = "访问控制列表[" .. i .. "]",
+				remarks = api.i18n.translatef("ACL list [%s]", i),
 				currentNode = (function(id)
 					local section = id and uci_get(id) or nil
 					if not section then return nil end
@@ -316,17 +315,17 @@ do
 					table.insert(rules, e)
 					table.insert(rules, {
 						[".name"] = e[".name"] .. "_proxy_tag",
-						remarks = e.remarks .. " 前置代理"
+						remarks = e.remarks .. " " .. api.i18n.translate("Preproxy")
 					})
 				end
 			end)
 			table.insert(rules, {
 				[".name"] = "default_node",
-				remarks = "默认"
+				remarks = api.i18n.translate("Default")
 			})
 			table.insert(rules, {
 				[".name"] = "default_proxy_tag",
-				remarks = "默认 前置代理"
+				remarks = api.i18n.translate("Default") .. " " .. api.i18n.translate("Preproxy")
 			})
 
 			for k, e in pairs(rules) do
@@ -337,7 +336,7 @@ do
 						CONFIG[#CONFIG + 1] = {
 							log = false,
 							currentNode = section,
-							remarks = "分流" .. e.remarks .. "节点",
+							remarks = api.i18n.translatef("Shunt [%s] node", e.remarks),
 							set = function(o, server)
 								if not server then server = "" end
 								uci_set(node_id, e[".name"], server)
@@ -348,7 +347,7 @@ do
 				end
 			end
 		elseif node.protocol and node.protocol == '_balancing' then
-			local flag = "Xray负载均衡节点[" .. node_id .. "]列表"
+			local flag = api.i18n.translatef("Xray Load Balancing node [%s] list", node_id)
 			local currentNodes = {}
 			local newNodes = {}
 			if node.balancing_node then
@@ -392,7 +391,7 @@ do
 					CONFIG[#CONFIG + 1] = {
 						log = true,
 						id = node_id,
-						remarks = "Xray负载均衡节点[" .. node_id .. "]后备节点",
+						remarks = api.i18n.translatef("Xray Load Balancing node [%s] backup node", node_id),
 						currentNode = section,
 						set = function(o, server)
 							uci_set(node_id, "fallback_node", server)
@@ -405,7 +404,7 @@ do
 				end
 			end
 		elseif node.protocol and node.protocol == '_urltest' then
-			local flag = "Sing-Box URLTest节点[" .. node_id .. "]列表"
+			local flag = api.i18n.translatef("Sing-Box URLTest node [%s] list", node_id)
 			local currentNodes = {}
 			local newNodes = {}
 			if node.urltest_node then
@@ -449,7 +448,7 @@ do
 					CONFIG[#CONFIG + 1] = {
 						log = true,
 						id = node_id,
-						remarks = "节点[" .. node_id .. "]前置代理节点",
+						remarks = api.i18n.translatef("Node [%s] preproxy node", node_id),
 						currentNode = uci_get(currentNode.preproxy_node) or nil,
 						set = function(o, server)
 							uci_set(node_id, "preproxy_node", server)
@@ -469,7 +468,7 @@ do
 					CONFIG[#CONFIG + 1] = {
 						log = true,
 						id = node_id,
-						remarks = "节点[" .. node_id .. "]落地节点",
+						remarks = api.i18n.translatef("Node [%s] landing node", node_id),
 						currentNode = uci_get(currentNode.to_node) or nil,
 						set = function(o, server)
 							uci_set(node_id, "to_node", server)
@@ -547,7 +546,7 @@ local function set_ss_implementation(ss_type, result)
 		result.type = 'sing-box'
 		result.protocol = 'shadowsocks'
 	else
-		log("跳过 SS 节点，因未适配到 SS 核心程序，或未正确设置节点使用类型。")
+		log(2, api.i18n.translatef("Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings.", "SS", "SS"))
 		return nil
 	end
 	return result
@@ -684,7 +683,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 	--ssr://base64(host:port:protocol:method:obfs:base64pass/?obfsparam=base64param&protoparam=base64param&remarks=base64remarks&group=base64group&udpport=0&uot=0)
 	if szType == 'ssr' then
 		if not has_ssr then
-			log("跳过 SSR 节点，因未安装 SSR 核心程序 shadowsocksr-libev。")
+			log(2, api.i18n.translatef("Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings.", "SSR", "shadowsocksr-libev"))
 			return nil
 		end
 		result.type = "SSR"
@@ -713,7 +712,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		elseif sub_vmess_type == "xray" and has_xray then
 			result.type = "Xray"
 		else
-			log("跳过 VMess 节点，因未适配到 VMess 核心程序，或未正确设置节点使用类型。")
+			log(2, api.i18n.translatef("Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings.", "VMess", "VMess"))
 			return nil
 		end
 		-- vmess://base64(json)
@@ -747,7 +746,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 				end
 				info.allowinsecure = params.allowInsecure
 			else
-				log("跳过 VMess 节点，该节点 URI 格式无法解析。")
+				log(2, api.i18n.translatef("Skipping %s node. This node URI format cannot be parsed.", "VMess"))
 				return nil
 			end
 		end
@@ -859,7 +858,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		result.finalmask = (info.fm and info.fm ~= "") and api.base64Encode(info.fm) or nil
 
 		if result.type == "sing-box" and (result.transport == "mkcp" or result.transport == "xhttp") then
-			log("跳过节点:" .. result.remarks .."，因Sing-Box不支持" .. szType .. "协议的" .. result.transport .. "传输方式，需更换Xray。")
+			log(2, api.i18n.translatef("Skip node: %s. Because Sing-Box does not support the %s protocol's %s transmission method, Xray needs to be used instead.", result.remarks, szType, result.transport))
 			return nil
 		end
 	elseif szType == "ss" then
@@ -952,12 +951,12 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 				if result.type == 'Xray' then
 					-- obfs-local插件转换成xray支持的格式
 					if result.plugin ~= "obfs-local" then
-						result.error_msg = "Xray 不支持 SS " .. result.plugin .. " 插件。"
+						result.error_msg = api.i18n.translatef("%s unsupport SS %s plugin.", "Xray", result.plugin)
 					else
 						local obfs = result.plugin_opts:match("obfs=([^;]+)") or ""
 						local obfs_host = result.plugin_opts:match("obfs%-host=([^;]+)") or ""
 						if obfs == "" or obfs_host == "" then
-							result.error_msg = "SS " .. result.plugin .. " 插件选项不完整。"
+							result.error_msg = "SS " .. result.plugin .. " " .. api.i18n.translate("Plugin options Incomplete.")
 						end
 						if obfs == "http" then
 							result.transport = "raw"
@@ -974,7 +973,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 					end
 				elseif result.type == 'sing-box' then
 					if result.plugin ~= "obfs-local" and result.plugin ~= "v2ray-plugin" and result.plugin ~= "shadow-tls" then
-						result.error_msg = "Sing-Box 不支持 SS " .. result.plugin .. " 插件。"
+						result.error_msg = api.i18n.translatef("%s unsupport SS %s plugin.", "Sing-Box", result.plugin)
 					else
 						result.plugin_enabled = "1"
 						-- 部分订阅 ShadowTLS 采用 SIP003
@@ -1049,7 +1048,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 					end
 					if params.type == 'xhttp' then
 						if result.type ~= "Xray" then
-							result.error_msg = "请更换 Xray 以支持 xhttp 传输方式。"
+							result.error_msg = api.i18n.translatef("Please replace %s to support %s transmission method.", "Xray", "xhttp")
 						end
 						result.xhttp_host = params.host
 						result.xhttp_path = params.path
@@ -1091,13 +1090,13 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 					result.tls_allowInsecure = (insecure == "1" or insecure == "0") and insecure or (sub_allowinsecure and "1" or "0")
 					result.uot = params.uot or params.udp
 				else
-					result.error_msg = "请更换 Xray 或 Sing-Box 来支持 SS 更多的传输方式。"
+					result.error_msg = api.i18n.translate("Please replace Xray or Sing-Box to support more transmission methods in Shadowsocks.")
 				end
 			end
 
 			if params["shadow-tls"] then
 				if result.type ~= "sing-box" and result.type ~= "SS-Rust" then
-					result.error_msg =  sub_ss_type .. " 不支持 shadow-tls 插件。"
+					result.error_msg =  sub_ss_type .. " " .. api.i18n.translatef("unsupport %s plugin.", "shadow-tls")
 				else
 					-- 解析SS Shadow-TLS 专用参数
 					local function parseShadowTLSParams(b64str, out)
@@ -1146,7 +1145,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.type = 'Xray'
 			result.protocol = 'trojan'
 		else
-			log("跳过 Trojan 节点，因未适配到 Trojan 核心程序，或未正确设置节点使用类型。")
+			log(2, api.i18n.translatef("Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings.", "Trojan", "Trojan"))
 			return nil
 		end
 
@@ -1245,7 +1244,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.finalmask = (params.fm and params.fm ~= "") and api.base64Encode(params.fm) or nil
 
 			if result.type == "sing-box" and (result.transport == "mkcp" or result.transport == "xhttp") then
-				log("跳过节点：" .. result.remarks .."，因 Sing-Box 不支持 " .. szType .. " 协议的 " .. result.transport .. " 传输方式，需更换 Xray。")
+				log(2, api.i18n.translatef("Skip node: %s. Because Sing-Box does not support the %s protocol's %s transmission method, Xray needs to be used instead.", result.remarks, szType, result.transport))
 				return nil
 			end
 		end
@@ -1268,7 +1267,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		elseif sub_vless_type == "xray" and has_xray then
 			result.type = "Xray"
 		else
-			log("跳过 VLESS 节点，因未适配到 VLESS 核心程序，或未正确设置节点使用类型。")
+			log(2, api.i18n.translatef("Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings.", "VLESS", "VLESS"))
 			return nil
 		end
 		result.protocol = "vless"
@@ -1389,7 +1388,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.finalmask = (params.fm and params.fm ~= "") and api.base64Encode(params.fm) or nil
 
 			if result.type == "sing-box" and (result.transport == "mkcp" or result.transport == "xhttp") then
-				log("跳过节点：" .. result.remarks .."，因 Sing-Box 不支持 " .. szType .. " 协议的 " .. result.transport .. " 传输方式，需更换 Xray。")
+				log(2, api.i18n.translatef("Skip node: %s. Because Sing-Box does not support the %s protocol's %s transmission method, Xray needs to be used instead.", result.remarks, szType, result.transport))
 				return nil
 			end
 		end
@@ -1398,7 +1397,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.type = 'sing-box'
 			result.protocol = "hysteria"
 		else
-			log("跳过 Hysteria 节点，因未安装 Hysteria 核心程序 Sing-box。")
+			log(2, api.i18n.translatef("Skip the %s node because the %s core program is not installed.", "Hysteria", "Sing-Box"))
 			return nil
 		end
 
@@ -1459,7 +1458,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		elseif has_hysteria2 then
 			result.type = "Hysteria2"
 		else
-			log("跳过 Hysteria2 节点，因未适配到 Hysteria2 核心程序，或未正确设置节点使用类型。")
+			log(2, api.i18n.translatef("Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings.", "Hysteria2", "Hysteria2"))
 			return nil
 		end
 		local insecure = params.allowinsecure or params.insecure
@@ -1469,7 +1468,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.type = 'sing-box'
 			result.protocol = "tuic"
 		else
-			log("跳过 Tuic 节点，因未安装 Tuic 核心程序 Sing-box。")
+			log(2, api.i18n.translatef("Skip the %s node because the %s core program is not installed.", "Tuic", "Sing-Box"))
 			return nil
 		end
 
@@ -1503,7 +1502,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.type = 'sing-box'
 			result.protocol = "anytls"
 		else
-			log("跳过 AnyTLS 节点，因未安装 AnyTLS 核心程序 Sing-box 1.12。")
+			log(2, api.i18n.translatef("Skip the %s node because the %s core program is not installed.", "AnyTLS", "Sing-Box 1.12"))
 			return nil
 		end
 
@@ -1544,7 +1543,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.type = 'sing-box'
 			result.protocol = "naive"
 		else
-			log("跳过 NaïveProxy 节点，因未安装 NaïveProxy 核心程序 Sing-box。")
+			log(2, api.i18n.translatef("Skip the %s node because the %s core program is not installed.", "NaïveProxy", "Sing-Box"))
 			return nil
 		end
 
@@ -1580,7 +1579,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.type = 'sing-box'
 			result.protocol = "snell"
 		else
-			log("跳过 Snell 节点，因未安装 Snell 核心程序 Sing-box 1.14。")
+			log(2, api.i18n.translatef("Skip the %s node because the %s core program is not installed.", "Snell", "Sing-Box 1.14"))
 			return nil
 		end
 
@@ -1608,7 +1607,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		elseif sub_other_type == "xray" and has_xray then
 			result.type = "Xray"
 		else
-			log("跳过 WireGuard 节点，因未安装 WireGuard 核心程序 Xray 或 Sing-box。")
+			log(2, api.i18n.translatef("Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings.", "WireGuard", "Xray / sing-box"))
 			return nil
 		end
 		result.protocol = "wireguard"
@@ -1636,7 +1635,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		elseif sub_other_type == "xray" and has_xray then
 			result.type = "Xray"
 		else
-			log("跳过 " .. szType .. " 节点，因未安装 " .. szType .. " 核心程序 Xray 或 Sing-box。")
+			log(2, api.i18n.translatef("Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings.", szType, "Xray / sing-box"))
 			return nil
 		end
 		result.protocol = (szType == "http" or szType == "https") and "http" or "socks"
@@ -1703,7 +1702,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		elseif not use_xray and sub_other_type == "sing-box" and has_singbox then
 			result.type = "sing-box"
 		else
-			log("跳过 " .. szType .. " 节点，因未安装 " .. szType .. " 核心程序 Xray 或 Sing-box。")
+			log(2, api.i18n.translatef("Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings.", szType, "Xray / sing-box"))
 			return nil
 		end
 		result.protocol = "masque"
@@ -1749,7 +1748,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.tls_disable_sni = params.disable_sni
 		end
 	else
-		log("暂时不支持 " .. szType .. " 类型的节点订阅，跳过此节点。")
+		log(2, api.i18n.translatef("%s type node subscriptions are not currently supported, skip this node.", szType))
 		return nil
 	end
 	if not result.remarks or result.remarks == "" then
@@ -1906,6 +1905,7 @@ local function match_score(old, node)
 end
 
 local function select_node(nodes, config, parentConfig)
+	local log_level = parentConfig and 2 or 1
 	if config.currentNode then
 		local server
 		if parentConfig and not parentConfig.usedNodes then parentConfig.usedNodes = {} end
@@ -1931,7 +1931,7 @@ local function select_node(nodes, config, parentConfig)
 			for index, node in pairs(nodes) do
 				if node[".name"] == config.currentNode[".name"] then
 					if config.log == nil or config.log == true then
-						log('更新【' .. config.remarks .. '】匹配节点：' .. node.remarks)
+						log(log_level, api.i18n.translatef("Update [%s]", config.remarks) .. " " .. api.i18n.translate("Matching node:") .. " " .. node.remarks)
 					end
 					server = node[".name"]
 					break
@@ -1956,7 +1956,7 @@ local function select_node(nodes, config, parentConfig)
 			end
 			if best then
 				if config.log == nil or config.log == true then
-					log('更新【' .. config.remarks .. '】第 ' .. priority .. ' 匹配节点：' .. best.remarks)
+					log(log_level, api.i18n.translatef("Update [%s]", config.remarks) .. " " .. api.i18n.translatef("Matching node (priority %d):", priority) .. " " .. best.remarks)
 				end
 				server = best[".name"]
 			end
@@ -1966,7 +1966,7 @@ local function select_node(nodes, config, parentConfig)
 			if not server then
 				if #nodes_table > 0 then
 					if config.log == nil or config.log == true then
-						log('【' .. config.remarks .. '】' .. '无法找到最匹配的节点，当前已更换为：' .. nodes_table[1].remarks)
+						log(log_level, api.i18n.translatef("Update [%s]", config.remarks) .. " " .. api.i18n.translate("Unable to find the best matching node, now replaced with:") .. " " .. nodes_table[1].remarks)
 					end
 					server = nodes_table[1][".name"]
 				end
@@ -2011,7 +2011,7 @@ end
 
 local function update_node(manual)
 	if next(nodeResult) == nil then
-		log("没有可用的节点信息更新。")
+		log(1, api.i18n.translate("No node information updates are available."))
 		return false
 	end
 
@@ -2118,7 +2118,7 @@ local function update_node(manual)
 		for _, config in pairs(CONFIG) do
 			if config.currentNodes and #config.currentNodes > 0 then
 				if config.remarks and config.currentNodes[1].log ~= false then
-					log('----【' .. config.remarks .. '】----')
+					log(1, api.i18n.translatef("Update [%s]", config.remarks))
 				end
 				for kk, vv in pairs(config.currentNodes) do
 					select_node(nodes, vv, config)
@@ -2188,18 +2188,18 @@ local function parse_link(raw, add_mode, group, sub_cfg)
 							end
 						end
 					else
-						log('跳过未知类型：' .. szType)
+						log(2, api.i18n.translate("Skip unknown types:") .. " " .. szType)
 					end
 					-- log(result)
 					if result then
 						if result.error_msg then
-							log('丢弃节点：' .. result.remarks .. " ，原因：" .. result.error_msg)
+							log(2, api.i18n.translatef("Discard node: %s, Reason:", result.remarks) .. " " .. result.error_msg)
 						elseif not result.type then
-							log('丢弃节点：' .. result.remarks .. " ，找不到可使用二进制。")
+							log(2, api.i18n.translatef("Discard node: %s, Reason:", result.remarks) .. " " .. api.i18n.translate("No usable binary was found."))
 							-- 过滤无效物理网络节点（回环、全零等非网络出站卡片）
 						elseif (add_mode == "2" and is_filter_keyword(keyword_filter, result.remarks)) or not result.address or result.remarks == "NULL" or result.address == "127.0.0.1" or result.address == "0.0.0.0" or
 								(not datatypes.hostname(result.address) and not (api.is_ip(result.address))) then
-							log('丢弃过滤节点：' .. result.type .. ' 节点，' .. result.remarks)
+							log(2, api.i18n.translatef("Discard filter nodes: %s type node %s", result.type, result.remarks))
 						else
 							tinsert(node_list, result)
 						end
@@ -2209,7 +2209,7 @@ local function parse_link(raw, add_mode, group, sub_cfg)
 					end
 				end, function (err)
 					--log(err)
-					log(v, "解析错误，跳过此节点。")
+					log(2, v, api.i18n.translate("Parsing error, skip this node."))
 				end
 			)
 			end
@@ -2223,11 +2223,11 @@ local function parse_link(raw, add_mode, group, sub_cfg)
 				}
 			end
 		end
-		log('成功解析【' .. group .. '】节点数量：' .. #node_list)
+		log(2, api.i18n.translatef("Successfully resolved the [%s] node, number: %s", group, #node_list))
 		return node_list
 	else
 		if add_mode == "2" then
-			log('获取到的【' .. group .. '】订阅内容为空，可能是订阅地址无效，或是网络问题，请诊断！')
+			log(2, api.i18n.translatef("Get subscription content for [%s] is empty. This may be due to an invalid subscription address or a network problem. Please diagnose the issue!", group))
 		end
 		return {}
 	end
@@ -2258,14 +2258,14 @@ local execute = function()
 			local url_is_local
 			if fs.access(url) then
 				-- debug, reads local files.
-				log('正在订阅:【' .. remark .. '】' .. url)
+				log(1, api.i18n.translatef("Start subscribing: %s", "【" .. remark .. "】" .. url))
 				url_is_local = true
 				tmp_file = url
 			else
 				ua = value.user_agent
 				local access_mode = value.access_mode
-				local result = (not access_mode) and "自动" or (access_mode == "direct" and "直连" or (access_mode == "proxy" and "代理" or "自动"))
-				log('正在订阅:【' .. remark .. '】' .. url .. ' [' .. result .. ']')
+				local result = (not access_mode) and api.i18n.translate("Auto") or (access_mode == "direct" and api.i18n.translate("Direct") or (access_mode == "proxy" and api.i18n.translate("Proxy") or api.i18n.translate("Auto")))
+				log(1, api.i18n.translatef("Start subscribing: %s", "【" .. remark .. "】" .. url .. " [" .. result .. "]"))
 				tmp_file = "/tmp/" .. cfgid
 				local return_code
 				return_code, value.http_code, headers = curl(url, tmp_file, ua, access_mode)
@@ -2318,7 +2318,7 @@ local execute = function()
 					-- 节点集合和最终生效的 DNS 都未变化时，跳过节点重写与服务重启。
 					if not manual_sub and new_md5 ~= "" and old_md5 == new_md5 then
 						log_buffer = nil -- 无物理变动，直接丢弃暂存的丢弃与计数明细
-						log('订阅:【' .. remark .. '】没有变化，无需更新。')
+						log(1, api.i18n.translatef("Subscription: [%s] No changes, no update required.", remark))
 					else
 						-- 节点发生变动时，回放前置解析期间的节点统计与丢弃日志
 						flush_log_buffer()
@@ -2342,7 +2342,7 @@ local execute = function()
 		end
 		if #fail_list > 0 then
 			for index, value in ipairs(fail_list) do
-				log(string.format('【%s】订阅失败，可能是订阅地址无效，或是网络问题，请诊断！[%s]', (value.remark or ""), tostring(value.http_code or 0)))
+				log(1, api.i18n.translatef("[%s] Subscription failed. This could be due to an invalid subscription address or a network issue. Please diagnose the problem! [%s]", (value.remark or ""), tostring(value.http_code or 0)))
 			end
 		end
 		local nodes_changed = update_node(0)
@@ -2356,7 +2356,7 @@ local execute = function()
 			restart_required = nodes_changed
 			for _, value in ipairs(subscribe_list) do
 				if info_changed[value[".name"]] then
-					log(string.format('刷新订阅【%s】账户用量与到期时间信息。', (value.remark or "")))
+					log(1, api.i18n.translatef("Refresh subscription [%s] account usage and expiration information.", (value.remark or "")))
 				end
 			end
 		end
@@ -2364,16 +2364,16 @@ local execute = function()
 end
 
 if arg[1] == "start" then
-	log('开始订阅...')
+	log(0, api.i18n.translate("Start subscribing..."))
 	xpcall(execute, function(e)
 		flush_log_buffer()
-		log(e)
+		log(1, e)
 		if type(debug) == "table" and type(debug.traceback) == "function" then
-			log(debug.traceback())
+			log(1, debug.traceback())
 		end
-		log('订阅发生错误。')
+		log(1, api.i18n.translate("An error occurred during subscription."))
 	end)
-	log('订阅完毕...\n')
+	log(0, api.i18n.translate("Subscription complete...") .. "\n")
 elseif arg[1] == "add" then
 	local f = assert(io.open("/tmp/links.conf", 'r'))
 	local raw = f:read('*all')

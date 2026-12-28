@@ -364,7 +364,7 @@ local function encode_ss(node)
 		["aes-128-ctr"]=1, ["aes-192-ctr"]=1, ["aes-256-ctr"]=1, ["aes-128-cfb"]=1, ["aes-192-cfb"]=1, ["aes-256-cfb"]=1, ["rc4-md5"]=1, ["chacha20-ietf"]=1, ["xchacha20"]=1,
 	}
 	if not ss_method[node.cipher or ""] then
-		return 1, "订阅转换 → 丢弃 SS 节点：" .. (node.name or "") .. "，因 Core 不支持 " .. (node.cipher or "") .. " 加密方式"
+		return 1, api.i18n.translatef("Subscription conversion: discard SS node %s, unsupported cipher: %s", (node.name or ""), (node.cipher or ""))
 	end
 
 	local userinfo = node.cipher .. ":" .. node.password
@@ -407,7 +407,7 @@ local function encode_ss(node)
 			if #opts > 0 then plugin = plugin .. ";" .. table.concat(opts, ";") end
 			add_param(p, "plugin", plugin)
 		else
-			return 1, "订阅转换 → 丢弃 SS 节点：" .. (node.name or "") .. "，因 Core 不支持 " .. plugin .. " 插件"
+			return 1, api.i18n.translatef("Subscription conversion: discard SS node %s, unsupported plugin: %s", (node.name or ""), plugin)
 		end
 	end
 
@@ -421,7 +421,7 @@ end
 -- Hysteria
 local function encode_hysteria(node)
 	if node.protocol and node.protocol ~= "udp" then
-		return 1, "订阅转换 → 丢弃 Hysteria 节点：" .. node.name .. "，当前 Core 不支持 " .. node.protocol .. " 传输"
+		return 1, api.i18n.translatef("Subscription conversion: discard Hysteria node %s, unsupported transport: %s", node.name, node.protocol)
 	end
 	local link = "hysteria://" .. host_format(node.server) .. ":" .. (node.port or "")
 	local p = {}
@@ -476,10 +476,10 @@ end
 -- TUIC
 local function encode_tuic(node)
 	if node.token then
-		return 1, "订阅转换 → 丢弃 TUIC 节点：" .. node.name .. "，当前 Core 不支持 TUIC v4"
+		return 1, api.i18n.translatef("Subscription conversion: discard TUIC node %s, TUIC v4 is not supported.", node.name)
 	end
 	if not node.uuid or node.password == nil then
-		return 1, "订阅转换 → 丢弃 TUIC 节点：" .. node.name .. "，认证信息不完整。"
+		return 1, api.i18n.translatef("Subscription conversion: discard TUIC node %s, authentication information is incomplete.", node.name)
 	end
 	local link = "tuic://" .. urlencode(node.uuid) .. ":" .. urlencode(node.password) .. "@" .. host_format(node.server) .. ":" .. node.port
 	local p = {}
@@ -511,7 +511,7 @@ local function encode_anytls(node)
 		err_msg = "JLS"
 	end
 	if err_msg then
-		err_msg = "订阅转换 → 丢弃 AnyTLS 节点：" .. (node.name or "") .. "，因 Sing-Box 不支持 AnyTLS + " .. err_msg
+		err_msg = api.i18n.translatef("Subscription conversion: discard AnyTLS node %s, Sing-Box does not support AnyTLS + %s", (node.name or ""), err_msg)
 		return 1, err_msg
 	end
 
@@ -562,13 +562,13 @@ local function encode_snell(node)
 		err_msg = obfs.mode
 	end
 	if err_msg then
-		err_msg = "订阅转换 → 丢弃 Snell 节点：" .. (node.name or "") .. "，因 Sing-Box 不支持 Snell + " .. err_msg
+		err_msg = api.i18n.translatef("Subscription conversion: discard Snell node %s, Sing-Box does not support Snell + %s", (node.name or ""), err_msg)
 		return 1, err_msg
 	end
 	local version = node.version and tonumber(node.version) or 4
 	version = (version == 5) and 4 or version
 	if version < 4 then
-		err_msg = "订阅转换 → 丢弃 Snell 节点：" .. (node.name or "") .. "，因 Sing-Box 不支持 Snell 版本小于 4"
+		err_msg = api.i18n.translatef("Subscription conversion: discard Snell node %s, Sing-Box does not support Snell versions below 4.", (node.name or ""))
 		return 1, err_msg
 	end
 
@@ -604,7 +604,7 @@ end
 -- WireGuard
 local function encode_wireguard(node)
 	if node["amnezia-wg-option"] then
-		return 1, "订阅转换 → 丢弃 WireGuard 节点：" .. node.name .. "，当前 Core 不支持 AmneziaWG。"
+		return 1, api.i18n.translatef("Subscription conversion: discard WireGuard node %s, the current core does not support AmneziaWG.", node.name)
 	end
 	local link = "wireguard://" .. urlencode(node["private-key"]) .. "@" .. host_format(node.server) .. ":" .. node.port
 	local p = {}
@@ -626,7 +626,7 @@ end
 -- MASQUE
 local function encode_masque(node)
 	if node.network == "h3-l4proxy" then
-		return 1, "订阅转换 → 丢弃 MASQUE 节点：" .. node.name .. "，当前 Core 不支持 h3-l4proxy 传输。"
+		return 1, api.i18n.translatef("Subscription conversion: discard MASQUE node %s, the current core does not support h3-l4proxy transport.", node.name)
 	end
 	local link = "masque://" .. urlencode(node["private-key"]) .. "@" .. host_format(node.server) .. ":" .. node.port
 	local p = {}
@@ -646,7 +646,7 @@ end
 
 local function encode_node(node)
 	if type(node) ~= "table" or not node.type or not node.name then
-		return 1, "订阅转换 → 跳过格式不完整的节点。"
+		return 1, api.i18n.translate("Subscription conversion: skip a malformed node.")
 	end
 	node = inherit(node)
 	if node.type == "wireguard" and node.peers and #node.peers > 0 then
@@ -655,14 +655,14 @@ local function encode_node(node)
 		node["public-key"], node["pre-shared-key"], node.reserved = peer["public-key"], peer["pre-shared-key"], peer.reserved
 	end
 	if not node.server or node.server == "" or not (node.port or (node.type == "hysteria2" and node.ports)) then
-		return 1, "订阅转换 → 丢弃节点：" .. tostring(node.name) .. "，节点信息不完整。"
+		return 1, api.i18n.translatef("Subscription conversion: discard node %s, node information is incomplete.", tostring(node.name))
 	end
 
 	local t = node.type
 	if t == "hysteria" or t == "hysteria2" then
 		local up, down = bandwidth_mbps(node.up), bandwidth_mbps(node.down)
 		if (node.up ~= nil and up == nil) or (node.down ~= nil and down == nil) then
-			return 1, "订阅转换 → 丢弃节点：" .. tostring(node.name) .. "，带宽格式不正确。"
+			return 1, api.i18n.translatef("Subscription conversion: discard node %s, invalid bandwidth format.", tostring(node.name))
 		end
 		node.up, node.down = up, down
 	end
@@ -681,7 +681,7 @@ local function encode_node(node)
 	elseif t == "snell" then return encode_snell(node)
 	elseif t == "wireguard" then return encode_wireguard(node)
 	elseif t == "masque" then return encode_masque(node)
-	else api.log("订阅转换 → 丢弃不支持的节点：" .. node.name .. "，节点类型：" .. t)
+	else api.log(2, api.i18n.translatef("Subscription conversion: discard unsupported node %s, node type: %s", node.name, t))
 	end
 end
 
@@ -757,7 +757,7 @@ local function extract_clash_dns(data, nodes)
 		if not resolver then return end
 		local address = resolver.domain_resolver_dns_https or resolver.domain_resolver .. "://" .. resolver.domain_resolver_dns
 		if not logged[address] then
-			api.log("订阅转换 → 已提取节点域名 DNS：" .. address)
+			api.log(1, api.i18n.translatef("Subscription conversion: extracted node domain DNS: %s", address))
 			logged[address] = true
 		end
 	end
@@ -804,13 +804,13 @@ function parseClashNode(raw, remark, auto_dns)
 
 	local parsed, data = pcall(lyaml.load, raw)
 	if not parsed then
-		api.log('订阅转换 → YAML 解析失败：' .. tostring(remark or ""))
+		api.log(1, api.i18n.translatef("Subscription conversion: YAML parsing failed: %s", tostring(remark or "")))
 		return ""
 	end
 	if not data or type(data) ~= "table" then return raw end
 	if type(data.proxies) ~= "table" then return "" end
 
-	api.log('检测到 Clash 订阅，正在进行转换 ...')
+	api.log(1, api.i18n.translate("Subscription conversion: Clash subscription detected, converting..."))
 
 	-- Some airports use hosts domain redirect to disguise the real node domain name.
 	for k, v in pairs(type(data.hosts) == "table" and data.hosts or {}) do
@@ -826,9 +826,9 @@ function parseClashNode(raw, remark, auto_dns)
 		local converted, err, link = pcall(encode_node, node)
 		if not converted then
 			local name = type(node) == "table" and node.name or ""
-			api.log('订阅转换 → 丢弃节点：' .. tostring(name or "") .. '，转换失败，已跳过。')
+			api.log(2, api.i18n.translatef("Subscription conversion: discard node %s, conversion failed.", tostring(name or "")))
 		elseif err == 1 and link then
-			api.log(link)
+			api.log(2, link)
 		elseif link then
 			table.insert(links, link)
 			table.insert(nodes, node)

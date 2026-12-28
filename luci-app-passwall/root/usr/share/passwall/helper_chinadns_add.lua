@@ -157,10 +157,10 @@ if USE_BLOCK_LIST == "1" and not fs.access(file_block_host) then
 	if USE_GEOVIEW == "1" and geosite_arg ~= "" then
 		local code, out = get_geosite(geosite_arg, file_block_host)
 		if code == 0 then
-			log("  - 解析[屏蔽列表] Geosite 到屏蔽域名表(blocklist)完成")
+			log(2, api.i18n.translatef("Parsed Geosite entries from [%s] into %s.", api.i18n.translate("Block List"), "blocklist"))
 			sys.call("touch " .. file_block_host .. "_geo")
 		else
-			log("  - 解析[屏蔽列表] Geosite 到屏蔽域名表(blocklist)失败！[" .. out .. "]")
+			log(2, api.i18n.translatef("Failed to parse Geosite entries from [%s] into %s: %s", api.i18n.translate("Block List"), "blocklist", out))
 			success = false
 		end
 	end
@@ -170,7 +170,7 @@ if USE_BLOCK_LIST == "1" and not fs.access(file_block_host) then
 end
 if USE_BLOCK_LIST == "1" and is_file_nonzero(file_block_host) then
 	if block_geosite_flag then
-		log("  - [屏蔽列表] Geosite 使用缓存结果，跳过重复解析")
+		log(2, api.i18n.translatef("Using cached Geosite results for [%s].", api.i18n.translate("Block List")))
 	end
 	tmp_lines = {
 		"group null",
@@ -213,7 +213,7 @@ if is_file_nonzero(file_vpslist) then
 		table.insert(tmp_lines, "group-ipset " .. table.concat(sets, ","))
 	end
 	insert_array_after(config_lines, tmp_lines, "#--6")
-	log(string.format("  - 节点列表中的域名(vpslist)：%s", DNS_LOCAL or "默认"))
+	log(2, api.i18n.translatef("Node domains (vpslist): %s", DNS_LOCAL or api.i18n.translate("Default")))
 end
 
 --直连（白名单）列表
@@ -251,10 +251,10 @@ if USE_DIRECT_LIST == "1" and not fs.access(file_direct_host) then
 	if USE_GEOVIEW == "1" and geosite_arg ~= "" then
 		local code, out = get_geosite(geosite_arg, file_direct_host)
 		if code == 0 then
-			log("  - 解析[直连列表] Geosite 到域名白名单(whitelist)完成")
+			log(2, api.i18n.translatef("Parsed Geosite entries from [%s] into %s.", api.i18n.translate("Direct List"), "whitelist"))
 			sys.call("touch " .. file_direct_host .. "_geo")
 		else
-			log("  - 解析[直连列表] Geosite 到域名白名单(whitelist)失败！[" .. out .. "]")
+			log(2, api.i18n.translatef("Failed to parse Geosite entries from [%s] into %s: %s", api.i18n.translate("Direct List"), "whitelist", out))
 			success = false
 		end
 	end
@@ -264,7 +264,7 @@ if USE_DIRECT_LIST == "1" and not fs.access(file_direct_host) then
 end
 if USE_DIRECT_LIST == "1" and is_file_nonzero(file_direct_host) then
 	if direct_geosite_flag then
-		log("  - [直连列表] Geosite 使用缓存结果，跳过重复解析")
+		log(2, api.i18n.translatef("Using cached Geosite results for [%s].", api.i18n.translate("Direct List")))
 	end
 	local sets = {
 		setflag .. "psw_white",
@@ -277,7 +277,7 @@ if USE_DIRECT_LIST == "1" and is_file_nonzero(file_direct_host) then
 		"group-ipset " .. table.concat(sets, ",")
 	}
 	insert_array_after(config_lines, tmp_lines, "#--4")
-	log(string.format("  - 域名白名单(whitelist)：%s", DNS_LOCAL or "默认"))
+	log(2, api.i18n.translatef("Direct domains (whitelist): %s", DNS_LOCAL or api.i18n.translate("Default")))
 end
 
 --代理（黑名单）列表
@@ -315,10 +315,10 @@ if USE_PROXY_LIST == "1" and not fs.access(file_proxy_host) then
 	if USE_GEOVIEW == "1" and geosite_arg ~= "" then
 		local code, out = get_geosite(geosite_arg, file_proxy_host)
 		if code == 0 then
-			log("  - 解析[代理列表] Geosite 到代理域名表(blacklist)完成")
+			log(2, api.i18n.translatef("Parsed Geosite entries from [%s] into %s.", api.i18n.translate("Proxy List"), "blacklist"))
 			sys.call("touch " .. file_proxy_host .. "_geo")
 		else
-			log("  - 解析[代理列表] Geosite 到代理域名表(blacklist)失败！[" .. out .. "]")
+			log(2, api.i18n.translatef("Failed to parse Geosite entries from [%s] into %s: %s", api.i18n.translate("Proxy List"), "blacklist", out))
 			success = false
 		end
 	end
@@ -328,7 +328,7 @@ if USE_PROXY_LIST == "1" and not fs.access(file_proxy_host) then
 end
 if USE_PROXY_LIST == "1" and is_file_nonzero(file_proxy_host) then
 	if proxy_geosite_flag then
-		log("  - [代理列表] Geosite 使用缓存结果，跳过重复解析")
+		log(2, api.i18n.translatef("Using cached Geosite results for [%s].", api.i18n.translate("Proxy List")))
 	end
 	local sets = {
 		setflag .. "psw_black",
@@ -348,7 +348,7 @@ if USE_PROXY_LIST == "1" and is_file_nonzero(file_proxy_host) then
 	}
 	if NO_IPV6_TRUST == "1" then table.insert(tmp_lines, "no-ipv6 tag:proxylist") end
 	insert_array_after(config_lines, tmp_lines, "#--3")
-	log(string.format("  - 代理域名表(blacklist)：%s", DNS_TRUST or "默认"))
+	log(2, api.i18n.translatef("Proxy domains (blacklist): %s", DNS_TRUST or api.i18n.translate("Default")))
 end
 
 --内置组(chn/gfw)优先级在自定义组后
@@ -370,7 +370,7 @@ if GFWLIST == "1" and is_file_nonzero(RULES_PATH .. "/gfwlist") then
 	}
 	if NO_IPV6_TRUST == "1" then table.insert(tmp_lines, "no-ipv6 tag:gfw") end
 	merge_array(config_lines, tmp_lines)
-	log(string.format("  - 防火墙域名表(gfwlist)：%s", DNS_TRUST or "默认"))
+	log(2, api.i18n.translatef("Blocked domains (gfwlist): %s", DNS_TRUST or api.i18n.translate("Default")))
 end
 
 --中国列表
@@ -388,7 +388,7 @@ if CHNLIST ~= "0" and is_file_nonzero(RULES_PATH .. "/chnlist") then
 			"add-tagchn-ip" .. ((NFTFLAG == "1") and (" " .. table.concat(sets, ",")) or "")
 		}
 		merge_array(config_lines, tmp_lines)
-		log(string.format("  - 中国域名表(chnlist)：%s", DNS_LOCAL or "默认"))
+		log(2, api.i18n.translatef("China domains (chnlist): %s", DNS_LOCAL or api.i18n.translate("Default")))
 	end
 
 	--回中国模式
@@ -405,7 +405,7 @@ if CHNLIST ~= "0" and is_file_nonzero(RULES_PATH .. "/chnlist") then
 		}
 		if NO_IPV6_TRUST == "1" then table.insert(tmp_lines, "no-ipv6 tag:chn_proxy") end
 		insert_array_after(config_lines, tmp_lines, "#--1")
-		log(string.format("  - 中国域名表(chnlist)：%s", DNS_TRUST or "默认"))
+		log(2, api.i18n.translatef("China domains (chnlist): %s", DNS_TRUST or api.i18n.translate("Default")))
 	end
 end
 
@@ -422,7 +422,7 @@ if IS_SHUNT_NODE and USE_SHUNT_RULES then
 			table.insert(rules, s.domain_list or "")
 			if target == "_default" then target = node.default_node or "_direct" end
 			if target ~= "_direct" and target ~= "_blackhole" then
-				log(string.format("  - Sing-Box/Xray分流规则(%s)：%s", s.remarks, DNS_TRUST or "默认"))
+				log(2, api.i18n.translatef("Sing-Box/Xray shunt rule (%s): %s", s.remarks, DNS_TRUST or api.i18n.translate("Default")))
 			end
 		end
 	end)
@@ -499,10 +499,10 @@ if IS_SHUNT_NODE and USE_SHUNT_RULES then
 				if fs.access(geo_file) then
 					for line in io.lines(geo_file) do add_domain(line) end
 				end
-				log("  - 解析[分流节点] Geosite 完成")
+				log(2, api.i18n.translate("Parsed Geosite entries for the shunt node."))
 			else
 				success = false
-				log("  - 解析[分流节点] Geosite 失败！[" .. err .. "]")
+				log(2, api.i18n.translatef("Failed to parse Geosite entries for the shunt node: %s", err))
 			end
 			fs.unlink(geo_file)
 		end
@@ -510,7 +510,7 @@ if IS_SHUNT_NODE and USE_SHUNT_RULES then
 		assert(os.rename(shunt_file .. ".tmp", shunt_file))
 		if success and md5 ~= "" then fs.writefile(md5_file, md5) end
 	elseif shunt_geosite_flag then
-		log("  - [分流节点] Geosite 使用缓存结果，跳过重复解析")
+		log(2, api.i18n.translatef("Using cached Geosite results for [%s].", api.i18n.translate("Shunt node")))
 	end
 
 	if is_file_nonzero(shunt_file) then
@@ -562,11 +562,11 @@ end
 table.insert(config_lines, "hosts")
 
 if DEFAULT_TAG == "chn" then
-	log(string.format("  - 默认 DNS ：%s", DNS_LOCAL))
+	log(2, api.i18n.translatef("Default DNS: %s", DNS_LOCAL))
 elseif  DEFAULT_TAG == "gfw" then
-	log(string.format("  - 默认 DNS ：%s", DNS_TRUST))
+	log(2, api.i18n.translatef("Default DNS: %s", DNS_TRUST))
 else
-	log(string.format("  - 默认 DNS ：%s", "智能匹配"))
+	log(2, api.i18n.translatef("Default DNS: %s", api.i18n.translate("Smart match")))
 end
 
 --输出配置文件
@@ -579,4 +579,4 @@ if #config_lines > 0 then
 	end
 end
 
-log("  - ChinaDNS-NG已作为Dnsmasq上游，如果你自行配置了错误的DNS流程，将会导致域名(直连/代理)分流失效！！！")
+log(2, api.i18n.translatef("%s is the upstream resolver for Dnsmasq. Incorrect DNS settings can break domain routing for direct and proxied traffic.", "ChinaDNS-NG"))

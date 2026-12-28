@@ -2132,3 +2132,699 @@ msgstr "显示全部行"
 
 msgid "The filter only hides rows on this page and changes nothing on the router. Select all skips hidden rows."
 msgstr "筛选只在本页隐藏行，不会改动路由器上的设置。全选会跳过隐藏行。"
+
+msgid "Note: Dnsmasq (%s) is below 2.92. Upgrading is recommended to improve stability."
+msgstr "提示：Dnsmasq (%s) 低于 2.92，建议升级以增强稳定性。"
+
+msgid "Warning: %s was not found. Temporarily bypassing node IPs to prevent proxy loops."
+msgstr "警告：未检测到 %s，已临时启用节点 IP 绕过，避免代理回环。"
+
+msgid "%s failed to start because configuration file %s failed validation. Error details:"
+msgstr "%s 配置文件 %s 校验有误，进程启动失败，错误信息："
+
+msgid "Socks configuration (port %s)"
+msgstr "Socks 配置(%s 端口)"
+
+msgid "Global node [%s] cannot start. Invalid server address: %s"
+msgstr "全局节点：[%s]%s 是非法的服务器地址，无法启动！"
+
+msgid "Global node [%s] listening on port %s"
+msgstr "全局节点：[%s]，监听端口：%s"
+
+msgid "Missing Geo rule files. The TCP %s shunt node may not work correctly."
+msgstr "缺少Geo规则文件，TCP %s分流节点无法正常使用！"
+
+msgid "NaiveProxy does not support UDP forwarding."
+msgstr "注意：Naiveproxy 不支持 UDP 转发！"
+
+msgid "DNS resolution:"
+msgstr "DNS域名解析："
+
+msgid "Make sure the upstream DNS server for direct connections supports TCP queries."
+msgstr "请确保上游直连 DNS 支持 TCP 查询。"
+
+msgid "Check that the upstream DNS server supports TCP queries. If it is not reached directly, enable the TCP proxy and verify forwarding."
+msgstr "请确认上游 DNS 支持 TCP 查询，如非直连地址，确保 TCP 代理打开，并且已经正确转发！"
+
+msgid "Check that the upstream DNS server supports UDP queries and a UDP node is in use. If the server is not reached directly, enable the UDP proxy and verify forwarding."
+msgstr "请确认上游 DNS 支持 UDP 查询并已使用 UDP 节点，如上游 DNS 非直连地址，确保 UDP 代理打开，并且已经正确转发！"
+
+msgid "SmartDNS could not find an available DNS listening port."
+msgstr "SmartDNS 无法获取可用的 DNS 监听端口！"
+
+msgid "SmartDNS (127.0.0.1#%s), direct DNS: %s -> group (direct)"
+msgstr "SmartDNS(127.0.0.1#%s)，直连 DNS：%s -> 分组(direct)"
+
+msgid "SmartDNS direct listener: %s -> group (direct)"
+msgstr "SmartDNS 直连入口：%s -> 分组(direct)"
+
+msgid "Failed to generate the SmartDNS configuration."
+msgstr "SmartDNS 配置生成失败！"
+
+msgid "SmartDNS is not installed. Using Dnsmasq for DNS resolution."
+msgstr "未安装SmartDNS，默认使用Dnsmasq进行域名解析！"
+
+msgid "Warning: ChinaDNS-NG version %s is installed. Upgrade to %s or later to avoid DNS issues."
+msgstr "注意：当前 ChinaDNS-NG 版本为[ %s ]，请更新到[ %s ]或以上版本，否则 DNS 有可能无法正常工作！"
+
+msgid "ChinaDNS-NG (%s), direct DNS: %s, trusted DNS: %s"
+msgstr "ChinaDNS-NG(%s)：直连DNS：%s，可信DNS：%s"
+
+msgid "Dnsmasq versions earlier than 2.87 may not work correctly."
+msgstr "Dnsmasq版本低于2.87，有可能无法正常使用！！！"
+
+msgid "HAProxy %s is too old to start load balancing. Upgrade to version 3.0 or later."
+msgstr "注意：haproxy(%s) 程序版本低，HAPROXY 负载均衡启动失败，请更新到 3.0 以上版本。"
+
+msgid "The global node failed to start. Stopping the service."
+msgstr "全局节点启动失败，停止服务。"
+
+msgid "DNS failed to start. Stopping the service."
+msgstr "DNS 启动失败，停止服务。"
+
+msgid "Node domains (vpslist): %s"
+msgstr "节点列表中的域名(vpslist)：%s"
+
+msgid "Direct domains (whitelist): %s"
+msgstr "域名白名单(whitelist)：%s"
+
+msgid "Proxy domains (blacklist): %s"
+msgstr "代理域名表(blacklist)：%s"
+
+msgid "Blocked domains (gfwlist): %s"
+msgstr "防火墙域名表(gfwlist)：%s"
+
+msgid "China domains (chnlist): %s"
+msgstr "中国域名表(chnlist)：%s"
+
+msgid "Sing-Box/Xray shunt rule (%s): %s"
+msgstr "Sing-Box/Xray分流规则(%s)：%s"
+
+msgid "Parsed Geosite entries for the shunt node."
+msgstr "解析[分流节点] Geosite 完成"
+
+msgid "Failed to parse Geosite entries for the shunt node: %s"
+msgstr "解析[分流节点] Geosite 失败！[%s]"
+
+msgid "Default DNS: %s"
+msgstr "默认 DNS ：%s"
+
+msgid "%s is the upstream resolver for Dnsmasq. Incorrect DNS settings can break domain routing for direct and proxied traffic."
+msgstr "%s已作为Dnsmasq上游，如果你自行配置了错误的DNS流程，将会导致域名(直连/代理)分流失效！！！"
+
+msgid "Loading Dnsmasq domain routing rules from cache."
+msgstr "从缓存加载 Dnsmasq 域名分流规则。"
+
+msgid "Default: %s"
+msgstr "默认：%s"
+
+msgid "PassWall requires Dnsmasq. Incorrect DNS settings can break domain routing for direct and proxied traffic."
+msgstr "PassWall必须依赖于Dnsmasq，如果你自行配置了错误的DNS流程，将会导致域名(直连/代理)分流失效！！！"
+
+msgid "Warning: SmartDNS has no available direct DNS servers. DNS resolution will fail."
+msgstr "注意：SmartDNS 没有可用的直连 DNS 服务器，DNS 将无法正常工作！！！"
+
+msgid "%s %s -> group (proxy)"
+msgstr "%s %s -> 分组(proxy)"
+
+msgid "Warning: The mainland China IP list for SmartDNS automatic mode is missing or empty: %s"
+msgstr "注意：SmartDNS 自动模式大陆 IP 列表不存在或为空：%s"
+
+msgid "Node domains (vpslist) use the direct group."
+msgstr "节点列表中的域名(vpslist)使用分组：direct"
+
+msgid "Direct domains (whitelist) use the direct group."
+msgstr "域名白名单(whitelist)使用分组：direct"
+
+msgid "Proxy domains (blacklist) use the proxy group."
+msgstr "代理域名表(blacklist)使用分组：proxy"
+
+msgid "Blocked domains (gfwlist) use the proxy group."
+msgstr "防火墙域名表(gfwlist)使用分组：proxy"
+
+msgid "China domains (chnlist) use the direct group."
+msgstr "中国域名表(chnlist)使用分组：direct"
+
+msgid "China domains (chnlist) use the proxy group."
+msgstr "中国域名表(chnlist)使用分组：proxy"
+
+msgid "Sing-Box/Xray shunt rule (%s) uses the proxy group."
+msgstr "Sing-Box/Xray分流规则(%s)使用分组：proxy"
+
+msgid "Default DNS group: %s"
+msgstr "默认 DNS 分组：%s"
+
+msgid "DNS requests are redirected directly to SmartDNS. SmartDNS loads DHCP leases automatically."
+msgstr "DNS 重定向直接使用 SmartDNS，DHCP 租约由 SmartDNS 自动加载。"
+
+msgid "%sBlock proxied %s ports [%s]"
+msgstr "%s屏蔽代理 %s 端口[%s]"
+
+msgid "%sBypass the proxy for %s"
+msgstr "%s不代理 %s"
+
+msgid "[%s] Added WAN %s to %s [%s]: %s"
+msgstr "[%s]加入WAN %s到%s[%s]：%s"
+
+msgid "[%s] Parsed and added direct list GeoIP entries to %s."
+msgstr "[%s]解析并加入[直连列表] GeoIP 到 %s 完成"
+
+msgid "[%s] Parsed and added proxy list GeoIP entries to %s."
+msgstr "[%s]解析并加入[代理列表] GeoIP 到 %s 完成"
+
+msgid "[%s] Parsed and added block list GeoIP entries to %s."
+msgstr "[%s]解析并加入[屏蔽列表] GeoIP 到 %s 完成"
+
+msgid "[%s] Parsed and added shunt node GeoIP entries to %s."
+msgstr "[%s]解析并加入[分流节点] GeoIP 到 %s 完成"
+
+msgid "Upstream DNS server %s is on the direct list. Skipping forced %s proxy forwarding for %s/%s."
+msgstr "上游 DNS 服务器 %s 已在直接访问的列表中，不强制向 %s 代理转发对该服务器 %s/%s 端口的访问"
+
+msgid "[%s] Added upstream DNS server %s:%s to the router's %s proxy forwarding chain."
+msgstr "[%s]将上游 DNS 服务器 %s:%s 加入到路由器自身代理的 %s 转发链"
+
+msgid "[%s] Added upstream DNS server [%s]:%s to the router's %s proxy forwarding chain. Verify that the node supports IPv6 and enable IPv6 transparent proxying."
+msgstr "[%s]将上游 DNS 服务器 [%s]:%s 加入到路由器自身代理的 %s 转发链，请确保您的节点支持IPv6，并开启IPv6透明代理！"
+
+msgid "Warning: Geoview is missing or outdated. Skipping rule generation."
+msgstr "[警告] Geoview 组件缺失或版本过低，规则生成流程已被跳过。"
+
+msgid "Failed to generate %s because %s.dat lacks the %s tag."
+msgstr "%s 生成失败：%s.dat 中缺少 %s 标签。"
+
+msgid "Failed to generate %s: %s"
+msgstr "%s 生成失败，原因：%s"
+
+msgid "Generating %s..."
+msgstr "%s 开始生成..."
+
+msgid "%s rule %d failed to download (HTTP %s). Starting attempt %d..."
+msgstr "%s 第%d条规则下载失败 (HTTP:%s)，正在进行第%d次尝试..."
+
+msgid "%s rule %d failed to download: %s"
+msgstr "%s 第%d条规则: %s 下载失败！"
+
+msgid "Updated %s successfully with %d rules."
+msgstr "%s 更新成功，总规则数 %d 条。"
+
+msgid "Failed to update %s because one or more resources could not be downloaded."
+msgstr "%s 更新失败（部分或全部资源无法下载）。"
+
+msgid "Error generating %s."
+msgstr "生成%s发生错误..."
+
+msgid "%s.dat is missing. Skipping rule generation."
+msgstr "%s.dat 文件不存在,跳过规则生成。"
+
+msgid "Failed to add [%s] to the routing table for interface [%s]."
+msgstr "[%s]添加到接口[%s]路由表失败！"
+
+msgid "Backup created by PassWall %s."
+msgstr "备份文件由 PassWall %s 生成。"
+
+msgid "Restored the default configuration."
+msgstr "恢复默认配置成功。"
+
+msgid "Default configuration file not found. Reset failed."
+msgstr "找不到默认配置文件，重置失败！"
+
+msgid "Loading Xray load balancing node [%s] with %s child nodes."
+msgstr "加载 Xray 负载均衡 节点【%s】，子节点数量：%s"
+
+msgid "!!! Note: Geo rules cannot be used if the Geoview component is missing or the version is too low."
+msgstr "！！！注意：缺少 Geoview 组件或版本过低，无法使用 Geo 规则。"
+
+msgid "Loading Sing-Box URLTest node [%s] with %s child nodes."
+msgstr "加载 Sing-Box URLTest 节点【%s】，子节点数量：%s"
+
+msgid "Smart match"
+msgstr "智能匹配"
+
+msgid "%s:%s convert to srs failed! [%s]"
+msgstr "%s:%s 转换为 SRS 格式失败！[%s]"
+
+msgid "Using cached Geosite results for [%s]."
+msgstr "[%s] Geosite 使用缓存结果，跳过重复解析。"
+
+msgid "Parsed Geosite entries from [%s] into %s."
+msgstr "已将 [%s] 的 Geosite 条目解析到 %s。"
+
+msgid "Failed to parse Geosite entries from [%s] into %s: %s"
+msgstr "将 [%s] 的 Geosite 条目解析到 %s 失败：%s"
+
+msgid "Shunt node"
+msgstr "分流节点"
+
+msgid "[Default],"
+msgstr "【默认】，"
+
+msgid "Direct"
+msgstr "直连"
+
+msgid "Configuration file uploaded successfully…"
+msgstr "配置文件上传成功…"
+
+msgid "Configuration restored successfully…"
+msgstr "配置还原成功…"
+
+msgid "Service restarting…"
+msgstr "重启服务中…"
+
+msgid "Configuration file decompression failed, please try again!"
+msgstr "配置文件解压失败，请重试！"
+
+msgid "Generate configuration file and run"
+msgstr "生成配置文件并运行"
+
+msgid "Start after a delay of %s seconds!"
+msgstr "延时 %s 秒后再启动!"
+
+msgid "The script is already running, do not run it again. Exit."
+msgstr "脚本已经在运行，不重复运行，退出."
+
+msgid "Warning: The %s application environment is incomplete. Switch to %s. (%s)"
+msgstr "警告：%s 应用环境不完整，切换至 %s。(%s)"
+
+msgid "Warning: %s transparent proxy is missing basic dependency %s!"
+msgstr "警告：%s 透明代理缺失基础依赖 %s!"
+
+msgid "Warning: Not compatible with any transparent proxy system environment."
+msgstr "警告：不满足任何透明代理系统环境。"
+
+msgid "%s does not have execute permissions and cannot be started: %s %s"
+msgstr "%s 没有执行权限，无法启动：%s %s"
+
+msgid "%s not found, unable to start..."
+msgstr "找不到 %s，无法启动..."
+
+msgid "Socks node: [%s]%s is an invalid server address and cannot be started!"
+msgstr "Socks节点：[%s]%s 是非法的服务器地址，无法启动！"
+
+msgid "For some reason, the configuration for this Socks service has been lost, and its startup has been aborted!"
+msgstr "某种原因，此 Socks 服务的相关配置已失联，启动中止！"
+
+msgid "Socks node: [%s]%s, start failed %s:%s %s"
+msgstr "Socks节点：[%s]%s，启动失败 %s:%s %s"
+
+msgid "Socks node: [%s]%s, starting %s:%s"
+msgstr "Socks节点：[%s]%s，启动 %s:%s"
+
+msgid "To enable experimental IPv6 transparent proxy (TProxy), please ensure your node and type support IPv6!"
+msgstr "开启实验性IPv6透明代理(TProxy)，请确认您的节点及类型支持IPv6！"
+
+msgid "Analyzing the node configuration of the Socks service..."
+msgstr "分析 Socks 服务的节点配置..."
+
+msgid "The task is currently running automatically as a scheduled task; no reconfiguration of the scheduled task is required."
+msgstr "当前为计划任务自动运行，不重新配置定时任务。"
+
+msgid "Scheduled tasks: Auto stop service."
+msgstr "配置定时任务：自动关闭服务。"
+
+msgid "Scheduled tasks: Auto start service."
+msgstr "配置定时任务：自动开启服务。"
+
+msgid "Scheduled tasks: Auto restart service."
+msgstr "配置定时任务：自动重启服务。"
+
+msgid "Scheduled tasks: Auto update rules."
+msgstr "配置定时任务：自动更新规则。"
+
+msgid "Scheduled tasks: Auto update [%s] subscription."
+msgstr "配置定时任务：自动更新 【%s】 订阅。"
+
+msgid "Auto updates: Starts a cyclical update process."
+msgstr "自动更新：启动循环更新进程。"
+
+msgid "Running in no proxy mode, it only allows scheduled tasks for starting and stopping services."
+msgstr "运行于非代理模式，仅允许服务启停的定时任务。"
+
+msgid "Unable to resolve [%s], route table addition failed!"
+msgstr "无法解析[%s]，路由表添加失败！"
+
+msgid "[%s] was successfully added to the routing table of interface [%s]!"
+msgstr "[%s]添加到接口[%s]路由表成功！"
+
+msgid "Adding [%s] to the [%s] routing table failed! The reason is that the [%s] gateway cannot be found."
+msgstr "[%s]添加到接口[%s]路由表失功！原因是找不到[%s]网关。"
+
+msgid "Global nodes are not enabled, skip [%s]."
+msgstr "全局节点未启用，跳过【%s】"
+
+msgid "Running complete!"
+msgstr "运行完成！"
+
+msgid "Clearing and closing related programs and cache complete."
+msgstr "清空并关闭相关程序和缓存完成。"
+
+msgid "Incorrect index listing method (%s), execution terminated!"
+msgstr "索引列举方式不正确（%s），终止执行！"
+
+msgid "Access Control:"
+msgstr "访问控制："
+
+msgid "Add node to the load balancer is directly connected to %s[%s]."
+msgstr "加入负载均衡节点IP到%s[%s]直连豁免(防回环)完成。"
+
+msgid "Add all %s nodes to %s[%s] direct connection complete."
+msgstr "加入所有%s节点服务器IP到%s[%s]直连豁免(防回环)完成。"
+
+msgid "Starting to load %s firewall rules..."
+msgstr "开始加载 %s 防火墙规则..."
+
+msgid "Add ISP %s DNS to the whitelist: %s"
+msgstr "追加ISP %s DNS 到白名单：%s"
+
+msgid "[%s],"
+msgstr "【%s】，"
+
+msgid "Source iface [%s],"
+msgstr "源接口【%s】，"
+
+msgid "IP range [%s],"
+msgstr "IP 范围【%s】，"
+
+msgid "All device,"
+msgstr "所有设备，"
+
+msgid "Does not exist, ignore."
+msgstr "不存在，忽略。"
+
+msgid "not proxy %s port [%s]"
+msgstr "不代理 %s 端口 [%s]"
+
+msgid "not proxy all %s"
+msgstr "不代理所有 %s"
+
+msgid "Use the %s node [%s]"
+msgstr "使用 %s 节点[%s]"
+
+msgid "DNS will redirected to the dedicated DNS server [%s]."
+msgstr "DNS 将重定向到专用 DNS 服务器 [%s]。"
+
+msgid "Add direct DNS to %s: %s"
+msgstr "追加直连 DNS 到 %s： %s"
+
+msgid "[Local],"
+msgstr "【本机】，"
+
+msgid "Clear %s."
+msgstr "清除 %s。"
+
+msgid "Delete %s rules is complete."
+msgstr "删除 %s 规则完成。"
+
+msgid "%s firewall rules load complete!"
+msgstr "%s 防火墙规则加载完成！"
+
+msgid "main node"
+msgstr "主节点"
+
+msgid "next backup node"
+msgstr "下一个备用节点"
+
+msgid "Socks switch detection: Port [%s] try %s [%s:%s]."
+msgstr "Socks切换检测：端口 [%s] 尝试 %s 【%s：%s】。"
+
+msgid "Socks switch detection: Port [%s] [%s:[%s]] normal, switch to this node!"
+msgstr "Socks切换检测：端口 [%s] 【%s:[%s]】 正常，切换到此节点！"
+
+msgid "Socks switch detection: Port [%s] node switch complete!"
+msgstr "Socks切换检测：端口 [%s] 节点切换完毕！"
+
+msgid "Socks switch detection: Port [%s] [%s:[%s]] abnormal."
+msgstr "Socks切换检测：端口 [%s] 【%s:[%s]】 异常。"
+
+msgid "Socks switch detection: Port [%s] all nodes are unavailable or switching failed!"
+msgstr "Socks切换检测：端口 [%s] 所有节点均不可用或切换失败！"
+
+msgid "Socks switch detection: Port [%s] node switch failed, continue trying other nodes!"
+msgstr "Socks切换检测：端口 [%s] 节点切换失败，继续尝试其他节点！"
+
+msgid "Socks switch detection: Port [%s] failed to restore the primary node!"
+msgstr "Socks切换检测：端口 [%s] 恢复主节点失败！"
+
+msgid "Socks switch detection: Port [%s] Unable to connect to the network. Please check if the network is working properly!"
+msgstr "Socks切换检测：端口 [%s] 无法连接到网络，请检查网络是否正常！"
+
+msgid "Socks switch detection: Port [%s] Primary node [%s: [%s]] is normal. Switch to the primary node!"
+msgstr "Socks切换检测：端口 [%s] 主节点【%s：[%s]】正常，切换到主节点！"
+
+msgid "Socks switch detection: Port [%s] Number of backup nodes: %s"
+msgstr "Socks切换检测：端口 [%s] 后备节点数量：%s"
+
+msgid "Restart dnsmasq service."
+msgstr "重启 dnsmasq 服务。"
+
+msgid "Console Port: %s"
+msgstr "控制台端口：%s"
+
+msgid "Discard one obviously invalid node."
+msgstr "丢弃 1 个明显无效的节点"
+
+msgid "Entrance %s:%s"
+msgstr "入口 %s:%s"
+
+msgid "Node: %s:%s, Weight: %s"
+msgstr "节点：%s:%s，权重：%s"
+
+msgid "Unable to open the subscription/rule update lock. Exiting."
+msgstr "无法打开订阅/规则更新锁，退出。"
+
+msgid "A subscription or rule update is already running. Skipping this request."
+msgstr "订阅或规则更新已在运行，跳过本次请求。"
+
+msgid "Unable to acquire the update lock. Scheduled task failed."
+msgstr "无法获取更新锁，定时任务失败。"
+
+msgid "Subscription"
+msgstr "订阅"
+
+msgid "Rule Update"
+msgstr "规则更新"
+
+msgid "Subscription/Rule Update"
+msgstr "订阅/规则更新"
+
+msgid "[%s] is running; [%s] is queued and waiting..."
+msgstr "[%s]正在运行，[%s]已进入队列等待..."
+
+msgid "Start updating the rules..."
+msgstr "开始更新规则..."
+
+msgid "Download file size verification error. Original file size: %sB. Downloaded file size: %sB."
+msgstr "下载文件大小校验出错，原始文件大小 %sB，下载文件大小：%sB。"
+
+msgid "%s SHA256 verification information is invalid. Update failed."
+msgstr "%s SHA256 校验信息无效，更新失败。"
+
+msgid "%s file format verification failed. Update failed."
+msgstr "%s 文件格式校验错误，更新失败。"
+
+msgid "Downloaded file is empty or an error occurred while reading it."
+msgstr "下载的文件为空或读取文件时发生错误。"
+
+msgid "%s Start updating..."
+msgstr "%s 开始更新..."
+
+msgid "%s version is the same and does not need to be updated."
+msgstr "%s 版本一致，无需更新。"
+
+msgid "%s an error occurred during the file download process. Please try downloading again."
+msgstr "%s 下载文件过程出错，尝试重新下载。"
+
+msgid "%s an error occurred while downloading the file. Please check your network or the download link and try again!"
+msgstr "%s 下载文件过程出错，请检查网络或下载链接后重试！"
+
+msgid "%s update success."
+msgstr "%s 更新成功。"
+
+msgid "%s update failed, please try again later or change URL."
+msgstr "%s 更新失败，请稍后再试或更换 URL。"
+
+msgid "%s update error!"
+msgstr "%s 更新发生错误！"
+
+msgid "Restart the service and apply the new rules."
+msgstr "重启服务，应用新的规则。"
+
+msgid "The rules have been updated..."
+msgstr "规则更新完毕..."
+
+msgid "Socks node list [%s]"
+msgstr "Socks 节点列表 [%s]"
+
+msgid "Backup node list"
+msgstr "备用节点的列表"
+
+msgid "HAProxy node list [%s]"
+msgstr "HAProxy 节点列表 [%s]"
+
+msgid "ACL list [%s]"
+msgstr "访问控制列表 [%s]"
+
+msgid "Shunt [%s] node"
+msgstr "分流 [%s] 节点"
+
+msgid "Xray Load Balancing node [%s] list"
+msgstr "Xray 负载均衡节点 [%s] 列表"
+
+msgid "Xray Load Balancing node [%s] backup node"
+msgstr "Xray 负载均衡节点 [%s] 后备节点"
+
+msgid "Sing-Box URLTest node [%s] list"
+msgstr "Sing-Box URLTest 节点 [%s] 列表"
+
+msgid "Node [%s] preproxy node"
+msgstr "节点 [%s] 前置代理节点"
+
+msgid "Node [%s] landing node"
+msgstr "节点 [%s] 落地节点"
+
+msgid "Skipping the %s node is due to incompatibility with the %s core program or incorrect node usage type settings."
+msgstr "跳过 %s 节点，因未适配到 %s 核心程序，或未正确设置节点使用类型。"
+
+msgid "Skip node: %s. Because Sing-Box does not support the %s protocol's %s transmission method, Xray needs to be used instead."
+msgstr "跳过节点：%s，因 Sing-Box 不支持 %s 协议的 %s 传输方式，需更换 Xray。"
+
+msgid "%s unsupport SS %s plugin."
+msgstr "%s 不支持 %s 插件。"
+
+msgid "Plugin options Incomplete."
+msgstr "插件选项不完整。"
+
+msgid "Please replace %s to support %s transmission method."
+msgstr "请更换 %s 以支持 %s 传输方式。"
+
+msgid "Please replace Xray or Sing-Box to support more transmission methods in Shadowsocks."
+msgstr "请更换 Xray 或 Sing-Box 来支持 Shadowsocks 更多的传输方式。"
+
+msgid "unsupport %s plugin."
+msgstr "不支持 %s 插件。"
+
+msgid "Skip the %s node because the %s core program is not installed."
+msgstr "跳过 %s 节点，因未安装 %s 核心程序。"
+
+msgid "%s type node subscriptions are not currently supported, skip this node."
+msgstr "暂时不支持 %s 类型的节点订阅，跳过此节点。"
+
+msgid "Skipping %s node. This node URI format cannot be parsed."
+msgstr "跳过 %s 节点，该节点 URI 格式无法解析。"
+
+msgid "Update [%s]"
+msgstr "更新【%s】"
+
+msgid "Matching node:"
+msgstr "匹配节点："
+
+msgid "Matching node (priority %d):"
+msgstr "第 %d 匹配节点："
+
+msgid "Unable to find the best matching node, now replaced with:"
+msgstr "无法找到最匹配的节点，当前已更换为："
+
+msgid "No node information updates are available."
+msgstr "没有可用的节点信息更新。"
+
+msgid "Skip unknown types:"
+msgstr "跳过未知类型："
+
+msgid "Discard node: %s, Reason:"
+msgstr "丢弃节点: %s ，原因："
+
+msgid "No usable binary was found."
+msgstr "找不到可使用二进制。"
+
+msgid "Discard filter nodes: %s type node %s"
+msgstr "丢弃过滤节点: %s 类型节点 %s"
+
+msgid "Parsing error, skip this node."
+msgstr "解析错误，跳过此节点。"
+
+msgid "Successfully resolved the [%s] node, number: %s"
+msgstr "成功解析【%s】节点，数量：%s"
+
+msgid "Get subscription content for [%s] is empty. This may be due to an invalid subscription address or a network problem. Please diagnose the issue!"
+msgstr "获取到的【%s】订阅内容为空，可能是订阅地址无效，或是网络问题，请诊断！"
+
+msgid "Unable to acquire the stop lock. Exiting."
+msgstr "无法获取停止锁，退出。"
+
+msgid "Failed or timed out waiting for subscription/rule updates. Restart cancelled."
+msgstr "等待订阅/规则更新失败或超时，已取消重启。"
+
+msgid "Start subscribing..."
+msgstr "开始订阅..."
+
+msgid "Start subscribing: %s"
+msgstr "开始订阅：%s"
+
+msgid "Subscription: [%s] No changes, no update required."
+msgstr "订阅:【%s】没有变化，无需更新。"
+
+msgid "Refresh subscription [%s] account usage and expiration information."
+msgstr "刷新订阅【%s】账户用量与到期时间信息。"
+
+msgid "[%s] Subscription failed. This could be due to an invalid subscription address or a network issue. Please diagnose the problem! [%s]"
+msgstr "【%s】订阅失败，可能是订阅地址无效，或是网络问题，请诊断！[%s]"
+
+msgid "An error occurred during subscription."
+msgstr "订阅过程中发生错误。"
+
+msgid "Subscription complete..."
+msgstr "订阅完毕..."
+
+msgid "Subscription conversion: discard SS node %s, unsupported cipher: %s"
+msgstr "订阅转换：丢弃 SS 节点 %s，不支持的加密方式：%s"
+
+msgid "Subscription conversion: discard SS node %s, unsupported plugin: %s"
+msgstr "订阅转换：丢弃 SS 节点 %s，不支持的插件：%s"
+
+msgid "Subscription conversion: discard Hysteria node %s, unsupported transport: %s"
+msgstr "订阅转换：丢弃 Hysteria 节点 %s，不支持的传输：%s"
+
+msgid "Subscription conversion: discard TUIC node %s, TUIC v4 is not supported."
+msgstr "订阅转换：丢弃 TUIC 节点 %s，不支持 TUIC v4。"
+
+msgid "Subscription conversion: discard TUIC node %s, authentication information is incomplete."
+msgstr "订阅转换：丢弃 TUIC 节点 %s，认证信息不完整。"
+
+msgid "Subscription conversion: discard AnyTLS node %s, Sing-Box does not support AnyTLS + %s"
+msgstr "订阅转换：丢弃 AnyTLS 节点 %s，Sing-Box 不支持 AnyTLS + %s"
+
+msgid "Subscription conversion: discard Snell node %s, Sing-Box does not support Snell + %s"
+msgstr "订阅转换：丢弃 Snell 节点 %s，Sing-Box 不支持 Snell + %s"
+
+msgid "Subscription conversion: discard Snell node %s, Sing-Box does not support Snell versions below 4."
+msgstr "订阅转换：丢弃 Snell 节点 %s，Sing-Box 不支持低于 4 的 Snell 版本。"
+
+msgid "Subscription conversion: discard WireGuard node %s, the current core does not support AmneziaWG."
+msgstr "订阅转换：丢弃 WireGuard 节点 %s，当前核心不支持 AmneziaWG。"
+
+msgid "Subscription conversion: discard MASQUE node %s, the current core does not support h3-l4proxy transport."
+msgstr "订阅转换：丢弃 MASQUE 节点 %s，当前核心不支持 h3-l4proxy 传输。"
+
+msgid "Subscription conversion: skip a malformed node."
+msgstr "订阅转换：跳过格式不完整的节点。"
+
+msgid "Subscription conversion: discard node %s, node information is incomplete."
+msgstr "订阅转换：丢弃节点 %s，节点信息不完整。"
+
+msgid "Subscription conversion: discard node %s, invalid bandwidth format."
+msgstr "订阅转换：丢弃节点 %s，带宽格式不正确。"
+
+msgid "Subscription conversion: discard unsupported node %s, node type: %s"
+msgstr "订阅转换：丢弃不支持的节点 %s，节点类型：%s"
+
+msgid "Subscription conversion: extracted node domain DNS: %s"
+msgstr "订阅转换：已提取节点域名 DNS：%s"
+
+msgid "Subscription conversion: YAML parsing failed: %s"
+msgstr "订阅转换：YAML 解析失败：%s"
+
+msgid "Subscription conversion: Clash subscription detected, converting..."
+msgstr "订阅转换：检测到 Clash 订阅，正在转换……"
+
+msgid "Subscription conversion: discard node %s, conversion failed."
+msgstr "订阅转换：丢弃节点 %s，转换失败。"

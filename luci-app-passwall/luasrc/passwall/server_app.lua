@@ -15,7 +15,7 @@ local require_dir = "luci.passwall."
 local function log(...)
 	local f, err = io.open(LOG_APP_FILE, "a")
 	if f and err == nil then
-		local str = os.date("%Y-%m-%d %H:%M:%S: ") .. table.concat({...}, " ")
+		local str = os.date("%Y-%m-%d %H:%M:%S: ") .. api.format_log(...)
 		f:write(str .. "\n")
 		f:close()
 	end
@@ -169,7 +169,7 @@ local function start()
 					f:write(jsonc.stringify(config, 1))
 					f:close()
 				end
-				log(string.format("%s 生成配置文件并运行 - %s", remarks, config_file))
+				log(0, remarks .. " " .. api.i18n.translate("Generate configuration file and run") .. " - " .. config_file)
 			end
 
 			if bin then

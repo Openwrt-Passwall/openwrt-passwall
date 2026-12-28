@@ -29,7 +29,7 @@ boot_func() {
 	rm -f ${LOCK_PATH}/${CONFIG}_ready.lock
 	local delay=$(uci -q get ${CONFIG}.@global_delay[0].start_delay || echo 1)
 	if [ "$delay" -gt 0 ]; then
-		echolog "执行启动延时 $delay 秒后再启动!"
+		log_i18n 0 "Start after a delay of %s seconds!" "$delay"
 		sleep $delay
 	fi
 	restart boot || return 1
@@ -41,13 +41,13 @@ boot() {
 }
 
 start() {
-	set_lock || { echolog "脚本已经在运行，不重复运行，退出."; return 0; }
+	set_lock || { log_i18n 0 "The script is already running, do not run it again. Exit."; return 0; }
 	"$APP_FILE" start "$2" 9>&-
 	unset_lock
 }
 
 stop() {
-	set_lock_wait || { echolog "无法取得停止锁，退出."; return 1; }
+	set_lock_wait || { log_i18n 0 "Unable to acquire the stop lock. Exiting."; return 1; }
 	"$APP_FILE" stop "$2" 9>&-
 	unset_lock
 }
@@ -64,7 +64,7 @@ restart() {
 	[ "$action" = "restart" ] && action=
 	set_lock || {
 		if ! all_disabled; then
-			echolog "脚本已经在运行，不重复运行，退出."
+			log_i18n 0 "The script is already running, do not run it again. Exit."
 			return 0
 		fi
 		set_lock_wait || return 1
@@ -88,7 +88,7 @@ restart() {
 		sleep 2
 	done
 	if [ "$update_status" -ne 0 ]; then
-		echolog "等待订阅/规则更新结束失败或超时，取消重启."
+		log_i18n 0 "Failed or timed out waiting for subscription/rule updates. Restart cancelled."
 		unset_lock
 		return 1
 	fi

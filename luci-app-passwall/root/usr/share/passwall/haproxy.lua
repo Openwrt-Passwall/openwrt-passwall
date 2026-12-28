@@ -28,8 +28,8 @@ local bind_local = api.uci_get_c("@global_haproxy[0]", "bind_local") or "0"
 local bind_address = "0.0.0.0"
 if bind_local == "1" then bind_address = "127.0.0.1" end
 
-log("HAPROXY 负载均衡：")
-log(string.format("  * 控制台端口：%s", console_port))
+log(0, "HAProxy: ")
+log(1, api.i18n.translatef("Console Port: %s", console_port))
 fs.mkdir(haproxy_path)
 local haproxy_file = haproxy_path .. "/" .. haproxy_conf
 
@@ -148,7 +148,7 @@ api.uci_foreach_c("haproxy_config", function(t)
 			t.server_port = server_port
 			table.insert(listens[listen_port], t)
 		else
-			log("  - 丢弃1个明显无效的节点")
+			log(1, api.i18n.translate("Discard one obviously invalid node."))
 		end
 	end
 end)
@@ -190,7 +190,7 @@ local shared_checks = {}
 local shared_check_names = {}
 
 for i, port in ipairs(sortTable) do
-	log("  +  入口 %s:%s" % {bind_address, port})
+	log(1, api.i18n.translatef("Entrance %s:%s", bind_address, port))
 
 	f_out:write("\n" .. string.format([[
 listen %s
@@ -246,7 +246,7 @@ listen %s
 			sys.call(string.format(". /usr/share/%s/utils.sh ; add_ip2route %s %s", appname, o.origin_address, o.export))
 		end
 
-		log(string.format("  | - 出口节点：%s:%s，权重：%s", o.origin_address, o.origin_port, o.lbweight))
+		log(2, api.i18n.translatef("Node: %s:%s, Weight: %s", o.origin_address, o.origin_port, o.lbweight))
 	end
 end
 

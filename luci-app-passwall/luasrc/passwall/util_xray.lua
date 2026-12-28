@@ -1196,7 +1196,7 @@ function gen_config(var)
 			end
 
 			if not NO_RUN and run_in_global then
-				api.log("  - 加载 Xray 负载均衡 节点【" .. (_node.remarks or "") .. "】，子节点数量：" .. #(blc_nodes or {}))
+				api.log(2, api.i18n.translatef("Loading Xray load balancing node [%s] with %s child nodes.", (_node.remarks or ""), #(blc_nodes or {})))
 			end
 
 			local valid_nodes = {}

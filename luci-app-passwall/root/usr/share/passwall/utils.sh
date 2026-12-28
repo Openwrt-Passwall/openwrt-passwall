@@ -34,8 +34,38 @@ IPv4_REGEX="((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[0
 . /lib/functions/network.sh
 
 echolog() {
+	echo -e "$*" >>$LOG_FILE
+}
+
+echolog_date() {
 	local d="$(date "+%Y-%m-%d %H:%M:%S")"
-	echo -e "$d: $*" >>$LOG_FILE
+	echolog "$d: $*"
+}
+
+i18n() {
+	lua "${APP_PATH}/i18n.lua" "$@"
+}
+
+log() {
+	local num="$1"
+	shift
+	local content="$*"
+	local indent=""
+	if [ "$num" -ge 1 ]; then
+		while [ "$num" -gt 0 ]; do
+			num=$((num - 1))
+			indent="${indent}  "
+		done
+		echolog_date "${indent}- ${content}"
+	else
+		echolog_date "${content}"
+	fi
+}
+
+log_i18n() {
+	local num="$1"
+	shift
+	log "$num" "$(i18n "$@")"
 }
 
 clean_log() {
@@ -415,7 +445,7 @@ has_1_65535() {
 add_ip2route() {
 	local ip=$(get_host_ip "ipv4" $1)
 	[ -z "$ip" ] && {
-		echolog "  - 无法解析[${1}]，路由表添加失败！"
+		log_i18n 1 "Unable to resolve [%s], route table addition failed!" "${1}"
 		return 1
 	}
 	local remarks="${1}"
@@ -431,13 +461,13 @@ add_ip2route() {
 	if [ -n "${gateway}" ]; then
 		if route add -host "$ip" gw "$gateway" dev "$device" >/dev/null 2>&1; then
 			printf '%s\n' "$ip" >> "$TMP_ROUTE_PATH/$device"
-			echolog "  - [${remarks}]添加到接口[${device}]路由表成功！"
+			log_i18n 1 "[%s] was successfully added to the routing table of interface [%s]!" "${remarks}" "${device}"
 		else
-			echolog "  - [${remarks}]添加到接口[${device}]路由表失败！"
+			log_i18n 2 "Failed to add [%s] to the routing table for interface [%s]." "${remarks}" "${device}"
 			return 1
 		fi
 	else
-		echolog "  - [${remarks}]添加到接口[${device}]路由表失败！原因是找不到[${device}]网关。"
+		log_i18n 1 "Adding [%s] to the [%s] routing table failed! The reason is that the [%s] gateway cannot be found." "${remarks}" "${device}" "${device}"
 		return 1
 	fi
 }
@@ -478,11 +508,11 @@ ln_run() {
 			ln -s "${file_func}" "${TMP_BIN_PATH}/${ln_name}" >/dev/null 2>&1
 			file_func="${TMP_BIN_PATH}/${ln_name}"
 		}
-		[ -x "${file_func}" ] || echolog "  - $(readlink ${file_func}) 没有执行权限，无法启动：${file_func} $*"
+		[ -x "${file_func}" ] || log_i18n 1 "%s does not have execute permissions and cannot be started: %s %s" "$(readlink ${file_func})" "${file_func}" "$*"
 	fi
 	#echo "${file_func} $*" >&2
 	[ -n "${file_func}" ] || {
-		echolog "  - 找不到 ${ln_name}，无法启动..."
+		log_i18n 1 "%s not found, unable to start..." "${ln_name}"
 		return 1
 	}
 
