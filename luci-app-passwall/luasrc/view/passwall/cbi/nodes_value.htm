@@ -8,18 +8,6 @@
 local json = require "luci.jsonc"
 local api = self.map.api
 
--- 读取值（keylist/vallist/group）
-local values = {{key = "", label = translate("-- Please choose --")}}
-for i, key in pairs(self.keylist) do
-	if key and key ~= "" then
-		values[#values + 1] = {
-			key = key,
-			label = self.vallist[i] or key,
-			group = self.group and self.group[i] or nil
-		}
-	end
-end
-
 -- 获取当前配置值（单值）
 local current_key = nil
 local cval = self:cfgvalue(section)
@@ -33,78 +21,48 @@ elseif type(cval) == "string" then
 	current_key = (cval:match("%S+")) -- 取第一个 token
 end
 
--- 分离无组节点（ungrouped）与有组节点（grouped），并保持原有顺序
-local ungrouped = {}
-local groups = {}
-local group_order = {}
-local current_key_added = false
-for _, item in ipairs(values) do
-	if not current_key_added and current_key and current_key ~= "" and item.key == current_key then
-		current_key_added = true
-	end
-	if not item.group or item.group == "" then
-		table.insert(ungrouped, item)
-	else
-		local g = item.group
-		if not groups[g] then
-			groups[g] = {}
-			table.insert(group_order, g)
-		end
-		table.insert(groups[g], item)
-	end
-end
-if not current_key_added and current_key and current_key ~= "" then
-	table.insert(ungrouped, {key = current_key, label = current_key})
-end
-
--- 仅共享候选分组，各控件的自定义地址仍保留在自己的 ungrouped 中
-local group_cache = self.map._v_group_cache
-if not group_cache then
-	group_cache = {}
-	self.map._v_group_cache = group_cache
-end
-local group_refs = {}
+-- 固定候选项按字段缓存；各行只读取自己的选中值和自定义地址。
+local choices = self._v_choices
 local new_groups = {}
-for i, g in ipairs(group_order) do
-	-- 组名、节点 key/label 及顺序完全相同才复用，不与 ListValue 缓存混用
-	local signature = {g}
-	for _, item in ipairs(groups[g]) do
-		signature[#signature + 1] = {item.key, item.label}
-	end
-	local cache_key = json.stringify(signature)
-	local ref = group_cache[cache_key]
-	if not ref then
-		ref = cbid .. ".v-group." .. i
-		group_cache[cache_key] = ref
-		new_groups[ref] = groups[g]
-	end
-	group_refs[i] = ref
-end
-
--- 如果没有配置值，默认取第一个（优先无组第一项，否则第一组第一项）
-if not current_key then
-	if #ungrouped > 0 then
-		current_key = ungrouped[1].key
-	else
-		-- 找到 group_order 第一个有节点的项
-		for _, g in ipairs(group_order) do
-			if groups[g] and #groups[g] > 0 then
-				current_key = groups[g][1].key
-				break
+if not choices then
+	local placeholder = translate("-- Please choose --")
+	choices = {
+		labels = {[""] = placeholder},
+		ungrouped = {{key = "", label = placeholder}},
+		group_order = {}, group_refs = {}
+	}
+	local groups = {}
+	for i, key in ipairs(self.keylist) do
+		if key and key ~= "" then
+			local label = self.vallist[i] or key
+			local g = self.group and self.group[i] or nil
+			choices.labels[key] = choices.labels[key] or label
+			local items = choices.ungrouped
+			if g and g ~= "" then
+				if not groups[g] then
+					local index = #choices.group_order + 1
+					local ref = cbid .. ".v-group." .. index
+					choices.group_order[index] = g
+					choices.group_refs[index] = ref
+					groups[g] = {}
+					new_groups[ref] = groups[g]
+				end
+				items = groups[g]
 			end
+			items[#items + 1] = {key = key, label = label, group = g}
 		end
 	end
+	if self.v_static_choices then self._v_choices = choices end
 end
 
--- 获取当前 label（用于主控件显示）
-local function find_label_by_key(k)
-	if not k then return "" end
-	for _, v in ipairs(values) do
-		if v.key == k then return v.label end
-	end
-	return ""
+current_key = current_key or ""
+local current_label = choices.labels[current_key] or current_key
+local ungrouped = choices.ungrouped
+if not choices.labels[current_key] then
+	ungrouped = {}
+	for i, item in ipairs(choices.ungrouped) do ungrouped[i] = item end
+	ungrouped[#ungrouped + 1] = {key = current_key, label = current_key}
 end
-local current_label = find_label_by_key(current_key) or ""
 
 -- 控件只携带分组引用，重复的候选数据在页面中仅输出一次
 local dropdown_data = {
@@ -112,8 +70,8 @@ local dropdown_data = {
 	current_key = current_key,
 	current_label = current_label,
 	ungrouped = ungrouped,
-	group_refs = group_refs,
-	group_order = group_order,
+	group_refs = choices.group_refs,
+	group_order = choices.group_order,
 	cbid = cbid,
 }
 %>
@@ -141,7 +99,7 @@ local dropdown_data = {
 	<!-- 模拟 ListValue 控件外观 -->
 	<div class="cbi-input-value cbi-input-select v-dropdown-display" id="<%=cbid%>.display" tabindex="0">
 		<span id="<%=cbid%>.label" class="v-dropdown-label" title="<%=pcdata(current_label)%>">
-			<%=pcdata(translate("-- Please choose --"))%>
+			<%=pcdata(current_label ~= "" and current_label or current_key)%>
 		</span>
 		<span class="v-arrow-down"></span>
 	</div>
@@ -188,9 +146,6 @@ local dropdown_data = {
 		}
 	});
 	v_registerAdaptive(cbid);
-	setTimeout(() => {
-		labelSpan.textContent = v_ellipsisByWidth(cbid, '<%=pcdata(current_label ~= "" and current_label or current_key)%>');
-	}, 100);
 })();
 //]]>
 </script>

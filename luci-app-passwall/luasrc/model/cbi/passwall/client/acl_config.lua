@@ -20,15 +20,12 @@ local port_validate = function(self, value, t)
 	return value:gsub("-", ":")
 end
 
-local nodes_table = {}
-for _, e in ipairs(api.get_valid_nodes()) do
-	nodes_table[#nodes_table + 1] = e
-end
-
-local normal_list = {}
-for _, v in pairs(nodes_table) do
+local nodes_table = api.get_valid_nodes()
+local has_normal_node = false
+for _, v in ipairs(nodes_table) do
 	if v.node_type == "normal" then
-		normal_list[#normal_list + 1] = v
+		has_normal_node = true
+		break
 	end
 end
 
@@ -660,7 +657,7 @@ for k, v in pairs(socks_list) do
 	o_node.group[#o_node.group+1] = (v.group and v.group ~= "") and v.group or translate("default")
 end
 for k, v in pairs(nodes_table) do
-	if #normal_list == 0 then
+	if not has_normal_node then
 		s.fields["dns_mode"]:depends({ _acl_node_bool = "1", _diff_global_node = "1" })
 		break
 	end
@@ -692,6 +689,7 @@ if current_node.protocol == "_shunt" and current_node[".name"] ~= NODE then
 	local shunt_lua = loadfile("/usr/lib/lua/luci/model/cbi/passwall/client/include/shunt_options.lua")
 	setfenv(shunt_lua, getfenv(1))(m, s, {
 		node = current_node,
+		node_list = api.get_node_list(nodes_table),
 		verify_option = s.fields["node"],
 		tab = "Shunt",
 		tab_desc = translate("Shunt Rule"),

@@ -742,7 +742,7 @@ function get_valid_nodes()
 	return nodes
 end
 
-function get_node_list()
+function get_node_list(valid_nodes)
 	local node_list = {
 		socks_list = {},
 		normal_list = {},
@@ -756,7 +756,7 @@ function get_node_list()
 			}
 		end
 	end)
-	for k, e in ipairs(get_valid_nodes()) do
+	for k, e in ipairs(valid_nodes or get_valid_nodes()) do
 		if e.node_type == "normal" then
 			node_list.normal_list[#node_list.normal_list + 1] = {
 				id = e[".name"],

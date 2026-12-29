@@ -2,18 +2,6 @@ local api = require "luci.passwall.api"
 local datatypes = api.datatypes
 api.set_default_cbi()
 
-local nodes_table = {}
-for k, e in ipairs(api.get_valid_nodes()) do
-	if e.node_type == "normal" then
-		nodes_table[#nodes_table + 1] = {
-			id = e[".name"],
-			obj = e,
-			remarks = e["remark"],
-			group = e["group"]
-		}
-	end
-end
-
 m = Map(api.c_config, "HAPROXY " .. translate("Load Balancing"))
 
 m:appendTemplate("/cbi/nodes_value_com")
@@ -132,10 +120,13 @@ o.rmempty = false
 ---- Node Address
 o = s:option(Value, "lbss", translate("Node Address"))
 o.template = m:template_path("/cbi/nodes_value")
+o.v_static_choices = true
 o.group = {}
-for k, v in pairs(nodes_table) do
-	o:value(v.id, v.remarks)
-	o.group[#o.group+1] = (v.group and v.group ~= "") and v.group or translate("default")
+for _, v in ipairs(api.get_valid_nodes()) do
+	if v.node_type == "normal" then
+		o:value(v[".name"], v.remark)
+		o.group[#o.group+1] = (v.group and v.group ~= "") and v.group or translate("default")
+	end
 end
 o.rmempty = false
 o.validate = function(self, value)

@@ -150,6 +150,20 @@ table.insert(shunt_rules, {
 	_proxy_tag_option = "default_proxy_tag",
 })
 
+-- Emit the initial visibility rule before the table can be painted.
+local normal_ids = {}
+for _, node in ipairs(node_list.normal_list) do
+	normal_ids[node.id] = true
+end
+
+m:appendTemplate("/include/shunt_options", {
+	node_id = current_node_id,
+	section_id = section_id or current_node_id,
+	section_type = shunt_section_type,
+	tab_name = data.tab,
+	normal_ids = api.jsonc.stringify(normal_ids)
+})
+
 s2 = m:section(Table, shunt_rules, " ")
 s2.config = m.config
 s2.sectiontype = shunt_section_type
@@ -166,6 +180,7 @@ end
 
 _node = s2:option(Value, "_node", translate("Node"))
 _node.template = m:template_path("/cbi/nodes_listvalue")
+_node.lv_static_choices = true
 _node.group = {"","","",""}
 _node:value("", translate("Close (Not use)"))
 _node:value("_default", translate("Use default node"))
@@ -206,6 +221,7 @@ proxy_tag_node = s2:option(ListValue, "_proxy_tag", string.format('<a style="col
 	translate("Set the node to be used as a pre-proxy.") .. "\n" .. translate("Each rule has a separate switch that controls whether this rule uses the pre-proxy or not."),
 	translate("Preproxy")))
 proxy_tag_node.template = m:template_path("/cbi/nodes_listvalue")
+proxy_tag_node.lv_static_choices = true
 proxy_tag_node.group = {""}
 proxy_tag_node:value("", translate("Close (Not use)"))
 proxy_tag_node.cfgvalue = function(self, section)
@@ -233,12 +249,3 @@ for k1, v1 in pairs(node_list) do
 		end
 	end
 end
-
-m:appendTemplate("/include/shunt_options", {
-	node_id = current_node_id,
-	section_id = section_id or current_node_id,
-	section_type = shunt_section_type,
-	tab_name = data.tab,
-	normal_list = api.jsonc.stringify(node_list.normal_list),
-	shunt_list = api.jsonc.stringify(node_list.shunt_list)
-})
