@@ -112,11 +112,7 @@ o.template = m:template_path("/cbi/nodes_listvalue")
 o:value("", translate("Close"))
 o.group = {""}
 
-current_node_id = m:get(s.section, "node")
-local node_value = s.fields["node"]:formvalue(s.section)
-if node_value then
-	current_node_id = node_value
-end
+current_node_id = api.cbi_preview_node(s, shunt_list)
 current_node = current_node_id and m:get(current_node_id) or {}
 
 -- Shunt Start
@@ -828,7 +824,7 @@ s:tab("faq", "FAQ")
 o = s:taboption("faq", DummyValue, "")
 o.template = m:template_path("/global/faq")
 
-m:appendTemplate("/include/node_change", { verify_option = s.fields["node"], shunt_list = api.jsonc.stringify(shunt_list) })
+m:appendTemplate("/include/node_change", { verify_option = s.fields["node"], shunt_list = shunt_list })
 
 -- [[ Socks Server ]]--
 o = s:taboption("Main", Flag, "socks_enabled", "Socks " .. translate("Main switch"))

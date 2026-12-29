@@ -7,6 +7,10 @@ local m, s1 = ...
 local type_name = "Naiveproxy"
 
 s1.fields["type"]:value(type_name, "NaïveProxy")
+if not s1.val["type"] then
+	s1.val["type"] = type_name
+	s1.fields["type"].default = type_name
+end
 
 if s1.val["type"] ~= type_name then
 	return

@@ -9,15 +9,12 @@ local m, s1 = ...
 local type_name = "sing-box"
 
 s1.fields["type"]:value(type_name, "Sing-Box")
-if not s1.fields["type"].default then
+if not s1.val["type"] then
+	s1.val["type"] = type_name
 	s1.fields["type"].default = type_name
 end
 
-if not s1.val["type"] then
-	s1.val["type"] = type_name
-end
-
-if s1.val["type"] and s1.val["type"] ~= type_name then
+if s1.val["type"] ~= type_name then
 	return
 end
 

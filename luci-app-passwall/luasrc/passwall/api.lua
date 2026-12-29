@@ -1887,6 +1887,45 @@ function set_default_cbi()
 	end
 end
 
+-- 预览只改变本次 GET 的显示值。提交时按表单重建控件，保留原 cfgvalue 供 CBI 比较和写入。
+function cbi_preview(option, key, choices)
+	local http = require "luci.http"
+	local section = option.section.section
+	if http.getenv("REQUEST_METHOD") ~= "GET" or http.formvalue("cbi.submit") then
+		return option:formvalue(section) or option:cfgvalue(section)
+	end
+	local value = http.formvalue("pw_" .. key)
+	if type(value) == "string" and (not choices or choices[value]) then
+		option.cfgvalue = function() return value end
+		return value, true
+	end
+	return option:cfgvalue(section)
+end
+
+function cbi_preview_node(s, nodes)
+	local choices = {}
+	for _, node in ipairs(nodes) do
+		if node.protocol == "_shunt" then choices[node.id] = true end
+	end
+	local id, preview = cbi_preview(s.fields.node, "node", choices)
+	if preview and s.fields.use_global_config then
+		-- ACL 必须处于独立选择节点的状态，分流页签才可见。
+		s.fields.mode.cfgvalue = function() return "1" end
+		s.fields.use_global_config.cfgvalue = function() return "0" end
+	end
+	return id
+end
+
+function cbi_preview_protocol(s, parent)
+	local option = s.fields.protocol
+	local choices = {}
+	for _, key in ipairs(option.keylist) do choices[key] = true end
+	local protocol = cbi_preview(option, "protocol", choices)
+	if not choices[protocol] then protocol = option.keylist[1] end
+	parent.val.protocol = protocol
+	return protocol
+end
+
 function set_type_cbi(s)
 	local cbi = require "luci.cbi"
 	local s1 = s.parent

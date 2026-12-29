@@ -195,11 +195,7 @@ o.group = {}
 o:depends({ _hide_node_option = false, use_global_config = false })
 o.template = m:template_path("/cbi/nodes_listvalue")
 
-current_node_id = m:get(arg[1], "node")
-local node_value = s.fields["node"]:formvalue(s.section)
-if node_value then
-	current_node_id = node_value
-end
+current_node_id = api.cbi_preview_node(s, nodes_table)
 current_node = current_node_id and m:get(current_node_id) or {}
 
 o = s:taboption("Main", HideValue, "node_save_before", "")
@@ -696,6 +692,6 @@ if current_node.protocol == "_shunt" and current_node[".name"] ~= NODE then
 	})
 end
 
-m:appendTemplate("/include/node_change", { verify_option = s.fields["node"], shunt_list = api.jsonc.stringify(shunt_list) })
+m:appendTemplate("/include/node_change", { verify_option = s.fields["node"], shunt_list = shunt_list })
 
 return api.return_map(m)

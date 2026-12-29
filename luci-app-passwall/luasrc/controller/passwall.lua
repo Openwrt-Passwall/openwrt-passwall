@@ -520,14 +520,17 @@ function update_config()
 end
 
 function add_node()
-	local redirect = http.formvalue("redirect")
-
 	local uid = api.gen_random_char()
-	uci:section(c_config, "nodes", uid)
-
 	local group = http.formvalue("group")
+	uci:section(c_config, "nodes", uid)
 	if group and group ~= "default" then
 		uci_set(uid, "group", group)
+	end
+
+	-- 页面添加时只创建节点并保留分组，类型由编辑页保存时写入。
+	if http.formvalue("redirect") == "1" then
+		uci_save()
+		return http.redirect(api.url("node_config", uid))
 	end
 
 	if api.is_finded("ipt2socks") then
@@ -546,13 +549,8 @@ function add_node()
 		uci_set(uid, "type", "Naiveproxy")
 	end
 
-	if redirect == "1" then
-		uci_save()
-		http.redirect(api.url("node_config", uid))
-	else
-		uci_save(true, true)
-		http_write_json({result = uid})
-	end
+	uci_save(true, true)
+	http_write_json({result = uid})
 end
 
 function set_node()

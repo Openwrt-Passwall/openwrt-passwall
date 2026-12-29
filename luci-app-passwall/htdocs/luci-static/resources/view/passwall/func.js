@@ -56,6 +56,14 @@ function get_current_url() {
 	return window.location.origin + window.location.pathname;
 }
 
+// 每次只传递决定控件布局的选择，避免把旧节点的规则组带到新节点。
+function pwPreview(params) {
+	const url = new URL(window.location.href);
+	["node", "type", "protocol", "shunt_group"].forEach(key => url.searchParams.delete("pw_" + key));
+	Object.keys(params).forEach(key => url.searchParams.set("pw_" + key, params[key]));
+	window.location.replace(url.toString());
+}
+
 function getOption(config, section, opt) {
 	let obj;
 	const id = `cbid.${config}.${section}.${opt}`;

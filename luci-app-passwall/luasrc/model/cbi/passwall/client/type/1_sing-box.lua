@@ -9,7 +9,8 @@ local m, s1 = ...
 local type_name = "sing-box"
 
 s1.fields["type"]:value(type_name, "Sing-Box")
-if not s1.fields["type"].default then
+if not s1.val["type"] then
+	s1.val["type"] = type_name
 	s1.fields["type"].default = type_name
 end
 
@@ -73,11 +74,7 @@ o:value("_urltest", translate("URLTest"))
 o:value("_shunt", translate("Shunt"))
 o:value("_iface", translate("Custom Interface"))
 
-local protocol_val = m:get(s.section, "protocol")
-local formvalue_proto = s.fields["protocol"]:formvalue(s.section)
-if formvalue_proto then
-	protocol_val = formvalue_proto
-end
+local protocol_val = api.cbi_preview_protocol(s, s1)
 
 local load_urltest_options = protocol_val == "_urltest"
 local load_shunt_options = protocol_val == "_shunt"

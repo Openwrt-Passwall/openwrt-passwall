@@ -1,65 +1,32 @@
 <%
-local map = self.map
-local api = map.api
-local config = map.config
 local verify_option = self.verify_option
-local section_id = verify_option.section.section
+local shunt_ids = {}
+for _, node in ipairs(self.shunt_list) do
+	shunt_ids[node.id] = true
+end
 -%>
 <% if verify_option then -%>
 <script type="text/javascript">
 	//<![CDATA[
-	document.addEventListener("DOMContentLoaded", () => {
-		const shunt_list = JSON.parse('<%=self.shunt_list%>');
-		const dom_node_id = "<%=verify_option:cbid(section_id)%>";
-		let uci_node_val = "";
-		const onChange = (e) => {
-			const new_val = e.target.value;
-			const to_shunt = shunt_list.some(element => element.id == new_val);
-			if (to_shunt) {
-				const map = document.getElementById("cbi-<%=config%>");
-				const hiddenInput = document.createElement('input');
-				hiddenInput.type = 'hidden';
-				hiddenInput.name = 'node_save_before';
-				hiddenInput.value = uci_node_val;
-				map.appendChild(hiddenInput);
-				const saveBtn = document.getElementsByClassName('cbi-button-save');
-				if (saveBtn && saveBtn.length > 0) {
-					saveBtn[saveBtn.length - 1].click();
-				}
-				/*
-				XHR.get('<%=api.url("update_config")%>', {
-					id: "<%=section_id%>",
-					data: JSON.stringify({
-						node: new_val,
-						mode: "1"
-					})
-				}, function(x, data) {
-					if (x && x.status == 200 && data.code == 1) {
-						window.location.reload();
-					} else {
-						alert("<%:Error%>");
-					}
-				});
-				*/
-			} else {
-				try { shunt.hide(); } catch (error) {}
+	(() => {
+		// 只传节点 ID，避免备注等内容在 JS 字符串中被二次转义。
+		const shuntIds = <%=self.map.api.jsonc.stringify(shunt_ids)%>;
+		const nodeId = "<%=verify_option:cbid(verify_option.section.section)%>";
+		// 使用捕获阶段监听，兼容 CBI 因依赖关系移除或重新创建选择框。
+		document.addEventListener("change", (e) => {
+			if (e.target.id !== nodeId) return;
+			if (shuntIds[e.target.value] === true) {
+				pwPreview({ node: e.target.value });
+			} else if (typeof shunt !== "undefined") {
+				shunt.hide();
 			}
-		};
+		}, true);
+
 		const check = () => {
-			const el = document.getElementById(dom_node_id);
-			if (!el) {
-				try { shunt.hide(); } catch (error) {}
-				return;
-			}
-			let is_shunt = shunt_list.some(element => element.id == el.value);
-			if (is_shunt) {
-				try { shunt.show(); } catch (error) {}
-			}
-			if (!el.hasEventListener) {
-				uci_node_val = el.value;
-				el.addEventListener("change", onChange);
-				el.hasEventListener = true;
-			}
+			if (typeof shunt === "undefined") return;
+			const el = document.getElementById(nodeId);
+			if (el && shuntIds[el.value] === true) shunt.show();
+			else shunt.hide();
 		};
 		const observer = new MutationObserver(check);
 		observer.observe(document.body, {
@@ -67,7 +34,7 @@ local section_id = verify_option.section.section
 			subtree: true
 		});
 		check();
-	});
+	})();
 	//]]>
 </script>
 <%- end %>

@@ -8,6 +8,7 @@ local section_id = self.section_id
 local section_type = self.section_type
 local tab_name = self.tab_name
 -%>
+<input type="hidden" name="pw_rule_order" value="<%=pcdata(self.rule_order)%>" />
 <style id="shunt-pending-<%=config%>-<%=section_type%>">
 #cbi-<%=config%>-<%=section_type%> { display: none !important; }
 </style>
@@ -132,6 +133,7 @@ local tab_name = self.tab_name
 			try { document.querySelector('li[data-tab*="<%=tab_name%>"]')?.classList.add('shunt_hidden'); } catch (error) {}
 			const shunt_taboption = document.getElementById("container.<%=config%>.<%=section_id%>.<%=tab_name%>");
 			if (shunt_taboption) {
+				shunt_taboption.classList.add('shunt_hidden');
 				[...shunt_taboption.querySelectorAll('[name]')].forEach(el => {
 					const nameValue = el.getAttribute('name');
 					el.setAttribute('o-name', nameValue);
@@ -147,6 +149,7 @@ local tab_name = self.tab_name
 			try { document.querySelector('li[data-tab*="<%=tab_name%>"]')?.classList.remove('shunt_hidden'); } catch (error) {}
 			const shunt_taboption = document.getElementById("container.<%=config%>.<%=section_id%>.<%=tab_name%>");
 			if (shunt_taboption) {
+				shunt_taboption.classList.remove('shunt_hidden');
 				[...shunt_taboption.querySelectorAll('[o-name]')].forEach(el => {
 					const nameValue = el.getAttribute('o-name');
 					el.setAttribute('name', nameValue);
@@ -186,9 +189,12 @@ local tab_name = self.tab_name
 			el.addEventListener("change", () => {
 				el.blur();
 				if (o_val != el.value) {
-					update_config("<%=node_id%>", {
-						shunt_group: getOption("<%=config%>", "<%=section_id%>", "shunt_group").value,
-					}, get_current_url());
+					<% if tab_name then -%>
+					pwPreview({ node: "<%=node_id%>", shunt_group: el.value });
+					<% else -%>
+					pwPreview({ type: getOption("<%=config%>", "<%=section_id%>", "type").value,
+						protocol: "_shunt", shunt_group: el.value });
+					<% end -%>
 				}
 			});
 		});
