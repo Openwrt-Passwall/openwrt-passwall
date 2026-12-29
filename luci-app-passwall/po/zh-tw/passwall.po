@@ -2858,3 +2858,21 @@ msgstr "訂閱轉換：檢測到 Clash 訂閱，正在轉換…"
 
 msgid "Subscription conversion: discard node %s, conversion failed."
 msgstr "訂閱轉換：捨棄節點 %s，轉換失敗。"
+
+msgid "Reload Leak Protection"
+msgstr "重載防洩漏"
+
+msgid "Drop proxy-destined traffic during reload until the proxy core is ready, preventing leaks via direct connection.<br>Blackhole rules are automatically removed if the proxy core fails to start, without affecting normal direct connections. Only supported with nftables."
+msgstr "服務重載期間暫時丟棄原應走代理的流量，待代理核心就緒後再恢復轉發，防止流量直連洩漏。<br>若代理核心啟動失敗，將自動解除黑洞規則，不影響正常直連。僅支援 nftables。"
+
+msgid "Switched %s proxy rules to blackhole during reload."
+msgstr "重載期間已將 %s 代理規則切換為黑洞模式。"
+
+msgid "Waiting for proxy core to be ready..."
+msgstr "正在等待代理核心就緒…"
+
+msgid "Proxy core failed to listen on ports: %s within 10s."
+msgstr "代理核心在 10 秒內未能監聽連接埠：%s。"
+
+msgid "Proxy core failed to start. Stopping the service."
+msgstr "代理核心啟動失敗，正在停止服務。"
