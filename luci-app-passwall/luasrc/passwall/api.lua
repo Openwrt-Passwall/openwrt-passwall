@@ -2032,6 +2032,16 @@ function set_type_cbi(s)
 end
 
 function type_cbi_section(s, s2)
+	if not s2.fields.protocol then
+		local type_option = s.fields.type
+		local write_type = type_option.write
+		function type_option.write(self, section, value)
+			if value == s2.type_name then
+				self.map:del(section, "protocol")
+			end
+			return write_type(self, section, value)
+		end
+	end
 	for i, v in ipairs(s2.children) do
 		local o = s2.children[i]
 		o.section = s

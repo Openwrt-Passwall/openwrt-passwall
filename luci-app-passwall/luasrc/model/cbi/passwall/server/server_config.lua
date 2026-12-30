@@ -58,20 +58,12 @@ if preview and not api.is_exist(type_option.keylist, s.val.type) then
 	return
 end
 
--- 服务端换核心时仍从默认协议开始，只有实际保存到无协议控件的核心时才清理旧协议。
 local protocol
 for _, field in pairs(s.fields) do
 	if field.config_option == "protocol" then protocol = field end
 end
 if preview and protocol and s.val.type ~= m:get(arg[1], "type") then
 	protocol.cfgvalue = function() return nil end
-end
-local write_type = type_option.write
-function type_option.write(self, section, value)
-	if value ~= m:get(section, "type") and not protocol then
-		m:del(section, "protocol")
-	end
-	return write_type(self, section, value)
 end
 
 m:appendTemplate("/server/config_footer", {section = arg[1]})
