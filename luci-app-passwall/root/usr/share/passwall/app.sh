@@ -1810,10 +1810,9 @@ start() {
 			return 1
 		}
 	}
-	local use_reload_blackhole=0
+	local ACL_APP_STARTED=0
 	if [ "$USE_TABLES" = "nftables" ] && [ "$(config_n_get @global_forwarding[0] reload_blackhole 0)" = "1" ] &&
 	   { [ "$ENABLED_DEFAULT_ACL" = "1" ] || [ "$ENABLED_ACLS" = "1" ]; }; then
-		use_reload_blackhole=1
 		[ "$ENABLED_ACLS" = "1" ] && {
 			[ "${TCP_PROXY_WAY}" = "tproxy" ] && is_tproxy="TPROXY" || unset is_tproxy
 			acl_app
@@ -1824,8 +1823,6 @@ start() {
 			PASSWALL_RESTART=0 stop
 			return 1
 		}
-	fi
-	if [ "$use_reload_blackhole" = "1" ]; then
 		source $APP_PATH/${USE_TABLES}.sh start || {
 			PASSWALL_RESTART=0 "$APP_PATH/app.sh" stop
 			return 1
