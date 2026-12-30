@@ -45,6 +45,7 @@ config global_forwarding
 	option tcp_proxy_way 'redirect'
 	option ipv6_tproxy '0'
 	option lan_ip_direct '1'
+	option reload_blackhole '0'
 
 config global_xray
 	option sniffing_override_dest '0'
