@@ -1260,10 +1260,8 @@ add_firewall_rule() {
 	#  过滤所有节点IP
 	[ "$BYPASS_NODE" != "0" ] && {
 		if [ -n "$NFT_ATOMIC_BATCH" ]; then
-			# 后台任务可能晚于事务提交结束，重载时按顺序写入。
+			# 黑洞期间 DNS 查询可能超时，仅将节点 IP 随规则一起提交。
 			filter_vpsip >/dev/null 2>&1
-			filter_haproxy >/dev/null 2>&1
-			filter_vps_addr $(config_n_get $NODE address) $(config_n_get $NODE download_address) >/dev/null 2>&1
 		else
 			filter_vpsip > /dev/null 2>&1 &
 			filter_haproxy > /dev/null 2>&1 &
@@ -1645,6 +1643,10 @@ add_firewall_rule() {
 	rm -f "$TMP_PATH/psw_sinks"
 
 	if [ "$BYPASS_NODE" != "0" ]; then
+		if [ -n "$NFT_ATOMIC_BATCH" ]; then
+			filter_haproxy >/dev/null 2>&1 &
+			filter_vps_addr $(config_n_get $NODE address) $(config_n_get $NODE download_address) >/dev/null 2>&1 &
+		fi
 		filter_direct_node_list > /dev/null 2>&1 &
 	fi
 
