@@ -162,7 +162,7 @@ o = s:option(Flag, "reload_blackhole", translate("Reload Leak Protection"))
 o:depends("prefer_nft", "1")
 o.default = 0
 o.rmempty = false
-o.description = translate("Drop proxy-destined traffic during reload until the proxy core is ready, preventing leaks via direct connection.<br>Blackhole rules are automatically removed if the proxy core fails to start, without affecting normal direct connections. Only supported with nftables.")
+o.description = translate("Block proxy traffic during reload until the core is ready.<br>If startup fails, traffic can go direct. Requires nftables.")
 
 if has_xray then
 	s_xray = m:section(NamedSection, "@global_xray[0]", "global_xray", "Xray " .. translate("Settings"))

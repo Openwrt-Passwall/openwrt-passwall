@@ -1736,28 +1736,28 @@ wait_core_ready() {
 	' "$TMP_PATH/var" 2>/dev/null)
 	[ -n "$ports" ] || return 0
 	log_i18n 0 "Waiting for proxy core to be ready..."
-	local step=1 max_iter=10 i=0 listening pending port
+	local step=1 max_iter=10 i=0 pending
 	command -v usleep >/dev/null 2>&1 && { step=0; max_iter=50; }
 	while :; do
-		listening=$(netstat -tuln 2>/dev/null | awk '
-			NR > 2 && $4 ~ /:[0-9]+$/ {
+		pending=$(netstat -tuln 2>/dev/null | awk -v ports="$ports" '
+			$1 ~ /^(tcp|udp)6?$/ && $4 ~ /:[0-9]+$/ {
 				sub(/^.*:/, "", $4)
-				printf " %s ", $4
+				listening[substr($1, 1, 3), $4] = 1
 			}
-		')
-		pending=""
-		for port in $ports; do
-			case "$listening" in
-				*" $port "*) ;;
-				*) pending="${pending:+$pending }$port" ;;
-			esac
-		done
+			END {
+				n = split(ports, p, " ")
+				for (i = 1; i <= n; i++) {
+					if (!listening["tcp", p[i]]) printf " %s/tcp", p[i]
+					if (!listening["udp", p[i]]) printf " %s/udp", p[i]
+				}
+			}
+		') || return 1
 		[ -z "$pending" ] && return 0
 		i=$((i + 1))
 		[ "$i" -ge "$max_iter" ] && break
 		[ "$step" = "0" ] && usleep 200000 || sleep 1
 	done
-	log_i18n 0 "Proxy core failed to listen on ports: %s within 10s." "$pending"
+	log_i18n 0 "Proxy core failed to listen on ports: %s within 10s." "${pending# }"
 	return 1
 }
 
