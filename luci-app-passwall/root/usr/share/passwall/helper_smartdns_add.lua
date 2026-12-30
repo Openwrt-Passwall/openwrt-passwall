@@ -310,8 +310,10 @@ if DEFAULT_DNS_GROUP then
 	local domain_rules_str = "domain-rules /./ -nameserver " .. DEFAULT_DNS_GROUP
 	if DEFAULT_DNS_GROUP == "proxy" then
 		-- 代理仍禁止写入缓存，去掉会被直连继承且无法反向覆盖的过期缓存限制。
-		domain_rules_str = domain_rules_str .. " -no-cache -speed-check-mode none -d no"
+		domain_rules_str = domain_rules_str .. " -no-cache -rr-ttl-min 1 -speed-check-mode none -d no"
 		domain_rules_str = domain_rules_str .. " -address " .. ((only_global and IS_SHUNT_NODE) and "-6" or (NO_PROXY_IPV6 == "1" and "#6" or "-6"))
+	elseif DEFAULT_DNS_GROUP == AUTO_GROUP then
+		domain_rules_str = domain_rules_str .. " -rr-ttl-min 1"
 	end
 	table.insert(config_lines, domain_rules_str)
 end
@@ -542,7 +544,7 @@ if USE_PROXY_LIST == "1" and is_file_nonzero(file_proxy_host) then
 		string.format("domain-set -name %s -file %s", domain_set_name, file_proxy_host)
 	}
 	local domain_rules_str = string.format('domain-rules /domain-set:%s/ -nameserver proxy', domain_set_name)
-	domain_rules_str = domain_rules_str .. " -no-cache -speed-check-mode none -d no"
+	domain_rules_str = domain_rules_str .. " -no-cache -rr-ttl-min 1 -speed-check-mode none -d no"
 	local sets = {
 		"#4:" .. setflag .. "psw_black"
 	}
@@ -564,7 +566,7 @@ if USE_GFW_LIST == "1" and is_file_nonzero(RULES_PATH .. "/gfwlist") then
 		string.format("domain-set -name %s -file %s", domain_set_name, RULES_PATH .. "/gfwlist")
 	}
 	local domain_rules_str = string.format('domain-rules /domain-set:%s/ -nameserver proxy', domain_set_name)
-	domain_rules_str = domain_rules_str .. " -no-cache -speed-check-mode none -d no"
+	domain_rules_str = domain_rules_str .. " -no-cache -rr-ttl-min 1 -speed-check-mode none -d no"
 	local sets = {
 		"#4:" .. setflag .. "psw_gfw"
 	}
@@ -601,7 +603,7 @@ if CHN_LIST ~= "0" and is_file_nonzero(RULES_PATH .. "/chnlist") then
 	--回中国模式
 	if CHN_LIST == "proxy" then
 		local domain_rules_str = string.format('domain-rules /domain-set:%s/ -nameserver proxy', domain_set_name)
-		domain_rules_str = domain_rules_str .. " -no-cache -speed-check-mode none -d no"
+		domain_rules_str = domain_rules_str .. " -no-cache -rr-ttl-min 1 -speed-check-mode none -d no"
 		local sets = {
 			"#4:" .. setflag .. "psw_chn"
 		}
@@ -727,7 +729,7 @@ if IS_SHUNT_NODE and USE_SHUNT_RULES then
 			string.format("domain-set -name %s -file %s", domain_set_name, shunt_file)
 		}
 		local domain_rules_str = string.format('domain-rules /domain-set:%s/ -nameserver proxy', domain_set_name)
-		domain_rules_str = domain_rules_str .. " -no-cache -speed-check-mode none -d no"
+		domain_rules_str = domain_rules_str .. " -no-cache -rr-ttl-min 1 -speed-check-mode none -d no"
 		local sets = {
 			"#4:" .. setflag .. "psw_shunt",
 			"#6:" .. setflag .. "psw_shunt6"
