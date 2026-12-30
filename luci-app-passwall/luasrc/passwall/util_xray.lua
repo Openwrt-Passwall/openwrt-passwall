@@ -1259,7 +1259,7 @@ function gen_config(var)
 				strategy = {
 					type = _node.balancingStrategy,
 					settings = {
-						expected = math.max(2, tonumber(_node.expected) or 2),
+						expected = math.max(1, tonumber(_node.expected) or 2),
 						maxRTT = math.max(1, tonumber(_node.maxRTT) or 1) .. "s",
 						tolerance = (function(t)
 							t = math.max(1, tonumber(t) or 10)
@@ -1637,14 +1637,16 @@ function gen_config(var)
 							table.insert(source, w)
 						end)
 					end
+					local network = api.trim(e.network or "")
+					local port = api.trim(e.port or "")
 					local rule = {
 						ruleTag = e.remarks,
 						inboundTag = inbound_tag,
 						outboundTag = outbound_tag,
-						network = e["network"] or "tcp,udp",
+						network = network ~= "" and network or "tcp,udp",
 						source = source,
 						--sourcePort = e["sourcePort"] ~= "" and e["sourcePort"] or nil,
-						port = e["port"] ~= "" and e["port"] or nil,
+						port = port ~= "" and port or nil,
 						protocol = protocols
 					}
 					if domains then
@@ -1659,7 +1661,7 @@ function gen_config(var)
 						_rule.ip = ip
 						table.insert(rules, _rule)
 					end
-					if not domains and not ip and protocols then
+					if not domains and not ip and (network ~= "" or rule.port) then
 						table.insert(rules, rule)
 					end
 				end
