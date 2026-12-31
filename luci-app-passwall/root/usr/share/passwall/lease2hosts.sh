@@ -15,6 +15,8 @@ TMP_FILE="/tmp/dhcp-hosts.tmp"
 exec 9>"$LOCK_FILE"
 flock -n 9 || exit 0
 
+umask 022
+
 read_static_host() {
 	local name ip
 	config_get name "$1" name
