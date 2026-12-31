@@ -2222,6 +2222,9 @@ msgstr "ChinaDNS-NG（%s）：直連 DNS：%s，可信 DNS：%s"
 msgid "Dnsmasq versions earlier than 2.87 may not work correctly."
 msgstr "Dnsmasq 版本低於 2.87，有可能無法正常使用！"
 
+msgid "HAProxy configuration generation failed."
+msgstr "HAProxy 設定檔產生失敗。"
+
 msgid "HAProxy %s is too old to start load balancing. Upgrade to version 3.0 or later."
 msgstr "警告：HAProxy（%s）程式版本過低，HAProxy 負載平衡啟動失敗，請升級至 3.0 或以上版本。"
 

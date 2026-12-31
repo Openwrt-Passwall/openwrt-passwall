@@ -152,7 +152,7 @@ o.rmempty = false
 
 ---- Node Weight
 o = s:option(Value, "lbweight", translate("Node Weight"))
-o.datatype = "min(1)"
+o.datatype = "and(uinteger,range(1,256))"
 o.default = 5
 o.rmempty = false
 

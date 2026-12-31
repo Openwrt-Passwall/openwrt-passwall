@@ -1434,7 +1434,10 @@ start_haproxy() {
 	fi
 	local haproxy_path=$TMP_PATH/haproxy
 	local haproxy_conf="config.cfg"
-	lua $APP_PATH/haproxy.lua -path ${haproxy_path} -conf ${haproxy_conf}
+	lua "$APP_PATH/haproxy.lua" -path "$haproxy_path" -conf "$haproxy_conf" || {
+		log_i18n 0 "HAProxy configuration generation failed."
+		return 1
+	}
 	ln_run "$(first_type haproxy)" haproxy "/dev/null" -f "${haproxy_path}/${haproxy_conf}"
 }
 

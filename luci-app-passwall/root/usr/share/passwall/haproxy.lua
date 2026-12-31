@@ -3,15 +3,26 @@
 local api = require ("luci.passwall.api")
 local appname = api.appname
 local fs = api.fs
-local uci = api.uci
 local sys = api.sys
 
 local log = api.log
 
-function get_ip_port_from(str)
-	local result_port = sys.exec("echo -n " .. str .. " | sed -n 's/^.*[:#]\\([0-9]*\\)$/\\1/p'")
-	local result_ip = sys.exec(string.format("__host=%s;__varport=%s;", str, result_port) .. "echo -n ${__host%%${__varport:+[:#]${__varport}*}}")
-	return result_ip, result_port
+local function valid_number(value, maximum)
+	local n = tonumber(value)
+	return n and n >= 1 and n <= maximum and n % 1 == 0
+end
+
+local function parse_endpoint(value)
+	-- 兼容旧配置中的 host#port，parseURL 默认将 # 视为 URL 片段。
+	value = value:gsub("#(%d+)$", ":%1")
+	local endpoint = api.parseURL(value)
+	if not endpoint or endpoint.host ~= value or not endpoint.port then return end
+	if value:sub(1, 1) == "[" then
+		if not api.datatypes.ip6addr(endpoint.hostname) then return end
+	elseif not endpoint.hostname:match("^[%w_.-]+$") then
+		return
+	end
+	return endpoint.hostname, endpoint.port
 end
 
 local var = api.get_args(arg)
@@ -33,13 +44,16 @@ log(1, api.i18n.translatef("Console Port: %s", console_port))
 fs.mkdir(haproxy_path)
 local haproxy_file = haproxy_path .. "/" .. haproxy_conf
 
-local f_out = io.open(haproxy_file, "a")
+local tmp_file = haproxy_file .. ".tmp"
+local f_out = assert(io.open(tmp_file, "w"))
+local function write_config(line)
+	assert(f_out:write(line))
+end
 
 local haproxy_config = [[
 global
 	daemon
 	log 127.0.0.1 local2
-	maxconn 60000
 	stats socket {{path}}/haproxy.sock
 	nbthread {{nbthread}}
 	external-check
@@ -87,7 +101,7 @@ string.gsub(haproxy_dns, '[^' .. "," .. ']+', function(w)
 end)
 haproxy_config = haproxy_config:gsub("{{dns}}",  mydns)
 
-f_out:write(haproxy_config)
+write_config(haproxy_config)
 
 local listens = {}
 
@@ -98,6 +112,12 @@ api.uci_foreach_c("haproxy_config", function(t)
 		local server_port
 		local lbss = t.lbss
 		local listen_port = tonumber(t.haproxy_port) or 0
+		t.lbweight = tonumber(t.lbweight or "5")
+		if not lbss or lbss == "" or not valid_number(listen_port, 65535) or not valid_number(t.lbweight, 256) then
+			log(1, api.i18n.translate("Discard one obviously invalid node."))
+			return
+		end
+		t.lbweight = string.format("%d", t.lbweight)
 		local server_node = api.uci_get_c(lbss)
 		local hop = (health_check_type == "script_logic") and server_node and (server_node.hysteria_hop or server_node.hysteria2_hop) or nil
 		hop = hop and hop:gsub(":", "-") or nil
@@ -134,18 +154,18 @@ api.uci_foreach_c("haproxy_config", function(t)
 				end
 			end
 		else
-			server_address, server_port = get_ip_port_from(lbss)
-			server_remark = server_address .. ":" .. server_port
+			server_address, server_port = parse_endpoint(lbss)
+			server_remark = server_address and server_address .. ":" .. server_port
 			t.origin_address = server_address
 			t.origin_port = server_port
 		end
-		if server_address and server_port and listen_port > 0 then
+		if server_address and server_address ~= "" and valid_number(server_port, 65535) then
 			if not listens[listen_port] then
 				listens[listen_port] = {}
 			end
 			t.server_remark = server_remark
 			t.server_address = server_address
-			t.server_port = server_port
+			t.server_port = string.format("%d", tonumber(server_port))
 			table.insert(listens[listen_port], t)
 		else
 			log(1, api.i18n.translate("Discard one obviously invalid node."))
@@ -192,7 +212,7 @@ local shared_check_names = {}
 for i, port in ipairs(sortTable) do
 	log(1, api.i18n.translatef("Entrance %s:%s", bind_address, port))
 
-	f_out:write("\n" .. string.format([[
+	write_config("\n" .. string.format([[
 listen %s
 	bind %s:%s
 	mode tcp
@@ -200,7 +220,7 @@ listen %s
 ]], port, bind_address, port, balancingStrategy))
 
 	if health_check_type == "script_logic" then
-		f_out:write(string.format([[
+		write_config(string.format([[
 	option external-check
 	external-check command "/usr/share/%s/haproxy_check.sh"
 ]], appname))
@@ -240,9 +260,9 @@ listen %s
 		server_conf = server_conf:gsub("{{check_arg}}", check_arg)
 		server_conf = server_conf:gsub("{{backup}}", tostring(o.backup) == "1" and "backup" or "")
 
-		f_out:write("	" .. api.trim(server_conf) .. "\n")
+		write_config("	" .. api.trim(server_conf) .. "\n")
 
-		if o.export ~= "0" then
+		if o.export and o.export ~= "0" then
 			sys.call(string.format(". /usr/share/%s/utils.sh ; add_ip2route %s %s", appname, o.origin_address, o.export))
 		end
 
@@ -252,7 +272,7 @@ end
 
 -- 独立检测 backend，避免入口服务器的手动维护状态传播到其他入口。
 if #shared_checks > 0 then
-	f_out:write(string.format([[
+	write_config(string.format([[
 
 backend %s_health_checks
 	mode tcp
@@ -260,7 +280,7 @@ backend %s_health_checks
 	external-check command "/usr/share/%s/haproxy_check.sh"
 ]], appname, appname))
 	for _, check in ipairs(shared_checks) do
-		f_out:write(string.format("\tserver %s %s check %s rise 2 fall 2\n", check.name, check.server, inter_arg))
+		write_config(string.format("\tserver %s %s check %s rise 2 fall 2\n", check.name, check.server, inter_arg))
 	end
 end
 
@@ -276,9 +296,10 @@ listen console
 	stats admin if TRUE
 	%s
 ]]
-f_out:write("\n" .. string.format(str, console_port, (console_user and console_user ~= "" and console_password and console_password ~= "") and "stats auth " .. console_user .. ":" .. console_password or ""))
+write_config("\n" .. string.format(str, console_port, (console_user and console_user ~= "" and console_password and console_password ~= "") and "stats auth " .. console_user .. ":" .. console_password or ""))
 
-f_out:close()
+assert(f_out:close())
+assert(os.rename(tmp_file, haproxy_file))
 
 --passwall内置健康检查URL
 if health_check_type == "script_logic" then
