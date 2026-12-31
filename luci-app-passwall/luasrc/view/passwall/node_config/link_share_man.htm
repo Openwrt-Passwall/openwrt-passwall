@@ -1494,7 +1494,7 @@ local current_node = self.section.val
 				// vmess://base64(json)
 				ssm = JSON.parse(sstr);
 			} else if (sstr.indexOf("?") > 0) {
-				// vmess://base64(auto:uuid@host:port)?tfo=1&remark=xxx&&alterId=0&obfs=websocket&path=%2F&obfsParam=host (obfs ~= ws obfsParam={})
+				// Payload: auto:uuid@host:port; vmess://<base64>?tfo=1&remark=xxx&&alterId=0&obfs=websocket&path=%2F&obfsParam=host (obfs ~= ws obfsParam={})
 				sstr = sstr.replace("/?", "?");
 				const ploc = sstr.indexOf("?");
 				let url0 = sstr.substr(0, ploc);
@@ -1638,7 +1638,7 @@ local current_node = self.section.val
 			opt.set('type', dom_prefix == "singbox_" ? "sing-box" : "Xray");
 
 			opt.set(dom_prefix + 'protocol', "vless");
-			opt.set(dom_prefix + 'uuid', password);
+			opt.set(dom_prefix + 'uuid', decodeURIComponent(password));
 			opt.set(dom_prefix + 'address', unbracketIP(m.hostname));
 			opt.set(dom_prefix + 'port', m.port || "443");
 
