@@ -69,13 +69,37 @@ restart() {
 		fi
 		set_lock_wait || return 1
 	}
+	restart_locked "$action"
+	local status=$?
+	unset_lock
+	return "$status"
+}
+
+extra_command "update_core" "Update a PassWall component"
+update_core() {
+	[ "$1" = update_core ] && shift
+	[ -n "$1" ] && [ -f "$2" ] && [ -n "$3" ] || return 1
+	set_lock_wait || return 1
+	# 持锁后再判断，避免其他重启流程暂时停服导致误判。
+	if busybox pgrep -af "passwall/.*$1" >/dev/null; then
+		restart_locked "" "$2" "$3"
+	else
+		mv -f "$2" "$3"
+	fi
+	local status=$?
+	# 只关闭当前进程的锁描述符，避免提前解锁后台启动任务。
+	exec 9>&-
+	return "$status"
+}
+
+restart_locked() {
+	local action="$1" status=0
 	local update_status=1
 	for i in $(seq 1 300); do
 		if all_disabled; then
-			"$APP_FILE" stop "$action" 9>&-
-			local stop_status=$?
-			unset_lock
-			return "$stop_status"
+			"$APP_FILE" stop "$action" 9>&- || return 1
+			[ -z "$2" ] || mv -f "$2" "$3"
+			return $?
 		fi
 		PASSWALL_UPDATE_LOCK="${LOCK_PATH}/${CONFIG}_sub_rule.lock" lua -e '
 			local nixio = require "nixio"
@@ -89,13 +113,21 @@ restart() {
 	done
 	if [ "$update_status" -ne 0 ]; then
 		log_i18n 0 "Failed or timed out waiting for subscription/rule updates. Restart cancelled."
-		unset_lock
 		return 1
 	fi
 	# PASSWALL_RESTART 标记本次停服属于重启流程，符合条件时由 start_dns() 重启 dnsmasq。
-	PASSWALL_RESTART=1 "$APP_FILE" stop "$action" 9>&-
+	# 启用重载防泄漏且满足条件时，停服阶段将 nftables 代理规则切换为黑洞模式。
+	PASSWALL_RESTART=1 "$APP_FILE" stop "$action" 9>&- || return 1
+	if [ -n "$2" ]; then
+		mv -f "$2" "$3" || status=1
+		# 后台持锁启动，前端只等待替换结果；替换失败也尝试恢复服务。
+		(
+			"$APP_FILE" start "$action" 9>&-
+			unset_lock
+		) </dev/null >/dev/null 2>&1 &
+		return "$status"
+	fi
 	"$APP_FILE" start "$action" 9>&-
-	unset_lock
 }
 
 reload() {
