@@ -128,13 +128,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - container_tag: x86_64-21.02.7
+          - container_tag: x86_64-openwrt-21.02
             ver: "22.03-"
 
-          - container_tag: x86_64-24.10.5
+          - container_tag: x86-64-openwrt-24.10
             ver: "23.05-24.10"
 
-          - container_tag: x86-64-SNAPSHOT
+          - container_tag: x86-64-openwrt-25.12
             ver: "25.12+"
     steps:
       - name: Checkout
