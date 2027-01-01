@@ -1296,7 +1296,8 @@ function gen_config(var)
 			end
 			local loopback_outbound = gen_loopback(loopback_tag, loopback_dst)
 			local inbound_tag = loopback_outbound.settings.inboundTag
-			table.insert(rules, { inboundTag = { inbound_tag }, balancerTag = balancer_tag })
+			-- 优先匹配负载均衡回环流量，避免被用户分流规则截获
+			table.insert(rules, 1, { inboundTag = { inbound_tag }, balancerTag = balancer_tag })
 			return balancer_tag, loopback_outbound
 		end
 
