@@ -1790,7 +1790,7 @@ function gen_config(var)
 						outboundTag = COMMON.default_outbound_tag
 					end
 					local protocols = nil
-					if e["protocol"] and e["protocol"] ~= "" then
+					if api.trim(e.protocol or "") ~= "" then
 						protocols = {}
 						string.gsub(e["protocol"], '[^' .. " " .. ']+', function(w)
 							table.insert(protocols, w)
@@ -1907,6 +1907,7 @@ function gen_config(var)
 						string.gsub(e.domain_list, '[^' .. "\r\n" .. ']+', function(w)
 							w = api.trim(w)
 							if w == "" or w:find("#") == 1 then return end
+							if w:find("ext:", 1, true) == 1 then return end
 							if w:find("geosite:") == 1 then
 								local _geosite = w:sub(1 + #"geosite:")  --适配srs
 								local t = geo_rule_set("geosite", _geosite)
@@ -1955,6 +1956,7 @@ function gen_config(var)
 						string.gsub(e.ip_list, '[^' .. "\r\n" .. ']+', function(w)
 							w = api.trim(w)
 							if w == "" or w:find("#") == 1 then return end
+							if w:find("ext:", 1, true) == 1 then return end
 							if w:find("geoip:") == 1 then
 								local _geoip = w:sub(1 + #"geoip:")     --适配srs
 								if _geoip == "private" then
@@ -1984,8 +1986,9 @@ function gen_config(var)
 					end
 
 					rule.rule_set = #rule_set > 0 and rule_set or nil --适配srs
-					if not (has_domain_match or rule.ip_cidr or rule.ip_is_private or rule.rule_set or
-						rule.network or rule.port or rule.port_range) then
+					local has_target = api.trim(e.domain_list or "") ~= "" or api.trim(e.ip_list or "") ~= ""
+					if not (has_domain_match or rule.ip_cidr or rule.ip_is_private or rule.rule_set) and
+						(has_target or not (rule.network or rule.port or rule.port_range or rule.protocol)) then
 						return
 					end
 					rule.invert = e.invert == "1" and true or nil
