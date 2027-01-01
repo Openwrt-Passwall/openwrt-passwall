@@ -1755,7 +1755,10 @@ wait_core_ready() {
 				}
 			}
 		') || return 1
-		[ -z "$pending" ] && return 0
+		[ -z "$pending" ] && {
+			log_i18n 0 "Proxy core is ready."
+			return 0
+		}
 		i=$((i + 1))
 		[ "$i" -ge "$max_iter" ] && break
 		[ "$step" = "0" ] && usleep 200000 || sleep 1

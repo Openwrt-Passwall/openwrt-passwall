@@ -2841,6 +2841,9 @@ msgstr "重载期间已将 %s 代理规则切换为黑洞模式。"
 msgid "Waiting for proxy core to be ready..."
 msgstr "正在等待代理核心就绪……"
 
+msgid "Proxy core is ready."
+msgstr "代理核心已就绪。"
+
 msgid "Proxy core failed to listen on ports: %s within 10s."
 msgstr "代理核心在 10 秒内未能监听端口：%s。"
 
