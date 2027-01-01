@@ -1780,6 +1780,17 @@ function gen_config(var)
 					})
 				end
 			end
+			-- 黑洞规则带有连接限制时，不在 DNS 层阻断整个域名。
+			local function can_dns_block(e)
+				local network = api.trim(e.network)
+				return (network == "" or network == "tcp,udp")
+					and api.trim(e.protocol) == ""
+					and api.trim(e.inbound) == ""
+					and api.trim(e.source) == ""
+					and api.trim(e.sourcePort) == ""
+					and api.trim(e.port) == ""
+			end
+
 			foreach_shunt_rule(function(e)
 				if node["shunt_group"] ~= e.group then
 					return
@@ -1945,7 +1956,7 @@ function gen_config(var)
 							domain_table.fakedns = true
 						end
 
-						if outboundTag and (rule.domain or rule.domain_suffix or rule.domain_keyword or rule.domain_regex or rule.rule_set) then
+						if outboundTag and has_domain_match and (outboundTag ~= "block" or can_dns_block(e)) then
 							table.insert(dns_domain_rules, api.clone(domain_table))
 						end
 					end
