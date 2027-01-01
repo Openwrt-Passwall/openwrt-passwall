@@ -502,14 +502,14 @@ end
 local function GeoToRule(rule_name, rule_type, out_path)
 	local bin = api.finded_com("geoview")
 	if not (bin and api.compare_versions(api.get_app_version("geoview"), ">=", "0.1.10")) then
-		log(0, api.i18n.translate("Warning: Geoview is missing or outdated. Skipping rule generation."))
+		log(1, api.i18n.translate("Warning: Geoview is missing or outdated. Skipping rule generation."))
 		return false
 	end
 	local geo_type = (rule_type == "domain") and "geosite" or "geoip"
 	local geo_tag = (rule_type == "domain" and rule_name == "gfwlist") and "gfw" or "cn"
 	local file_path = asset_location .. geo_type .. ".dat"
 	if sys.call(string.format('"%s" -type %s -input "%s" | grep -q "^%s$"', bin, geo_type, file_path, geo_tag:upper())) ~= 0 then
-		log(0, api.i18n.translatef("Failed to generate %s because %s.dat lacks the %s tag.", rule_name, geo_type, geo_tag))
+		log(1, api.i18n.translatef("Failed to generate %s because %s.dat lacks the %s tag.", rule_name, geo_type, geo_tag))
 		return false
 	end
 	local geo_arg = "-type " .. geo_type .. " -list " .. geo_tag
@@ -523,7 +523,7 @@ local function GeoToRule(rule_name, rule_type, out_path)
 	local local_file_size = tonumber(fs.stat(out_path, "size") or 0)
 	if code ~= 0 or local_file_size == 0 then
 		api.remove(out_path)
-		log(0, api.i18n.translatef("Failed to generate %s: %s", rule_name, out))
+		log(1, api.i18n.translatef("Failed to generate %s: %s", rule_name, out))
 		return false
 	end
 	return true
@@ -538,7 +538,7 @@ local function fetch_rule(rule_name, rule_type, url, exclude_domain, max_retries
 	local rule_final_path = rule_path .. "/" .. rule_name
 	if geo2rule == "1" then
 		url = {"geo2rule"}
-		log(0, api.i18n.translatef("Generating %s...", rule_name))
+		log(1, api.i18n.translatef("Generating %s...", rule_name))
 	else
 		log(1, api.i18n.translatef("%s Start updating...", rule_name))
 	end
@@ -555,7 +555,7 @@ local function fetch_rule(rule_name, rule_type, url, exclude_domain, max_retries
 					break
 				end
 				api.remove(current_file)
-				log(0, api.i18n.translatef("%s rule %d failed to download (HTTP %s). Starting attempt %d...", rule_name, k, tostring(http_code), i))
+				log(1, api.i18n.translatef("%s rule %d failed to download (HTTP %s). Starting attempt %d...", rule_name, k, tostring(http_code), i))
 			end
 		else
 			if not GeoToRule(rule_name, rule_type, current_file) then return 1 end
@@ -615,7 +615,7 @@ local function fetch_rule(rule_name, rule_type, url, exclude_domain, max_retries
 			end
 		else
 			sret = 1
-			log(0, api.i18n.translatef("%s rule %d failed to download: %s", rule_name, k, v))
+			log(1, api.i18n.translatef("%s rule %d failed to download: %s", rule_name, k, v))
 		end
 		api.remove(current_file)
 	end
@@ -647,13 +647,13 @@ local function fetch_rule(rule_name, rule_type, url, exclude_domain, max_retries
 			end
 			os.execute(string.format("mv -f %s %s", file_tmp, rule_final_path))
 			if not rollback then reboot = 1 end
-			log(0, api.i18n.translatef("Updated %s successfully with %d rules.", rule_name, #result_list))
+			log(1, api.i18n.translatef("Updated %s successfully with %d rules.", rule_name, #result_list))
 		else
 			log(1, api.i18n.translatef("%s version is the same and does not need to be updated.", rule_name))
 			api.remove(file_tmp)
 		end
 	else
-		log(0, api.i18n.translatef("Failed to update %s because one or more resources could not be downloaded.", rule_name))
+		log(1, api.i18n.translatef("Failed to update %s because one or more resources could not be downloaded.", rule_name))
 		api.remove(file_tmp)
 	end
 	return 0
@@ -843,7 +843,7 @@ if geo2rule == "1" then
 				safe_call(fetch_chnroute6, api.i18n.translatef("Error generating %s.", "chnroute6"))
 			end
 		else
-			log(0, api.i18n.translatef("%s.dat is missing. Skipping rule generation.", "geoip"))
+			log(1, api.i18n.translatef("%s.dat is missing. Skipping rule generation.", "geoip"))
 		end
 	end
 
@@ -856,7 +856,7 @@ if geo2rule == "1" then
 				safe_call(fetch_chnlist, api.i18n.translatef("Error generating %s.", "chnlist"))
 			end
 		else
-			log(0, api.i18n.translatef("%s.dat is missing. Skipping rule generation.", "geosite"))
+			log(1, api.i18n.translatef("%s.dat is missing. Skipping rule generation.", "geosite"))
 		end
 	end
 else
