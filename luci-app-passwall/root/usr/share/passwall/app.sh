@@ -164,6 +164,7 @@ run_singbox() {
 	json_add_string "direct_dns_query_strategy" "${direct_dns_query_strategy}"
 
 	[ -n "$remote_dns_query_strategy" ] && json_add_string "remote_dns_query_strategy" "${remote_dns_query_strategy}"
+	remote_dns_protocol=${remote_dns_protocol:-tcp}
 	case "$remote_dns_protocol" in
 		udp|quic)
 			local _dns_address=$(echo "$remote_dns_udp_server" | awk -F '#' '{print $1}')
@@ -1514,6 +1515,7 @@ acl_app() {
 				dnsmasq_filter_proxy_ipv6=${filter_proxy_ipv6}
 				dns_shunt=${dns_shunt:-dnsmasq}
 				dns_mode=${dns_mode:-dns2socks}
+				v2ray_dns_mode=${v2ray_dns_mode:-tcp}
 				remote_dns=$(normalize_dns "${remote_dns:-1.1.1.1}")
 				use_default_dns=${use_default_dns:-direct}
 			fi
