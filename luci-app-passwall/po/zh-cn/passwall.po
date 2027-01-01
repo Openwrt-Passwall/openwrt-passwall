@@ -683,8 +683,11 @@ msgstr "使用"
 msgid "Copy"
 msgstr "复制"
 
-msgid "Delay Settings"
-msgstr "定时配置"
+msgid "Core Settings"
+msgstr "内核配置"
+
+msgid "Runtime Settings"
+msgstr "运行配置"
 
 msgid "Open and close Daemon"
 msgstr "启动守护进程"

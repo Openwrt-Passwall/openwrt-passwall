@@ -1,0 +1,49 @@
+<% if self.tabs then %>
+<style>
+#pw-other-tabs > li {
+	margin-right: 2px !important;
+}
+
+#pw-other-tabs > li:last-child {
+	margin-right: 0 !important;
+}
+</style>
+<ul class="cbi-tabmenu" id="pw-other-tabs">
+	<% for _, tab in ipairs(self.tabs) do %><li><a href="#pw-other-<%=tab.id%>" data-panel="<%=tab.id%>"><%=tab.title%></a></li><% end %>
+</ul>
+<input type="hidden" name="pw_other_tab" id="pw-other-tab" value="<%=pcdata(luci.http.formvalue('pw_other_tab') or '')%>" />
+<div id="pw-other-forwarding">
+<% elseif self.panel then %>
+</div>
+<div id="pw-other-<%=self.panel%>">
+<% else %>
+</div>
+<script type="text/javascript">
+(function() {
+	var menu = document.getElementById('pw-other-tabs');
+	var links = menu.querySelectorAll('a');
+	var current = document.getElementById('pw-other-tab');
+	function select(link) {
+		current.value = link.getAttribute('data-panel');
+		// Keep the tab bar inside the active section's theme-provided card.
+		var panel = document.getElementById('pw-other-' + current.value);
+		var section = panel.querySelector('.cbi-section') || panel;
+		section.insertBefore(menu, section.firstChild);
+		for (var i = 0; i < links.length; i++) {
+			var active = links[i] === link;
+			links[i].parentNode.className = active ? 'cbi-tab' : 'cbi-tab-disabled';
+			document.getElementById('pw-other-' + links[i].getAttribute('data-panel')).style.display = active ? '' : 'none';
+		}
+	}
+	var initial = links[0];
+	for (var i = 0; i < links.length; i++) {
+		var link = links[i];
+		var panel = document.getElementById('pw-other-' + link.getAttribute('data-panel'));
+		if (link.getAttribute('data-panel') === current.value) initial = link;
+		link.onclick = function() { select(this); return false; };
+		panel.addEventListener('invalid', function() { select(this); }.bind(link), true);
+	}
+	select(initial);
+})();
+</script>
+<% end %>

@@ -11,53 +11,18 @@ end
 
 m = Map()
 
--- [[ Delay Settings ]]--
-s = m:section(NamedSection, "@global_delay[0]", "global_delay", translate("Delay Settings"))
-
----- Open and close Daemon
-o = s:option(Flag, "start_daemon", translate("Open and close Daemon"))
-o.default = 1
-o.rmempty = false
-
----- Delay Start
-o = s:option(Value, "start_delay", translate("Delay Start"), translate("Units:seconds"))
-o.default = "1"
-o.rmempty = true
-
-for index, value in ipairs({"stop", "start", "restart"}) do
-	o = s:option(ListValue, value .. "_week_mode", translate(value .. " automatically mode"))
-	o:value("", translate("Disable"))
-	if value == "restart" then
-		o:value(8, translate("Loop Mode"))
-	end
-	o:value(7, translate("Every day"))
-	o:value(1, translate("Every Monday"))
-	o:value(2, translate("Every Tuesday"))
-	o:value(3, translate("Every Wednesday"))
-	o:value(4, translate("Every Thursday"))
-	o:value(5, translate("Every Friday"))
-	o:value(6, translate("Every Saturday"))
-	o:value(0, translate("Every Sunday"))
-	o = s:option(Value, value .. "_time_mode", translate(value .. " Time"))
-	for t = 0, 23 do o:value(t .. ":00") end
-	o.default = "0:00"
-	o.datatype = "timehhmm"
-	o:depends(value .. "_week_mode", "0")
-	o:depends(value .. "_week_mode", "1")
-	o:depends(value .. "_week_mode", "2")
-	o:depends(value .. "_week_mode", "3")
-	o:depends(value .. "_week_mode", "4")
-	o:depends(value .. "_week_mode", "5")
-	o:depends(value .. "_week_mode", "6")
-	o:depends(value .. "_week_mode", "7")
-	o = s:option(ListValue, value .. "_interval_mode", translate(value .. " Interval(Hour)"))
-	for t = 1, 24 do o:value(t, t .. " " .. translate("Hour")) end
-	o.default = 2
-	o:depends(value .. "_week_mode", "8")
+local tabs = {
+	{ id = "forwarding", title = translate("Forwarding Settings") },
+	{ id = "runtime", title = translate("Runtime Settings") }
+}
+if has_xray or has_singbox then
+	tabs[3] = { id = "core", title = translate("Core Settings") }
 end
 
+m:appendTemplate("/other/tabs", { tabs = tabs })
+
 -- [[ Forwarding Settings ]]--
-s = m:section(NamedSection, "@global_forwarding[0]", "global_forwarding", translate("Forwarding Settings"))
+s = m:section(NamedSection, "@global_forwarding[0]", "global_forwarding")
 
 ---- TCP No Redir Ports
 o = s:option(Value, "tcp_no_redir_ports", translate("TCP No Redir Ports"))
@@ -164,6 +129,57 @@ o.default = 0
 o.rmempty = false
 o.description = translate("Block proxy traffic during reload until the core is ready.<br>If startup fails, traffic can go direct. Requires nftables.")
 
+m:appendTemplate("/other/tabs", { panel = "runtime" })
+
+-- [[ Runtime Settings ]]--
+s = m:section(NamedSection, "@global_delay[0]", "global_delay")
+
+---- Open and close Daemon
+o = s:option(Flag, "start_daemon", translate("Open and close Daemon"))
+o.default = 1
+o.rmempty = false
+
+---- Delay Start
+o = s:option(Value, "start_delay", translate("Delay Start"), translate("Units:seconds"))
+o.default = "1"
+o.rmempty = true
+
+for index, value in ipairs({"stop", "start", "restart"}) do
+	o = s:option(ListValue, value .. "_week_mode", translate(value .. " automatically mode"))
+	o:value("", translate("Disable"))
+	if value == "restart" then
+		o:value(8, translate("Loop Mode"))
+	end
+	o:value(7, translate("Every day"))
+	o:value(1, translate("Every Monday"))
+	o:value(2, translate("Every Tuesday"))
+	o:value(3, translate("Every Wednesday"))
+	o:value(4, translate("Every Thursday"))
+	o:value(5, translate("Every Friday"))
+	o:value(6, translate("Every Saturday"))
+	o:value(0, translate("Every Sunday"))
+	o = s:option(Value, value .. "_time_mode", translate(value .. " Time"))
+	for t = 0, 23 do o:value(t .. ":00") end
+	o.default = "0:00"
+	o.datatype = "timehhmm"
+	o:depends(value .. "_week_mode", "0")
+	o:depends(value .. "_week_mode", "1")
+	o:depends(value .. "_week_mode", "2")
+	o:depends(value .. "_week_mode", "3")
+	o:depends(value .. "_week_mode", "4")
+	o:depends(value .. "_week_mode", "5")
+	o:depends(value .. "_week_mode", "6")
+	o:depends(value .. "_week_mode", "7")
+	o = s:option(ListValue, value .. "_interval_mode", translate(value .. " Interval(Hour)"))
+	for t = 1, 24 do o:value(t, t .. " " .. translate("Hour")) end
+	o.default = 2
+	o:depends(value .. "_week_mode", "8")
+end
+
+if has_xray or has_singbox then
+	m:appendTemplate("/other/tabs", { panel = "core" })
+end
+
 if has_xray then
 	s_xray = m:section(NamedSection, "@global_xray[0]", "global_xray", "Xray " .. translate("Settings"))
 
@@ -264,4 +280,5 @@ if has_singbox then
 	o.default = 0
 end
 
+m:appendTemplate("/other/tabs")
 return api.return_map(m)
