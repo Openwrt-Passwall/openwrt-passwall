@@ -12,6 +12,7 @@ on:
         description: 'SSH connection to Actions'
         required: false
         default: 'false'
+
 env:
   TZ: Asia/Shanghai
   passwall: ${{ github.repository }}
@@ -48,7 +49,7 @@ jobs:
           prerelease=$([ "${{ github.ref_name }}" == "main" ] && echo false || echo true)
           echo "prerelease=${prerelease}" >> $GITHUB_OUTPUT
 
-          remote_latest_version=$(wget -qO- -t1 -T2 ${{env.url_tags}} | jq -r '.tag_name')
+          remote_latest_version=$(curl --http1.1 --retry 3 --retry-delay 2 -fsSL "${{ env.url_tags }}" | jq -r '.tag_name' || true)
 
           if [ -z "$remote_latest_version" ] || [ "$remote_latest_version" = "null" ]; then
             echo "Failed to fetch remote tags"
@@ -66,45 +67,45 @@ jobs:
       - name: Prepare release
         if: steps.check_version.outputs.has_update == 'true'
         run: |
-          echo "![](https://img.shields.io/github/downloads/${{ env.passwall }}/${{steps.check_version.outputs.latest_version}}/total?style=flat-square)" >> release.txt
-          echo "## :mega: 获取其他软件包 / How to Get Other Packages" >>release.txt
-          echo "" >>release.txt
-          echo "### 方式 1：添加软件源 / Method 1: Add Software Source" >>release.txt
-          echo " * 请按照 [openwrt-passwall-build](https://github.com/moetayuko/openwrt-passwall-build) 仓库的说明，将其提供的软件源添加到设备中，然后直接使用包管理器安装。" >>release.txt
-          echo "  Follow the instructions in the [openwrt-passwall-build](https://github.com/moetayuko/openwrt-passwall-build) repository to add the provided software source to your device, then install directly using the package manager." >>release.txt
-          echo "" >>release.txt
-          echo "### 方式 2：手动下载并安装 / Method 2: Manual Download and Install" >>release.txt
-          echo "" >>release.txt
-          echo "* 从 [SourceForge](https://sourceforge.net/projects/openwrt-passwall-build/files/) 下载预构建的软件包。" >>release.txt
-          echo "  Download prebuilt packages from [SourceForge](https://sourceforge.net/projects/openwrt-passwall-build/files/)." >>release.txt
-          echo "" >>release.txt
-          echo "* 将文件上传到您的设备，使用 Shell 命令进行安装。" >>release.txt
-          echo "  Upload files to your device, install it with shell command." >>release.txt
-          echo "" >>release.txt
-          echo "ipk" >>release.txt
-          echo "\`\`\`" >>release.txt
-          echo "opkg install /path/to/package.ipk" >>release.txt
-          echo "\`\`\`" >>release.txt
-          echo "apk" >>release.txt
-          echo "\`\`\`" >>release.txt
-          echo "apk add --allow-untrusted /path/to/package.apk" >>release.txt
-          echo "\`\`\`" >>release.txt
-          echo "" >>release.txt
-          echo ":warning: 请将 /path/to/package 替换为实际下载的软件包路径。" >>release.txt
-          echo "- Replace /path/to/package with the actual path of the downloaded packages." >>release.txt
-          echo "" >>release.txt
-          echo "---" >>release.txt
-          echo "## :rocket: 配套固件与工具 / Firmwares & Tools" >>release.txt
-          echo "" >>release.txt
-          echo "### :fire: [OpenWrtAction](https://github.com/smallprogram/OpenWrtAction) —— 集成 Passwall 的 CI 固件 / Ready-to-use firmware with Passwall" >>release.txt
-          echo "* 集成官方 OpenWrt 25.12、ImmortalWrt 25.12、Lean (Snapshot) 固件，支持 x86、R2S、R2C、R4S、R5S、R5C、H66K、H68K、H69K、R66S、R68S 等设备，刷入即用。" >>release.txt
-          echo "  Firmware built on official OpenWrt 25.12, ImmortalWrt 25.12 and Lean (Snapshot), supporting x86, R2S, R2C, R4S, R5S, R5C, H66K, H68K, H69K, R66S, R68S and more." >>release.txt
-          echo "* 支持 GitHub 一键更新：直接从 GitHub Releases 在线升级固件，无需手动下载和刷写。" >>release.txt
-          echo "  Supports one-click GitHub update: upgrade the firmware online straight from GitHub Releases, no manual download or flashing needed." >>release.txt
-          echo "" >>release.txt
-          echo "### :package: [Are-u-ok](https://github.com/bcseputetto/Are-u-ok) —— iStoreOS .run 更新包 / iStoreOS .run update packages" >>release.txt
-          echo "* 为 iStoreOS 提供 .run 格式更新包，无需重刷固件，上传执行即可安装/升级。" >>release.txt
-          echo "  Provides .run update packages for iStoreOS — no reflashing needed, just upload and run." >>release.txt
+          echo "![](https://img.shields.io/github/downloads/${{ env.passwall }}/${{ steps.check_version.outputs.latest_version }}/total?style=flat-square)" >> release.txt
+          echo "## :mega: 获取其他软件包 / How to Get Other Packages" >> release.txt
+          echo "" >> release.txt
+          echo "### 方式 1：添加软件源 / Method 1: Add Software Source" >> release.txt
+          echo " * 请按照 [openwrt-passwall-build](https://github.com/moetayuko/openwrt-passwall-build) 仓库的说明，将其提供的软件源添加到设备中，然后直接使用包管理器安装。" >> release.txt
+          echo "  Follow the instructions in the [openwrt-passwall-build](https://github.com/moetayuko/openwrt-passwall-build) repository to add the provided software source to your device, then install directly using the package manager." >> release.txt
+          echo "" >> release.txt
+          echo "### 方式 2：手动下载并安装 / Method 2: Manual Download and Install" >> release.txt
+          echo "" >> release.txt
+          echo "* 从 [SourceForge](https://sourceforge.net/projects/openwrt-passwall-build/files/) 下载预构建的软件包。" >> release.txt
+          echo "  Download prebuilt packages from [SourceForge](https://sourceforge.net/projects/openwrt-passwall-build/files/)." >> release.txt
+          echo "" >> release.txt
+          echo "* 将文件上传到您的设备，使用 Shell 命令进行安装。" >> release.txt
+          echo "  Upload files to your device, install it with shell command." >> release.txt
+          echo "" >> release.txt
+          echo "ipk" >> release.txt
+          echo "\`\`\`" >> release.txt
+          echo "opkg install /path/to/package.ipk" >> release.txt
+          echo "\`\`\`" >> release.txt
+          echo "apk" >> release.txt
+          echo "\`\`\`" >> release.txt
+          echo "apk add --allow-untrusted /path/to/package.apk" >> release.txt
+          echo "\`\`\`" >> release.txt
+          echo "" >> release.txt
+          echo ":warning: 请将 /path/to/package 替换为实际下载的软件包路径。" >> release.txt
+          echo "- Replace /path/to/package with the actual path of the downloaded packages." >> release.txt
+          echo "" >> release.txt
+          echo "---" >> release.txt
+          echo "## :rocket: 配套固件与工具 / Firmwares & Tools" >> release.txt
+          echo "" >> release.txt
+          echo "### :fire: [OpenWrtAction](https://github.com/smallprogram/OpenWrtAction) —— 集成 Passwall 的 CI 固件 / Ready-to-use firmware with Passwall" >> release.txt
+          echo "* 集成官方 OpenWrt 25.12、ImmortalWrt 25.12、Lean (Snapshot) 固件，支持 x86、R2S、R2C、R4S、R5S、R5C、H66K、H68K、H69K、R66S、R68S 等设备，刷入即用。" >> release.txt
+          echo "  Firmware built on official OpenWrt 25.12, ImmortalWrt 25.12 and Lean (Snapshot), supporting x86, R2S, R2C, R4S, R5S, R5C, H66K, H68K, H69K, R66S, R68S and more." >> release.txt
+          echo "* 支持 GitHub 一键更新：直接从 GitHub Releases 在线升级固件，无需手动下载和刷写。" >> release.txt
+          echo "  Supports one-click GitHub update: upgrade the firmware online straight from GitHub Releases, no manual download or flashing needed." >> release.txt
+          echo "" >> release.txt
+          echo "### :package: [Are-u-ok](https://github.com/bcseputetto/Are-u-ok) —— iStoreOS .run 更新包 / iStoreOS .run update packages" >> release.txt
+          echo "* 为 iStoreOS 提供 .run 格式更新包，无需重刷固件，上传执行即可安装/升级。" >> release.txt
+          echo "  Provides .run update packages for iStoreOS — no reflashing needed, just upload and run." >> release.txt
           touch release.txt
 
       - name: Generate new tag & release
@@ -113,11 +114,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{steps.check_version.outputs.latest_version}}
+          tag_name: ${{ steps.check_version.outputs.latest_version }}
           target_commitish: ${{ github.ref_name }}
-          prerelease: ${{steps.check_version.outputs.prerelease}}
+          prerelease: ${{ steps.check_version.outputs.prerelease }}
           body_path: release.txt
-
 
   job_build_passwall:
     name: Build passwall [${{ matrix.ver }}]
@@ -130,54 +130,70 @@ jobs:
         include:
           - container_tag: x86_64-openwrt-21.02
             ver: "22.03-"
+            pkg_format: ipk
 
           - container_tag: x86-64-openwrt-24.10
             ver: "23.05-24.10"
+            pkg_format: ipk
 
           - container_tag: x86-64-openwrt-25.12
             ver: "25.12+"
+            pkg_format: apk
     steps:
       - name: Checkout
         uses: actions/checkout@main
+        with:
+          ref: ${{ github.ref_name }}
+          path: feed_passwall
 
-      - name: Generate .config for Language Packs
+      - name: SSH connection to Actions
+        uses: mxschmitt/action-tmate@28f608baaa037465aa887c21a7924e9e6b66a9e0 # v3.13
+        if: (github.event.inputs.ssh == 'true' && github.event.inputs.ssh != 'false') || contains(github.event.action, 'ssh')
+
+      - name: Prepare artifact directories
         run: |
-          echo "CONFIG_ALL_NONSHARED=n" > .config
-          echo "CONFIG_ALL_KMODS=n" >> .config
-          echo "CONFIG_ALL=n" >> .config
-          echo "CONFIG_AUTOREMOVE=n" >> .config
-          echo "CONFIG_LUCI_LANG_zh_Hans=y" >> .config
-          echo "CONFIG_LUCI_LANG_zh_Hant=y" >> .config
-          echo "CONFIG_PACKAGE_luci-app-passwall=m" >> .config
+          mkdir -p "${{ github.workspace }}/artifacts"
+          mkdir -p "${{ github.workspace }}/upload"
 
       - name: Compile With OpenWrt SDK
-        uses: openwrt/gh-action-sdk@main
+        uses: smallprogram/gh-action-sdk@main
         env:
           ARCH: ${{ matrix.container_tag }}
+          FEEDNAME: passwall
+          FEED_DIR: ${{ github.workspace }}/feed_passwall
           PACKAGES: luci-app-passwall
+          ARTIFACTS_DIR: ${{ github.workspace }}/artifacts
+          NO_REFRESH_CHECK: 1
+          NO_SHFMT_CHECK: 1
           # V: s
 
       - name: Process and Rename Artifacts
         id: compile
         run: |
-          mkdir -p ${{ github.workspace }}/upload
-          
-          # 使用 find 安全提取生成的 ipk/apk 及语言包
-          find bin/packages/ -type f -name "luci-app-passwall*" -exec cp {} ${{ github.workspace }}/upload/ \;
-          find bin/packages/ -type f -name "luci-i18n-passwall*" -exec cp {} ${{ github.workspace }}/upload/ \;
-          
-          cd ${{ github.workspace }}/upload
-          
-          for i in $(ls); do mv $i ${{ matrix.ver }}_$i; done
-          
+          find "${{ github.workspace }}/artifacts/bin/packages" \
+            -path "*/passwall/*" -type f \
+            \( -name "luci-app-passwall*.${{ matrix.pkg_format }}" -o -name "luci-i18n-passwall*.${{ matrix.pkg_format }}" \) \
+            -exec cp {} "${{ github.workspace }}/upload/" \;
+
+          cd "${{ github.workspace }}/upload"
+          shopt -s nullglob
+          files=(*)
+          [ "${#files[@]}" -gt 0 ] || { echo "No passwall .${{ matrix.pkg_format }} packages found"; exit 1; }
+
+          for f in "${files[@]}"; do
+            mv "$f" "${{ matrix.ver }}_$f"
+          done
+
+          ls -la
           echo "status=success" >> $GITHUB_OUTPUT
+
       - name: Upload to release
         uses: softprops/action-gh-release@v3
         if: steps.compile.outputs.status == 'success'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{needs.job_check.outputs.passwall_version}}
+          tag_name: ${{ needs.job_check.outputs.passwall_version }}
           files: ${{ github.workspace }}/upload/*
 
   job_trigger_packages:
