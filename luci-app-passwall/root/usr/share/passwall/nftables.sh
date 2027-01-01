@@ -43,8 +43,10 @@ NFTSET_BLOCK6_STATIC="${NFTSET_BLOCK6}_static"
 NFTSET_SHUNT6_STATIC="${NFTSET_SHUNT6}_static"
 
 # ASCII code for PSW1.Use whatever,just not the same.
-# Keep the 0x00ff0000 field clear to avoid Tailscale connmark restoration.
+# Preserve the Tailscale field independently in packet and connection marks.
 FWMARK="0x50005731"
+FWMARK_MASK="0xff00ffff"
+FWMARK_PRESERVE="0x00ff0000"
 
 FWI=$(uci -q get firewall.passwall.path 2>/dev/null)
 FAKE_IP="198.18.0.0/16"
@@ -157,9 +159,9 @@ REDIRECT() {
 		return
 	fi
 	case "${2:-}" in
-		TPROXY) proxy_sink "tproxy to :$1" "TPROXY_$1" "counter meta mark ${FWMARK} " ;;
-		TPROXY4) proxy_sink "tproxy ip to :$1" "TPROXY4_$1" "counter meta mark ${FWMARK} " ;;
-		TPROXY6) proxy_sink "tproxy ip6 to :$1" "TPROXY6_$1" "counter meta mark ${FWMARK} " ;;
+		TPROXY) proxy_sink "tproxy to :$1" "TPROXY_$1" "counter meta mark and ${FWMARK_MASK} == ${FWMARK} " ;;
+		TPROXY4) proxy_sink "tproxy ip to :$1" "TPROXY4_$1" "counter meta mark and ${FWMARK_MASK} == ${FWMARK} " ;;
+		TPROXY6) proxy_sink "tproxy ip6 to :$1" "TPROXY6_$1" "counter meta mark and ${FWMARK_MASK} == ${FWMARK} " ;;
 		*) proxy_sink "redirect to :$1" "REDIR_$1" "counter " ;;
 	esac
 }
@@ -303,7 +305,7 @@ gen_nftset() {
 get_jump_nft() {
 	case "$1" in
 	direct)
-		echo "mark != ${FWMARK} counter return"
+		echo "meta mark and ${FWMARK_MASK} != ${FWMARK} counter return"
 		;;
 	proxy)
 		if [ -n "$2" ] && [ -n "$(echo $2 | grep "^counter")" ]; then
@@ -967,7 +969,7 @@ add_script_mwan3() {
 	}
 }
 
-MWAN3_RULE_ARGS="-m connmark --mark ${FWMARK}/0xffffffff -j RETURN"
+MWAN3_RULE_ARGS="-m connmark --mark ${FWMARK}/${FWMARK_MASK} -j RETURN"
 
 mwan3_stop() {
 	nft list chain ip mangle mwan3_hook >/dev/null 2>&1 || return 0
@@ -1286,7 +1288,7 @@ add_firewall_rule() {
 	nft "add chain $NFTABLE_NAME PSW_DIVERT"
 	nft "flush chain $NFTABLE_NAME PSW_DIVERT"
 	# Only TCP, UDP Invalid.
-	nft "add rule $NFTABLE_NAME PSW_DIVERT meta l4proto tcp socket transparent 1 mark set ${FWMARK} counter accept"
+	nft "add rule $NFTABLE_NAME PSW_DIVERT meta l4proto tcp socket transparent 1 mark set meta mark and ${FWMARK_PRESERVE} or ${FWMARK} counter accept"
 
 	nft "add chain $NFTABLE_NAME PSW_DNS"
 	nft "flush chain $NFTABLE_NAME PSW_DNS"
@@ -1302,11 +1304,12 @@ add_firewall_rule() {
 	# for ipv4 ipv6 tproxy mark
 	nft "add chain $NFTABLE_NAME PSW_RULE"
 	nft "flush chain $NFTABLE_NAME PSW_RULE"
-	nft "add rule $NFTABLE_NAME PSW_RULE counter meta mark set ct mark"
-	nft "add rule $NFTABLE_NAME PSW_RULE meta mark ${FWMARK} counter return"
-	nft "add rule $NFTABLE_NAME PSW_RULE tcp flags & (fin|syn|rst|ack) == syn counter meta mark set ${FWMARK}"
-	nft "add rule $NFTABLE_NAME PSW_RULE meta l4proto udp ct state { new, related } counter meta mark set ${FWMARK}"
-	nft "add rule $NFTABLE_NAME PSW_RULE counter ct mark set mark"
+	# Restore only a confirmed proxy mark; discard stale packet-only proxy marks.
+	nft "add rule $NFTABLE_NAME PSW_RULE ct mark and ${FWMARK_MASK} == ${FWMARK} counter meta mark set meta mark and ${FWMARK_PRESERVE} or ${FWMARK} return"
+	nft "add rule $NFTABLE_NAME PSW_RULE meta mark and ${FWMARK_MASK} == ${FWMARK} counter meta mark set meta mark and ${FWMARK_PRESERVE}"
+	nft "add rule $NFTABLE_NAME PSW_RULE tcp flags & (fin|syn|rst|ack) == syn counter meta mark set meta mark and ${FWMARK_PRESERVE} or ${FWMARK}"
+	nft "add rule $NFTABLE_NAME PSW_RULE meta l4proto udp ct state { new, related } counter meta mark set meta mark and ${FWMARK_PRESERVE} or ${FWMARK}"
+	nft "add rule $NFTABLE_NAME PSW_RULE meta mark and ${FWMARK_MASK} == ${FWMARK} counter ct mark set ct mark and ${FWMARK_PRESERVE} or ${FWMARK}"
 
 	#ipv4 tproxy mode and udp
 	nft "add chain $NFTABLE_NAME PSW_MANGLE"
@@ -1372,7 +1375,7 @@ add_firewall_rule() {
 	[ -z "${is_tproxy}" ] && nft "add rule $NFTABLE_NAME PSW_NAT ip daddr @$NFTSET_WAN counter return comment \"WAN_IP_RETURN\""
 	nft "add rule $NFTABLE_NAME PSW_MANGLE ip daddr @$NFTSET_WAN counter return comment \"WAN_IP_RETURN\""
 
-	ip rule add fwmark ${FWMARK} table 999 priority 999
+	ip rule add fwmark ${FWMARK}/${FWMARK_MASK} table 999 priority 999
 	ip route add local 0.0.0.0/0 dev lo table 999
 
 	#ipv6 tproxy mode and udp
@@ -1416,7 +1419,7 @@ add_firewall_rule() {
 
 		nft "add rule $NFTABLE_NAME PSW_MANGLE_V6 ip6 daddr @$NFTSET_WAN6 counter return comment \"WAN6_IP_RETURN\""
 
-		ip -6 rule add fwmark ${FWMARK} table 999 priority 999
+		ip -6 rule add fwmark ${FWMARK}/${FWMARK_MASK} table 999 priority 999
 		ip -6 route add local ::/0 dev lo table 999
 	}
 
@@ -1611,7 +1614,7 @@ add_firewall_rule() {
 		fi
 
 		nft "add rule $NFTABLE_NAME mangle_output oif lo counter return comment \"PSW_OUTPUT_MANGLE\""
-		nft "add rule $NFTABLE_NAME mangle_output meta mark ${FWMARK} counter return comment \"PSW_OUTPUT_MANGLE\""
+		nft "add rule $NFTABLE_NAME mangle_output meta mark and ${FWMARK_MASK} == ${FWMARK} counter return comment \"PSW_OUTPUT_MANGLE\""
 	}
 
 	#  加载ACLS
@@ -1732,10 +1735,12 @@ delete_nftables_batch() {
 }
 
 remove_policy_routes() {
-	ip rule del fwmark ${FWMARK} 2>/dev/null
+	ip rule del fwmark ${FWMARK}/${FWMARK_MASK} table 999 priority 999 2>/dev/null
+	ip rule del fwmark ${FWMARK}/0xffffffff table 999 priority 999 2>/dev/null # Legacy unmasked rule
 	ip route del local 0.0.0.0/0 dev lo table 999 2>/dev/null
 
-	ip -6 rule del fwmark ${FWMARK} 2>/dev/null
+	ip -6 rule del fwmark ${FWMARK}/${FWMARK_MASK} table 999 priority 999 2>/dev/null
+	ip -6 rule del fwmark ${FWMARK}/0xffffffff table 999 priority 999 2>/dev/null # Legacy unmasked rule
 	ip -6 route del local ::/0 dev lo table 999 2>/dev/null
 }
 
