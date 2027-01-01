@@ -183,6 +183,11 @@ local current_node = self.section.val
 					+ (host ? "&host=" + encodeURIComponent(host) : "")
 					+ (path ? "&path=" + encodeURIComponent(path) : "");
 			},
+			xhttpQuery: function (prefix) {
+				return this.query("host", prefix + "xhttp_host") + this.query("path", prefix + "xhttp_path") +
+					this.query("mode", prefix + "xhttp_mode") +
+					(this.get(prefix + "use_xhttp_extra")?.checked ? this.query("extra", prefix + "xhttp_extra") : "");
+			},
 			query: function (param, src, default_value) {
 				var obj = this.get(src);
 				if (obj) {
@@ -318,12 +323,7 @@ local current_node = self.section.val
 					params += opt.query("serviceName", dom_prefix + "grpc_serviceName");
 					params += opt.query("mode", dom_prefix + "grpc_mode");
 				} else if (v_transport === "xhttp") {
-					params += opt.query("host", dom_prefix + "xhttp_host");
-					params += opt.query("path", dom_prefix + "xhttp_path");
-					params += opt.query("mode", dom_prefix + "xhttp_mode");
-					if (opt.get(dom_prefix + "use_xhttp_extra").checked) {
-						params += opt.query("extra", dom_prefix + "xhttp_extra");
-					}
+					params += opt.xhttpQuery(dom_prefix);
 				}
 				params += "&type=" + v_transport;
 
@@ -435,6 +435,13 @@ local current_node = self.section.val
 				info.securty = opt.get(dom_prefix + "quic_security")?.value;
 			} else if (v_transport === "grpc") {
 				info.path = opt.get(dom_prefix + "grpc_serviceName").value;
+			} else if (v_transport === "xhttp") {
+				info.host = opt.get(dom_prefix + "xhttp_host").value;
+				info.path = encodeURIComponent(opt.get(dom_prefix + "xhttp_path").value);
+				info.mode = opt.get(dom_prefix + "xhttp_mode").value;
+				if (opt.get(dom_prefix + "use_xhttp_extra")?.checked) {
+					info.extra = opt.get(dom_prefix + "xhttp_extra").value;
+				}
 			}
 			info.net = v_transport;
 
@@ -490,12 +497,7 @@ local current_node = self.section.val
 				params += opt.query("serviceName", dom_prefix + "grpc_serviceName");
 				params += opt.query("mode", dom_prefix + "grpc_mode");
 			} else if (v_transport === "xhttp") {
-				params += opt.query("host", dom_prefix + "xhttp_host");
-				params += opt.query("path", dom_prefix + "xhttp_path");
-				params += opt.query("mode", dom_prefix + "xhttp_mode");
-				if (opt.get(dom_prefix + "use_xhttp_extra").checked) {
-					params += opt.query("extra", dom_prefix + "xhttp_extra");
-				}
+				params += opt.xhttpQuery(dom_prefix);
 			} else if (v_transport === "httpupgrade") {
 				v_transport = "httpupgrade";
 				params += opt.query("host", dom_prefix + "httpupgrade_host");
@@ -575,6 +577,8 @@ local current_node = self.section.val
 				params += opt.query("path", dom_prefix + "grpc_serviceName");
 				params += opt.query("serviceName", dom_prefix + "grpc_serviceName");
 				params += opt.query("mode", dom_prefix + "grpc_mode");
+			} else if (v_transport === "xhttp") {
+				params += opt.xhttpQuery(dom_prefix);
 			}
 			params += "&type=" + v_transport;
 
@@ -953,6 +957,13 @@ local current_node = self.section.val
 			get: function (opt) {
 				return getOption("<%=config%>", "<%=self.value%>", opt);
 			},
+			setXhttp: function (prefix, params) {
+				this.set(prefix + 'xhttp_host', params.host || "");
+				this.set(prefix + 'xhttp_path', params.path || "");
+				this.set(prefix + 'xhttp_mode', params.mode || "auto");
+				this.set(prefix + 'use_xhttp_extra', !!params.extra);
+				this.set(prefix + 'xhttp_extra', params.extra && typeof params.extra === "object" ? JSON.stringify(params.extra) : params.extra || "");
+			},
 			setRawHttp: function (prefix, host, path) {
 				for (const [field, value] of [["host", host], ["path", path]]) {
 					const name = prefix + "tcp_guise_http_" + field;
@@ -1046,6 +1057,10 @@ local current_node = self.section.val
 		const link_split = link.split('://');
 		const link_type = link_split[0];
 
+		function normalizeTransport(type) {
+			type = type?.toLowerCase();
+			return type === "splithttp" ? "xhttp" : type;
+		}
 		let dom_prefix = null;
 
 		if (link_type === "ssr") {
@@ -1145,6 +1160,7 @@ local current_node = self.section.val
 				pluginOpts = pluginParams.join(";");
 			}
 
+			queryParam.type = normalizeTransport(queryParam.type);
 			const needUpgrade = ss_type !== "Xray" && ss_type !== "sing-box" &&
 					queryParam.type && queryParam.type !== "tcp" &&
 					queryParam.headerType && queryParam.headerType !== "none";
@@ -1262,7 +1278,6 @@ local current_node = self.section.val
 					}
 				}
 
-				queryParam.type = queryParam.type?.toLowerCase();
 				if (queryParam.type === "kcp") {
 					queryParam.type = "mkcp";
 				}
@@ -1307,11 +1322,7 @@ local current_node = self.section.val
 					opt.set(dom_prefix + 'grpc_serviceName', (queryParam.serviceName || queryParam.path) || "");
 					opt.set(dom_prefix + 'grpc_mode', queryParam.mode || "gun");
 				} else if (queryParam.type === "xhttp") {
-					opt.set(dom_prefix + 'xhttp_host', queryParam.host || "");
-					opt.set(dom_prefix + 'xhttp_path', queryParam.path || "");
-					opt.set(dom_prefix + 'xhttp_mode', queryParam.mode || "auto");
-					opt.set(dom_prefix + 'use_xhttp_extra', !!queryParam.extra);
-					opt.set(dom_prefix + 'xhttp_extra', queryParam.extra || "");
+					opt.setXhttp(dom_prefix, queryParam);
 				}
 
 				opt.set(dom_prefix + 'uot', queryParam.udp);
@@ -1360,15 +1371,6 @@ local current_node = self.section.val
 			}
 		}
 		if (link_type === "trojan") {
-			if (trojan_type == "sing-box" && has_singbox) {
-				dom_prefix = "singbox_";
-				opt.set('type', "sing-box");
-				opt.set(dom_prefix + 'protocol', "trojan");
-			} else if (trojan_type == "xray" && has_xray) {
-				dom_prefix = "xray_";
-				opt.set('type', "Xray");
-				opt.set(dom_prefix + 'protocol', "trojan");
-			}
 			var m = parseNodeUrl(link);
 			var password = m.passwd;
 			if (password === "") {
@@ -1386,11 +1388,19 @@ local current_node = self.section.val
 					queryParam[decodeURIComponent(params[0])] = decodeURIComponent(params[1] || '');
 				}
 			}
+			queryParam.type = normalizeTransport(queryParam.type) || "tcp";
+			if (has_xray && (trojan_type === "xray" || queryParam.type === "xhttp")) {
+				dom_prefix = "xray_";
+				opt.set('type', "Xray");
+			} else if (has_singbox) {
+				dom_prefix = "singbox_";
+				opt.set('type', "sing-box");
+			}
+			opt.set(dom_prefix + 'protocol', "trojan");
 			opt.set(dom_prefix + 'address', unbracketIP(m.hostname));
 			opt.set(dom_prefix + 'port', m.port || "443");
 			opt.set(dom_prefix + 'password', decodeURIComponent(password));
 
-			queryParam.type = queryParam.type ? queryParam.type.toLowerCase() : "tcp";
 			if (queryParam.type === "kcp") {
 				queryParam.type = "mkcp";
 			}
@@ -1434,6 +1444,8 @@ local current_node = self.section.val
 			} else if (queryParam.type === "grpc") {
 				opt.set(dom_prefix + 'grpc_serviceName', (queryParam.serviceName || queryParam.path) || "");
 				opt.set(dom_prefix + 'grpc_mode', queryParam.mode || "gun");
+			} else if (queryParam.type === "xhttp") {
+				opt.setXhttp(dom_prefix, queryParam);
 			}
 
 			queryParam.security = queryParam.security || "tls";
@@ -1480,19 +1492,14 @@ local current_node = self.section.val
 		}
 		if (link_type === "vmess") {
 			var sstr = b64DecodeUnicode((link_split[1] || "").replace(/#.*/, "").trim());
-			if (vmess_type == "sing-box" && has_singbox) {
-				dom_prefix = "singbox_";
-				opt.set('type', "sing-box");
-			} else if (has_xray) {
-				dom_prefix = "xray_";
-				opt.set('type', "Xray");
-			}
-			opt.set(dom_prefix + 'protocol', "vmess");
 
 			let ssm = {};
 			if (is_json(sstr)) {
 				// vmess://base64(json)
 				ssm = JSON.parse(sstr);
+				if (normalizeTransport(ssm.net) === "xhttp" && ssm.path) {
+					try { ssm.path = decodeURIComponent(ssm.path); } catch (_) {}
+				}
 			} else if (sstr.indexOf("?") > 0) {
 				// Payload: auto:uuid@host:port; vmess://<base64>?tfo=1&remark=xxx&&alterId=0&obfs=websocket&path=%2F&obfsParam=host (obfs ~= ws obfsParam={})
 				sstr = sstr.replace("/?", "?");
@@ -1523,6 +1530,8 @@ local current_node = self.section.val
 				ssm.ps = params.remark || params.remarks;
 				ssm.net = (params.obfs === "websocket") ? "ws" : (params.obfs || "tcp");
 				ssm.path = params.path;
+				ssm.mode = params.mode;
+				ssm.extra = params.extra;
 				ssm.aid = params.alterId || "0";
 				ssm.tls = params.tls;
 				ssm.sni = params.peer;
@@ -1540,6 +1549,15 @@ local current_node = self.section.val
 				return false;
 			}
 
+			ssm.net = normalizeTransport(ssm.net) || "tcp";
+			if (has_xray && (vmess_type === "xray" || ssm.net === "xhttp")) {
+				dom_prefix = "xray_";
+				opt.set('type', "Xray");
+			} else if (has_singbox) {
+				dom_prefix = "singbox_";
+				opt.set('type', "sing-box");
+			}
+			opt.set(dom_prefix + 'protocol', "vmess");
 			opt.set('remarks', ssm.ps);
 			opt.set(dom_prefix + 'address', unbracketIP(ssm.add));
 			opt.set(dom_prefix + 'port', ssm.port);
@@ -1559,7 +1577,6 @@ local current_node = self.section.val
 					!((ssm.allowinsecure ?? '0') === '0' && (ssm.allowInsecure ?? '0') === '0' && (ssm.insecure ?? '0') === '0')
 				);
 			}
-			ssm.net = ssm.net.toLowerCase();
 			if (ssm.net === "kcp" || ssm.net === "mkcp")
 				ssm.net = "mkcp"
 			if (dom_prefix == "singbox_" && ssm.net === "raw") {
@@ -1601,6 +1618,8 @@ local current_node = self.section.val
 				opt.set(dom_prefix + 'mkcp_seed', ssm.seed || "");
 			} else if (ssm.net === "grpc") {
 				opt.set(dom_prefix + 'grpc_serviceName', ssm.path);
+			} else if (ssm.net === "xhttp") {
+				opt.setXhttp(dom_prefix, ssm);
 			}
 			opt.set(dom_prefix + 'tcp_fast_open', ssm.tfo);
 			opt.set(dom_prefix + 'use_finalmask', !!ssm.fm);
@@ -1612,7 +1631,6 @@ local current_node = self.section.val
 			} else if (has_xray) {
 				dom_prefix = "xray_";
 			}
-
 			var m = parseNodeUrl(link);
 			var password = m.passwd;
 			if (password === "") {
@@ -1631,7 +1649,7 @@ local current_node = self.section.val
 				}
 			}
 
-			queryParam.type = queryParam.type.toLowerCase();
+			queryParam.type = normalizeTransport(queryParam.type) || "tcp";
 			if (["xhttp", "kcp", "mkcp"].includes(queryParam.type) && vless_type !== "xray" && has_xray) {
 				dom_prefix = "xray_";
 			}
@@ -1728,11 +1746,7 @@ local current_node = self.section.val
 				opt.set(dom_prefix + 'grpc_serviceName', (queryParam.serviceName || queryParam.path) || "");
 				opt.set(dom_prefix + 'grpc_mode', queryParam.mode || "gun");
 			} else if (queryParam.type === "xhttp") {
-				opt.set(dom_prefix + 'xhttp_host', queryParam.host || "");
-				opt.set(dom_prefix + 'xhttp_path', queryParam.path || "");
-				opt.set(dom_prefix + 'xhttp_mode', queryParam.mode || "auto");
-				opt.set(dom_prefix + 'use_xhttp_extra', !!queryParam.extra);
-				opt.set(dom_prefix + 'xhttp_extra', queryParam.extra || "");
+				opt.setXhttp(dom_prefix, queryParam);
 			} else if (queryParam.type === "httpupgrade") {
 				opt.set(dom_prefix + 'httpupgrade_host', queryParam.host || "");
 				opt.set(dom_prefix + 'httpupgrade_path', queryParam.path || "");

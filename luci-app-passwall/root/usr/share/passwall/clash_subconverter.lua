@@ -214,6 +214,14 @@ local function build_common(node)
 					network = "xhttp",
 					security = effective.tls and "tls" or "none"
 				}
+				-- 仅当节点匹配到 Clash 自定义 DNS 时，才让下载域名使用 Xray 内置 DNS 解析。
+				local resolver = node._resolver
+				if resolver and resolver.nodes then
+					resolver = resolver.nodes[node.server:lower():gsub("%.$", "")]
+				end
+				if resolver and api.datatypes.hostname(ds.address) and not api.is_ip(ds.address) then
+					ds.sockopt = { domainStrategy = "UseIP" }
+				end
 				local sni = effective.servername or effective.sni or effective.server
 				local alpn = build_alpn(effective.alpn)
 				if effective.tls or effective["reality-opts"] then
@@ -314,6 +322,8 @@ local function encode_trojan(node)
 	add_param(p, "host", o.transport.host)
 	add_param(p, "path", o.transport.path)
 	add_param(p, "serviceName", o.transport.serviceName)
+	add_param(p, "mode", o.transport.mode)
+	add_param(p, "extra", o.transport.extra)
 
 	if #p > 0 then
 		link = link .. "?" .. table.concat(p, "&")
@@ -339,6 +349,8 @@ local function encode_vmess(node)
 		type = o.transport.headerType or "none",
 		host = o.transport.host or "",
 		path = urlencode(o.transport.path or ""),
+		mode = o.transport.mode,
+		extra = o.transport.extra,
 		tls = o.tls.security == "tls" and "tls" or "",
 		sni = o.tls.sni,
 		alpn = o.tls.alpn,
@@ -644,11 +656,12 @@ local function encode_masque(node)
 	return 0, link .. "#" .. urlencode(node.name or "")
 end
 
-local function encode_node(node)
+local function encode_node(node, resolver)
 	if type(node) ~= "table" or not node.type or not node.name then
 		return 1, api.i18n.translate("Subscription conversion: skip a malformed node.")
 	end
 	node = inherit(node)
+	node._resolver = resolver
 	if node.type == "wireguard" and node.peers and #node.peers > 0 then
 		local peer = node.peers[1]
 		node.server, node.port = peer.server, peer.port
@@ -777,7 +790,10 @@ local function extract_clash_dns(data, nodes)
 		end
 		local node_resolvers = {}
 		for _, node in ipairs(nodes) do
-			local host = node.type == "wireguard" and node.peers and node.peers[1] and node.peers[1].server or node.server
+			local host = type(node) == "table" and node.server
+			if type(node) == "table" and node.type == "wireguard" and type(node.peers) == "table" and type(node.peers[1]) == "table" then
+				host = node.peers[1].server or host
+			end
 			if type(host) == "string" then
 				host = (domain_redir[host] or host):lower():gsub("%.$", "")
 				if not api.is_ip(host) then
@@ -821,9 +837,10 @@ function parseClashNode(raw, remark, auto_dns)
 		end
 	end
 
-	local links, nodes = {}, {}
+	local resolver = auto_dns and extract_clash_dns(data, data.proxies) or nil
+	local links = {}
 	for _, node in ipairs(data.proxies) do
-		local converted, err, link = pcall(encode_node, node)
+		local converted, err, link = pcall(encode_node, node, resolver)
 		if not converted then
 			local name = type(node) == "table" and node.name or ""
 			api.log(2, api.i18n.translatef("Subscription conversion: discard node %s, conversion failed.", tostring(name or "")))
@@ -831,12 +848,11 @@ function parseClashNode(raw, remark, auto_dns)
 			api.log(2, link)
 		elseif link then
 			table.insert(links, link)
-			table.insert(nodes, node)
 		end
 	end
 
-	local resolver = #links > 0 and auto_dns and extract_clash_dns(data, nodes) or nil
-	return #links > 0 and table.concat(links, "\n") or "", resolver
+	if #links == 0 then return "" end
+	return table.concat(links, "\n"), resolver
 end
 
 function parse_clash_sub_info(headers)

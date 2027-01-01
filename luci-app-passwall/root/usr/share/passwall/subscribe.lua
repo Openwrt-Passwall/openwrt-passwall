@@ -641,6 +641,26 @@ local function parse_raw_http_list(value)
 	return #values > 0 and values or nil
 end
 
+local function parse_xhttp(result, params)
+	result.xhttp_host = params.host
+	result.xhttp_path = params.path
+	result.xhttp_mode = params.mode or "auto"
+	local extra = params.extra
+	if type(extra) == "table" then extra = jsonStringify(extra) end
+	if type(extra) == "string" and extra ~= "" then
+		result.use_xhttp_extra = "1"
+		result.xhttp_extra = api.base64Encode(extra)
+		local success, data = pcall(jsonParse, extra)
+		if success and type(data) == "table" then
+			local download = (type(data.extra) == "table" and data.extra.downloadSettings) or data.downloadSettings
+			local address = type(download) == "table" and download.address
+			if type(address) == "string" and address ~= "" then
+				result.download_address = address:gsub("^%[", ""):gsub("%]$", "")
+			end
+		end
+	end
+end
+
 -- 处理数据
 local function processData(szType, content, add_mode, group, sub_cfg)
 	--log(2, content, add_mode, group)
@@ -741,6 +761,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 				info.ps = params.remark or params.remarks
 				info.net = (params.obfs == "websocket") and "ws" or (params.obfs or "tcp")
 				info.path = params.path
+				info.mode, info.extra = params.mode, params.extra
 				info.aid = params.alterId or "0"
 				info.tls = params.tls
 				info.sni = params.peer
@@ -772,6 +793,8 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 
 		if not info.net then info.net = "tcp" end
 		info.net = string.lower(info.net)
+		if info.net == "splithttp" then info.net = "xhttp" end
+		if info.net == "xhttp" and has_xray then result.type = "Xray" end
 		if result.type == "sing-box" and info.net == "raw" then
 			info.net = "tcp"
 		elseif result.type == "Xray" and info.net == "tcp" then
@@ -830,8 +853,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			result.grpc_serviceName = info.path
 		end
 		if info.net == 'xhttp' then
-			result.xhttp_host = info.host
-			result.xhttp_path = info.path
+			parse_xhttp(result, info)
 		end
 		if info.net == 'httpupgrade' then
 			result.httpupgrade_host = info.host
@@ -886,6 +908,8 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 		result.remarks = UrlDecode(url.hash)
 		local info = url.payload
 		local params = parse_query(url.search)
+		if params.type then params.type = string.lower(params.type) end
+		if params.type == "splithttp" then params.type = "xhttp" end
 		if url.search then
 			if params.plugin then
 				local plugin_info = params.plugin
@@ -1003,7 +1027,6 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 			end
 
 			if params.type then
-				params.type = string.lower(params.type)
 				if result.type == "sing-box" and params.type == "raw" then
 					params.type = "tcp"
 				elseif result.type == "Xray" and params.type == "tcp" then
@@ -1058,17 +1081,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 						if result.type ~= "Xray" then
 							result.error_msg = api.i18n.translatef("Please replace %s to support %s transmission method.", "Xray", "xhttp")
 						end
-						result.xhttp_host = params.host
-						result.xhttp_path = params.path
-						result.xhttp_mode = params.mode or "auto"
-						result.use_xhttp_extra = (params.extra and params.extra ~= "") and "1" or nil
-						result.xhttp_extra = (params.extra and params.extra ~= "") and api.base64Encode(params.extra) or nil
-						local success, Data = pcall(jsonParse, params.extra)
-						if success and Data then
-							local address = (Data.extra and Data.extra.downloadSettings and Data.extra.downloadSettings.address)
-									or (Data.downloadSettings and Data.downloadSettings.address)
-							result.download_address = (address and address ~= "") and address:gsub("^%[", ""):gsub("%]$", "") or nil
-						end
+						parse_xhttp(result, params)
 					end
 					result.tls = "0"
 					if params.security == "tls" or params.security == "reality" then
@@ -1190,6 +1203,8 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 
 			if not params.type then params.type = "tcp" end
 			params.type = string.lower(params.type)
+			if params.type == "splithttp" then params.type = "xhttp" end
+			if params.type == "xhttp" and has_xray then result.type = "Xray" end
 			if result.type == "sing-box" and params.type == "raw" then
 				params.type = "tcp"
 			elseif result.type == "Xray" and params.type == "tcp" then
@@ -1239,8 +1254,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 				result.grpc_mode = params.mode or "gun"
 			end
 			if params.type == 'xhttp' then
-				result.xhttp_host = params.host
-				result.xhttp_path = params.path
+				parse_xhttp(result, params)
 			end
 			if params.type == 'httpupgrade' then
 				result.httpupgrade_host = params.host
@@ -1288,6 +1302,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 
 			if not params.type then params.type = "tcp" end
 			params.type = string.lower(params.type)
+			if params.type == "splithttp" then params.type = "xhttp" end
 			if ({ xhttp=true, kcp=true, mkcp=true })[params.type] and result.type ~= "Xray" and has_xray then
 				result.type = "Xray"
 			end
@@ -1341,17 +1356,7 @@ local function processData(szType, content, add_mode, group, sub_cfg)
 				result.grpc_mode = params.mode or "gun"
 			end
 			if params.type == 'xhttp' then
-				result.xhttp_host = params.host
-				result.xhttp_path = params.path
-				result.xhttp_mode = params.mode or "auto"
-				result.use_xhttp_extra = (params.extra and params.extra ~= "") and "1" or nil
-				result.xhttp_extra = (params.extra and params.extra ~= "") and api.base64Encode(params.extra) or nil
-				local success, Data = pcall(jsonParse, params.extra)
-				if success and Data then
-					local address = (Data.extra and Data.extra.downloadSettings and Data.extra.downloadSettings.address)
-							or (Data.downloadSettings and Data.downloadSettings.address)
-					result.download_address = (address and address ~= "") and address:gsub("^%[", ""):gsub("%]$", "") or nil
-				end
+				parse_xhttp(result, params)
 			end
 			if params.type == 'httpupgrade' then
 				result.httpupgrade_host = params.host
