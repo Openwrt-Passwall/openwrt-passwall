@@ -4,7 +4,7 @@ api.set_default_cbi()
 local datatypes = api.datatypes
 
 m = Map()
-m.redirect = api.url("rule")
+m.redirect = api.url("rule", "shunt")
 
 if not arg[1] or not m:get(arg[1]) then
 	luci.http.redirect(m.redirect)

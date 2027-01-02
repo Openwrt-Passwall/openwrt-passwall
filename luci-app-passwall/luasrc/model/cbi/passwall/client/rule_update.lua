@@ -4,9 +4,10 @@ local has_singbox = api.finded_com("sing-box")
 api.set_default_cbi()
 
 m = Map()
+m:appendTemplate("/rule/navigation", { active = "update" })
 
 -- [[ Rule Settings ]]--
-s = m:section(NamedSection, "@global_rules[0]", "global_rules", translate("Rule status"))
+s = m:section(NamedSection, "@global_rules[0]", "global_rules", translate("Rule Update"))
 
 --[[
 o = s:option(Flag, "adblock", translate("Enable adblock"))
@@ -147,26 +148,5 @@ for _, f in ipairs(flags) do
 end
 
 s:appendTemplate("/rule/rule_version")
-
-if has_xray or has_singbox then
-	m:appendTemplate("/rule/shunt_rule_list")
-
-	if luci.http.formvalue("cbi.submit") == "1" then
-		local group_order = luci.http.formvaluetable("group.order")
-		if group_order then
-			for k, v in pairs(group_order) do
-				if v and v~= "" then
-					local new_order = {}
-					string.gsub(v, "[^" .. " " .. "]+", function(w)
-						new_order[#new_order + 1] = w
-					end)
-					for idx, name in ipairs(new_order) do
-						m.uci:reorder(m.config, name, idx - 1)
-					end
-				end
-			end
-		end
-	end
-end
 
 return api.return_map(m)

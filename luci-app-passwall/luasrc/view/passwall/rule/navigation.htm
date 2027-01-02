@@ -1,0 +1,48 @@
+<%
+local api = self.map.api
+local pages = { { "list", api.url("rule"), translate("Rule List") } }
+if api.finded_com("xray") or api.finded_com("sing-box") then
+	pages[#pages + 1] = { "shunt", api.url("rule", "shunt"), translate("Shunt Rule") }
+end
+pages[#pages + 1] = { "update", api.url("rule", "update"), translate("Rule Update") }
+-%>
+<style>
+#pw-rule-nav {
+	display: flex;
+	width: fit-content;
+	max-width: 100%;
+	margin: 0;
+	<% if (media or ""):match("/material/?$") then %>
+	margin-top: 1rem;
+	<% end %>
+	border: 1px solid rgba(128,128,128,.4);
+	border-radius: .5rem;
+	overflow: hidden;
+}
+#pw-rule-nav a {
+	flex: 1 1 auto;
+	padding: .55rem 1.25rem;
+	text-align: center;
+	text-decoration: none;
+	font-weight: 600;
+}
+#pw-rule-nav a + a { border-left: 1px solid rgba(128,128,128,.4); }
+#pw-rule-nav a:hover { background: rgba(128,128,128,.12); }
+#pw-rule-nav a[aria-current] {
+	/* Use the theme accent, falling back to the inherited text color. */
+	color: var(--v-accent, var(--brand, var(--primary, var(--primary-color-high, var(--primary-color, var(--accent, inherit))))));
+	background: rgba(128,128,128,.16);
+	background: var(--v-accent-soft, var(--brand-subtle, color-mix(in srgb, currentColor 16%, transparent)));
+	box-shadow: inset 0 -3px currentColor;
+}
+#pw-rule-nav a:focus-visible { outline-offset: -3px; }
+@media (max-width: 600px) {
+	#pw-rule-nav { width: auto; }
+	#pw-rule-nav a { flex: 1 1 0; padding: .55rem .15rem; }
+}
+</style>
+<nav id="pw-rule-nav" aria-label="<%:Rule Manage%>">
+	<% for _, page in ipairs(pages) do %>
+	<a href="<%=page[2]%>"<% if self.active == page[1] then %> aria-current="page"<% end %>><%=page[3]%></a>
+	<% end %>
+</nav>

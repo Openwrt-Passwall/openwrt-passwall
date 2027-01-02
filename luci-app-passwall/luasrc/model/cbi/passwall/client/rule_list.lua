@@ -10,6 +10,7 @@ local chnroute_path = "/usr/share/" .. api.appname .. "/rules/chnroute"
 api.set_default_cbi()
 
 m = Map()
+m:appendTemplate("/rule/navigation", { active = "list" })
 
 function clean_text(text)
 	local nbsp = string.char(0xC2, 0xA0) -- 不间断空格（U+00A0）
@@ -312,7 +313,7 @@ if fs.access(chnroute_path) then
 	]], translate("Read List"))
 end
 
-m:appendTemplate("/rule_list/js")
+m:appendTemplate("/rule/rule_list")
 
 local geo_dir = (api.uci_get_c("@global_rules[0]", "v2ray_location_asset") or "/usr/share/v2ray/"):match("^(.*)/")
 local geosite_path = geo_dir .. "/geosite.dat"
@@ -322,7 +323,7 @@ if api.finded_com("geoview") and fs.access(geosite_path) and fs.access(geoip_pat
 		s:tab("geoview", translate("Geo View"))
 		o = s:taboption("geoview", DummyValue, "_geoview_fieldset")
 		o.rawhtml = true
-		o.template = m:template_path("/rule_list/geoview")
+		o.template = m:template_path("/rule/geoview")
 	end
 end
 

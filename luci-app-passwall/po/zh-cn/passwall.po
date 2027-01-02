@@ -911,9 +911,6 @@ msgstr "中国IPv6段(chnroute6)更新URL"
 msgid "China List(Chnlist) Update URL"
 msgstr "中国域名列表(Chnlist)更新URL"
 
-msgid "Rule status"
-msgstr "规则版本"
-
 msgid "Update Time"
 msgstr "更新时间"
 

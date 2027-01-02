@@ -920,9 +920,6 @@ msgstr "中國 IPv6 區段（chnroute6）更新 URL"
 msgid "China List(Chnlist) Update URL"
 msgstr "中國網域清單（Chnlist）更新 URL"
 
-msgid "Rule status"
-msgstr "規則版本"
-
 msgid "Update Time"
 msgstr "更新時間"
 
