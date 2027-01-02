@@ -14,6 +14,7 @@ local appname = self.appname or map.config
 	}
 
 	.drag-handle {
+		order: 999; /* Keep the handle after the theme's overflow button. */
 		vertical-align: middle;
 		cursor: grab !important;
 		display: inline-flex;
