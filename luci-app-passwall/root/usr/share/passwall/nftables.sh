@@ -146,6 +146,9 @@ proxy_sink() {
 		nft "flush chain $NFTABLE_NAME $name" >/dev/null
 		if [ "$2" = "ICMP" ]; then
 			nft "add rule $NFTABLE_NAME $name counter $action" >/dev/null
+		elif [ "${2#TPROXY}" != "$2" ]; then
+			nft "add rule $NFTABLE_NAME $name meta l4proto { tcp, udp } counter $action return" >/dev/null
+			nft "add rule $NFTABLE_NAME $name counter drop" >/dev/null
 		else
 			nft "add rule $NFTABLE_NAME $name meta l4proto { tcp, udp } counter $action" >/dev/null
 		fi
@@ -320,7 +323,7 @@ get_jump_nft() {
 load_acl() {
 	{ [ "$ENABLED_ACLS" = "1" ] || { [ "$ENABLED_DEFAULT_ACL" = "1" ] && [ "$CLIENT_PROXY" = "1" ]; }; } && log_i18n 1 "Access Control:"
 	[ "$ENABLED_ACLS" = 1 ] && {
-		[ "$ACL_APP_STARTED" = "1" ] || acl_app
+		acl_app
 		for sid in $(ls -F ${TMP_ACL_PATH} | grep '/$' | awk -F '/' '{print $1}' | grep -v 'default'); do
 			eval "$(uci -q show "${CONFIG}.${sid}" | cut -d'.' -sf 3-)"
 

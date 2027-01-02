@@ -1729,46 +1729,6 @@ acl_app() {
 	fi
 }
 
-wait_core_ready() {
-	local ports
-	ports=$(awk -F= '
-		/^ACL_.*_(redir|dns)_port=/ {
-			gsub(/'\''/, "", $2)
-			if ($2 ~ /^[0-9]+$/ && !seen[$2]++)
-				all = all ? all " " $2 : $2
-		}
-		END { print all }
-	' "$TMP_PATH/var" 2>/dev/null)
-	[ -n "$ports" ] || return 0
-	log_i18n 0 "Waiting for proxy core to be ready..."
-	local step=1 max_iter=10 i=0 pending
-	command -v usleep >/dev/null 2>&1 && { step=0; max_iter=50; }
-	while :; do
-		pending=$(netstat -tuln 2>/dev/null | awk -v ports="$ports" '
-			$1 ~ /^(tcp|udp)6?$/ && $4 ~ /:[0-9]+$/ {
-				sub(/^.*:/, "", $4)
-				listening[substr($1, 1, 3), $4] = 1
-			}
-			END {
-				n = split(ports, p, " ")
-				for (i = 1; i <= n; i++) {
-					if (!listening["tcp", p[i]]) printf " %s/tcp", p[i]
-					if (!listening["udp", p[i]]) printf " %s/udp", p[i]
-				}
-			}
-		') || return 1
-		[ -z "$pending" ] && {
-			log_i18n 0 "Proxy core is ready."
-			return 0
-		}
-		i=$((i + 1))
-		[ "$i" -ge "$max_iter" ] && break
-		[ "$step" = "0" ] && usleep 200000 || sleep 1
-	done
-	log_i18n 0 "Proxy core failed to listen on ports: %s within 10s." "${pending# }"
-	return 1
-}
-
 start() {
 	busybox pgrep -f ${TMP_PATH}/bin > /dev/null 2>&1 && {
 		logger -t PSW-RESTART "Upgrade or overload residue is detected, and the subprocess is being called to perform complete cleaning..."
@@ -1818,19 +1778,8 @@ start() {
 			return 1
 		}
 	}
-	local ACL_APP_STARTED=0
 	if [ "$USE_TABLES" = "nftables" ] && [ "$(config_n_get @global_forwarding[0] reload_blackhole 0)" = "1" ] &&
 	   { [ "$ENABLED_DEFAULT_ACL" = "1" ] || [ "$ENABLED_ACLS" = "1" ]; }; then
-		[ "$ENABLED_ACLS" = "1" ] && {
-			[ "${TCP_PROXY_WAY}" = "tproxy" ] && is_tproxy="TPROXY" || unset is_tproxy
-			acl_app
-			ACL_APP_STARTED=1
-		}
-		wait_core_ready || {
-			log_i18n 0 "Proxy core failed to start. Stopping the service."
-			PASSWALL_RESTART=0 stop
-			return 1
-		}
 		source $APP_PATH/${USE_TABLES}.sh start || {
 			PASSWALL_RESTART=0 "$APP_PATH/app.sh" stop
 			return 1

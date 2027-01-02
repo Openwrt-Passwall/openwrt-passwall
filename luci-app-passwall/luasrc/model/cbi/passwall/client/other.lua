@@ -127,7 +127,7 @@ o = s:option(Flag, "reload_blackhole", translate("Reload Leak Protection"))
 o:depends("prefer_nft", "1")
 o.default = 0
 o.rmempty = false
-o.description = translate("Block proxy traffic during reload until the core is ready.<br>If startup fails, traffic can go direct. Requires nftables.")
+o.description = translate("Block proxy traffic during reload to prevent traffic leaks. Requires nftables.")
 
 m:appendTemplate("/other/tabs", { panel = "runtime" })
 
