@@ -33,12 +33,6 @@ if lang == "auto" then
 end
 if lang == "auto" then
 	lang = i18n.default
-	for k in util.kspairs(uci:get_all("luci", "languages") or {}) do
-		if k:sub(1, 1) ~= "." and k ~= "en" then
-			lang = k
-			break
-		end
-	end
 end
 i18n.setlanguage(lang)
 
